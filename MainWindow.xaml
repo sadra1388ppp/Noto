@@ -83,10 +83,70 @@
 
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#ECEEF2"/>
-                    <Setter Property="Foreground" Value="#202329"/>
+                    <Setter Property="Background" Value="{DynamicResource HoverSurfaceBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                 </Trigger>
             </Style.Triggers>
+        </Style>
+
+
+        <Style x:Key="SidebarCommandButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,9"/>
+            <Setter Property="Margin" Value="0,3"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource HoverSurfaceBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ThemeOptionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSoftBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="16"/>
+            <Setter Property="MinHeight" Value="145"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ThemeCardBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="13" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ThemeCardBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ThemeCardBorder" Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ThemeCardBorder" Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <Style x:Key="PrimaryButtonStyle" TargetType="Button">
@@ -639,7 +699,9 @@
                            Foreground="{DynamicResource PrimaryTextBrush}"
                            Margin="6,6,0,24"/>
 
-                <ListBox Grid.Row="1"
+                <StackPanel Grid.Row="1">
+
+                    <ListBox
                          x:Name="ListsList"
                          BorderThickness="0"
                          Background="Transparent"
@@ -674,14 +736,14 @@
                                        VerticalAlignment="Center"/>
                         </Grid>
                     </ListBoxItem>
+                    </ListBox>
 
-                    
+                    <Button x:Name="NewListButton"
+                            Content="＋  New List"
+                            Style="{StaticResource SidebarCommandButtonStyle}"
+                            Click="NewListButton_Click"/>
 
-                    
-
-                    
-
-                </ListBox>
+                </StackPanel>
 
                 <StackPanel Grid.Row="2"
                             Margin="0,24,0,0">
@@ -729,7 +791,7 @@
 
                                         <Ellipse Width="8"
                                                  Height="8"
-                                                 Fill="#3478F6"
+                                                 Fill="{DynamicResource AccentBrush}"
                                                  HorizontalAlignment="Center"
                                                  VerticalAlignment="Center"/>
 
@@ -797,12 +859,11 @@
 
                 </Border>
 
-                <Button Grid.Row="4"
-                        Content="+  New List"
-                        Style="{StaticResource ActionButtonStyle}"
-                        HorizontalContentAlignment="Left"
-                        FontWeight="SemiBold"
-                        Click="NewListButton_Click"/>
+                <Button x:Name="SettingsButton"
+                        Grid.Row="4"
+                        Content="⚙  Settings"
+                        Style="{StaticResource SidebarCommandButtonStyle}"
+                        Click="SettingsButton_Click"/>
 
             </Grid>
 
@@ -1392,6 +1453,134 @@
                     </Grid>
                 </Border>
             </Grid>
+        </Grid>
+
+
+        <!-- Settings -->
+        <Grid x:Name="SettingsContentPanel"
+              Grid.Column="1"
+              Margin="42,34,42,34"
+              Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0" Margin="0,0,0,22">
+                <TextBlock Text="Settings" FontSize="32" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                <TextBlock Text="Make your workspace feel like yours." FontSize="14" Foreground="{DynamicResource MutedTextBrush}" Margin="0,6,0,0"/>
+            </StackPanel>
+
+            <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="18" Padding="24">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0">
+                        <TextBlock Text="Appearance" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                        <TextBlock Text="Choose a theme for the entire Noto workspace." FontSize="13" Foreground="{DynamicResource MutedTextBrush}" Margin="0,5,0,0"/>
+                    </StackPanel>
+
+                    <Grid Grid.Row="1" Margin="0,18,0,10">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+
+                        <Button x:Name="ThemeCardCloudBlue" Grid.Row="0" Grid.Column="0" Margin="0,0,8,8" Tag="cloud-blue" Click="ThemeOption_Click" Style="{StaticResource ThemeOptionButtonStyle}">
+                            <StackPanel>
+                                <Grid Width="48" Height="38" HorizontalAlignment="Left" Margin="0,0,0,12">
+                                    <Border Background="#F2F6FF" CornerRadius="8"/>
+                                    <Border Width="10" Margin="5,0,0,0" HorizontalAlignment="Left" Background="#3478F6" CornerRadius="3"/>
+                                    <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0">
+                                        <Border Width="17" Height="5" Background="#C7D8FF" CornerRadius="2" Margin="0,0,0,4"/>
+                                        <Border Width="12" Height="5" Background="#DCE7FF" CornerRadius="2"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="Cloud Blue" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                <TextBlock Text="Bright, clean and focused." FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="ThemeCardMidnight" Grid.Row="0" Grid.Column="1" Margin="4,0,4,8" Tag="midnight-violet" Click="ThemeOption_Click" Style="{StaticResource ThemeOptionButtonStyle}">
+                            <StackPanel>
+                                <Grid Width="48" Height="38" HorizontalAlignment="Left" Margin="0,0,0,12">
+                                    <Border Background="#171426" CornerRadius="8"/>
+                                    <Border Width="10" Margin="5,0,0,0" HorizontalAlignment="Left" Background="#A78BFA" CornerRadius="3"/>
+                                    <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0">
+                                        <Border Width="17" Height="5" Background="#514477" CornerRadius="2" Margin="0,0,0,4"/>
+                                        <Border Width="12" Height="5" Background="#7564A6" CornerRadius="2"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="Midnight Violet" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                <TextBlock Text="Deep dark tones with violet glow." FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="ThemeCardOcean" Grid.Row="0" Grid.Column="2" Margin="8,0,0,8" Tag="deep-ocean" Click="ThemeOption_Click" Style="{StaticResource ThemeOptionButtonStyle}">
+                            <StackPanel>
+                                <Grid Width="48" Height="38" HorizontalAlignment="Left" Margin="0,0,0,12">
+                                    <Border Background="#0B2735" CornerRadius="8"/>
+                                    <Border Width="10" Margin="5,0,0,0" HorizontalAlignment="Left" Background="#34D6C9" CornerRadius="3"/>
+                                    <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0">
+                                        <Border Width="17" Height="5" Background="#245565" CornerRadius="2" Margin="0,0,0,4"/>
+                                        <Border Width="12" Height="5" Background="#39798A" CornerRadius="2"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="Deep Ocean" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                <TextBlock Text="Cool teal accents and ocean depth." FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="ThemeCardAurora" Grid.Row="1" Grid.Column="0" Margin="0,8,8,0" Tag="aurora-green" Click="ThemeOption_Click" Style="{StaticResource ThemeOptionButtonStyle}">
+                            <StackPanel>
+                                <Grid Width="48" Height="38" HorizontalAlignment="Left" Margin="0,0,0,12">
+                                    <Border Background="#10251C" CornerRadius="8"/>
+                                    <Border Width="10" Margin="5,0,0,0" HorizontalAlignment="Left" Background="#66E3A4" CornerRadius="3"/>
+                                    <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0">
+                                        <Border Width="17" Height="5" Background="#28543F" CornerRadius="2" Margin="0,0,0,4"/>
+                                        <Border Width="12" Height="5" Background="#40785A" CornerRadius="2"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="Aurora Green" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                <TextBlock Text="A calm, dark forest-inspired palette." FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="ThemeCardSunset" Grid.Row="1" Grid.Column="1" Margin="4,8,4,0" Tag="sunset-ember" Click="ThemeOption_Click" Style="{StaticResource ThemeOptionButtonStyle}">
+                            <StackPanel>
+                                <Grid Width="48" Height="38" HorizontalAlignment="Left" Margin="0,0,0,12">
+                                    <Border Background="#291922" CornerRadius="8"/>
+                                    <Border Width="10" Margin="5,0,0,0" HorizontalAlignment="Left" Background="#FF936F" CornerRadius="3"/>
+                                    <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0">
+                                        <Border Width="17" Height="5" Background="#68414D" CornerRadius="2" Margin="0,0,0,4"/>
+                                        <Border Width="12" Height="5" Background="#8C5961" CornerRadius="2"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="Sunset Ember" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                <TextBlock Text="Warm coral highlights on a dark base." FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="ThemeCardRose" Grid.Row="1" Grid.Column="2" Margin="8,8,0,0" Tag="rose-quartz" Click="ThemeOption_Click" Style="{StaticResource ThemeOptionButtonStyle}">
+                            <StackPanel>
+                                <Grid Width="48" Height="38" HorizontalAlignment="Left" Margin="0,0,0,12">
+                                    <Border Background="#FCF6F8" CornerRadius="8"/>
+                                    <Border Width="10" Margin="5,0,0,0" HorizontalAlignment="Left" Background="#C65D89" CornerRadius="3"/>
+                                    <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0">
+                                        <Border Width="17" Height="5" Background="#EBD1DD" CornerRadius="2" Margin="0,0,0,4"/>
+                                        <Border Width="12" Height="5" Background="#F3E2EA" CornerRadius="2"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="Rose Quartz" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                <TextBlock Text="Soft rose tones with a polished finish." FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <TextBlock Grid.Row="2" Text="Your selected theme is saved automatically." FontSize="12" Foreground="{DynamicResource MutedTextBrush}" Margin="2,6,0,0"/>
+                </Grid>
+            </Border>
         </Grid>
 
         <!-- Completion Confirmation -->

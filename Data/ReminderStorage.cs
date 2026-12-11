@@ -47,12 +47,14 @@ public sealed class ReminderStorage
 
     public void Save(
         IEnumerable<Reminder> reminders,
-        IEnumerable<ReminderList> lists)
+        IEnumerable<ReminderList> lists,
+        string themeId)
     {
         var data = new StorageData
         {
             Reminders = reminders.ToList(),
-            Lists = lists.ToList()
+            Lists = lists.ToList(),
+            ThemeId = themeId
         };
 
         var json = JsonSerializer.Serialize(data, _options);
@@ -65,4 +67,6 @@ public sealed class StorageData
     public List<Reminder> Reminders { get; set; } = [];
 
     public List<ReminderList> Lists { get; set; } = [];
+
+    public string ThemeId { get; set; } = "cloud-blue";
 }

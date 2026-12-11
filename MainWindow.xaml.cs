@@ -18,6 +18,8 @@ public partial class MainWindow : Window
 {
     private readonly ReminderStorage _storage = new();
     private readonly ICollectionView _reminderView;
+    private const string DefaultThemeId = "cloud-blue";
+    private string _selectedThemeId = DefaultThemeId;
 
     public ObservableCollection<Reminder> Reminders { get; } = [];
     public ObservableCollection<ReminderList> CustomLists { get; } = [];
@@ -26,6 +28,18 @@ public partial class MainWindow : Window
     private Reminder? _pendingCompletionReminder;
     private DateTime _calendarMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
     private DateTime _selectedCalendarDate = DateTime.Today;
+
+    private static readonly IReadOnlyDictionary<string, ThemePalette> ThemePalettes =
+        new Dictionary<string, ThemePalette>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["cloud-blue"] = new("#3478F6", "#2865DB", "#EAF1FF", "#F7F8FA", "#FFFFFF", "#FAFBFC", "#F8F9FA", "#E2E5E9", "#CDD2D8", "#F1F3F6", "#17191C", "#202329", "#30353B", "#555B66", "#7B818A", "#8A9098"),
+            ["midnight-violet"] = new("#A78BFA", "#8B6CF0", "#352A56", "#0B0B14", "#131320", "#191928", "#10101B", "#2B2A3D", "#3E3A55", "#201F33", "#F6F3FF", "#E7E1F7", "#D0C8E6", "#B0A6CC", "#8D83AA", "#77708F"),
+            ["deep-ocean"] = new("#34D6C9", "#1DB9B0", "#16434A", "#07171D", "#0B2029", "#102B36", "#091C24", "#1F414C", "#315763", "#153743", "#ECFCFF", "#D8F4F7", "#BBDDE2", "#94BEC7", "#739FA9", "#648D98"),
+            ["aurora-green"] = new("#66E3A4", "#40C982", "#1C4E3A", "#0B1914", "#10251C", "#163126", "#0D2018", "#254A38", "#39664D", "#1D3D2D", "#F0FFF5", "#DDF6E6", "#C0E3CC", "#95BEA2", "#7FA68C", "#6D927A"),
+            ["sunset-ember"] = new("#FF936F", "#F47756", "#563128", "#1B1118", "#291922", "#35212C", "#21151E", "#50313D", "#68414D", "#412733", "#FFF4F0", "#F7E2DC", "#E9C9C1", "#D2AAA1", "#B88D86", "#A67D77"),
+            ["rose-quartz"] = new("#C65D89", "#AD4774", "#F8E7EF", "#FCF6F8", "#FFFFFF", "#FFF9FB", "#FAF1F5", "#EBDCE3", "#DCC7D1", "#F7EAF0", "#30212A", "#44313B", "#57414D", "#765F6A", "#947F89", "#A28E98")
+        };
+
     public MainWindow()
     {
         InitializeComponent();
@@ -34,6 +48,8 @@ public partial class MainWindow : Window
         _reminderView.Filter = FilterReminder;
 
         LoadData();
+        ApplyTheme(_selectedThemeId);
+        RefreshThemeCardSelection();
 
         ReminderList.ItemsSource = _reminderView;
         CustomListsList.ItemsSource = CustomLists;
@@ -47,6 +63,9 @@ public partial class MainWindow : Window
     private void LoadData()
     {
         var data = _storage.Load();
+        _selectedThemeId = !string.IsNullOrWhiteSpace(data.ThemeId) && ThemePalettes.ContainsKey(data.ThemeId)
+            ? data.ThemeId
+            : DefaultThemeId;
 
         foreach (var reminder in data.Reminders)
         {
@@ -67,7 +86,7 @@ public partial class MainWindow : Window
 
     private void Reminder_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        _storage.Save(Reminders, CustomLists);
+        _storage.Save(Reminders, CustomLists, _selectedThemeId);
 
         if (e.PropertyName == nameof(Reminder.IsCompleted) ||
             e.PropertyName == nameof(Reminder.DueDate))
@@ -744,10 +763,114 @@ public partial class MainWindow : Window
 
     private void NewListButton_Click(object sender, RoutedEventArgs e)
     {
+        ListsList.SelectedIndex = 0;
+        CustomListsList.SelectedItem = null;
+        _selectedListId = null;
+        PageTitleText.Text = "All Reminders";
+        ShowRemindersView();
+
         NewListPanel.Visibility = Visibility.Visible;
         NewListInput.Clear();
         NewListInput.Focus();
     }
+
+    private void SettingsButton_Click(object sender, RoutedEventArgs e)
+    {
+        ListsList.SelectedIndex = -1;
+        CustomListsList.SelectedItem = null;
+        _selectedListId = null;
+
+        ReminderContentPanel.Visibility = Visibility.Collapsed;
+        CalendarContentPanel.Visibility = Visibility.Collapsed;
+        SettingsContentPanel.Visibility = Visibility.Visible;
+
+        SetSettingsButtonState(true);
+        RefreshThemeCardSelection();
+    }
+
+    private void ThemeOption_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || button.Tag is not string themeId ||
+            !ThemePalettes.ContainsKey(themeId))
+        {
+            return;
+        }
+
+        _selectedThemeId = themeId;
+        ApplyTheme(_selectedThemeId);
+        RefreshThemeCardSelection();
+        SetSettingsButtonState(SettingsContentPanel.Visibility == Visibility.Visible);
+        SaveAll();
+    }
+
+    private void RefreshThemeCardSelection()
+    {
+        SetThemeCardState(ThemeCardCloudBlue, "cloud-blue");
+        SetThemeCardState(ThemeCardMidnight, "midnight-violet");
+        SetThemeCardState(ThemeCardOcean, "deep-ocean");
+        SetThemeCardState(ThemeCardAurora, "aurora-green");
+        SetThemeCardState(ThemeCardSunset, "sunset-ember");
+        SetThemeCardState(ThemeCardRose, "rose-quartz");
+    }
+
+    private void SetThemeCardState(Button button, string themeId)
+    {
+        var selected = _selectedThemeId.Equals(themeId, StringComparison.OrdinalIgnoreCase);
+        button.BorderBrush = (Brush)FindResource(selected ? "AccentBrush" : "BorderBrush");
+        button.BorderThickness = new Thickness(selected ? 2 : 1);
+        button.Background = (Brush)FindResource(selected ? "AccentSoftBrush" : "SurfaceSoftBrush");
+    }
+
+    private void SetSettingsButtonState(bool selected)
+    {
+        SettingsButton.Background = selected
+            ? (Brush)FindResource("AccentSoftBrush")
+            : Brushes.Transparent;
+        SettingsButton.Foreground = selected
+            ? (Brush)FindResource("AccentBrush")
+            : (Brush)FindResource("MutedTextBrush");
+    }
+
+    private static Color ParseThemeColor(string hex)
+    {
+        var value = hex.TrimStart('#');
+        return Color.FromRgb(
+            Convert.ToByte(value.Substring(0, 2), 16),
+            Convert.ToByte(value.Substring(2, 2), 16),
+            Convert.ToByte(value.Substring(4, 2), 16));
+    }
+
+    private void SetThemeBrush(string key, string hex)
+    {
+        Resources[key] = new SolidColorBrush(ParseThemeColor(hex));
+    }
+
+    private void ApplyTheme(string themeId)
+    {
+        if (!ThemePalettes.TryGetValue(themeId, out var palette))
+        {
+            palette = ThemePalettes[DefaultThemeId];
+        }
+
+        SetThemeBrush("AccentBrush", palette.Accent);
+        SetThemeBrush("AccentHoverBrush", palette.AccentHover);
+        SetThemeBrush("AccentSoftBrush", palette.AccentSoft);
+        SetThemeBrush("WindowBackgroundBrush", palette.WindowBackground);
+        SetThemeBrush("SurfaceBrush", palette.Surface);
+        SetThemeBrush("SurfaceSoftBrush", palette.SurfaceSoft);
+        SetThemeBrush("ContentSoftBrush", palette.ContentSoft);
+        SetThemeBrush("BorderBrush", palette.Border);
+        SetThemeBrush("InputBorderBrush", palette.InputBorder);
+        SetThemeBrush("HoverSurfaceBrush", palette.HoverSurface);
+        SetThemeBrush("PrimaryTextBrush", palette.PrimaryText);
+        SetThemeBrush("TextBrush", palette.Text);
+        SetThemeBrush("BodyTextBrush", palette.BodyText);
+        SetThemeBrush("SecondaryTextBrush", palette.SecondaryText);
+        SetThemeBrush("MutedTextBrush", palette.MutedText);
+        SetThemeBrush("SubtleTextBrush", palette.SubtleText);
+    }
+
+
 
     private void CreateList_Click(object sender, RoutedEventArgs e)
     {
@@ -871,11 +994,15 @@ public partial class MainWindow : Window
     {
         ReminderContentPanel.Visibility = Visibility.Visible;
         CalendarContentPanel.Visibility = Visibility.Collapsed;
+        SettingsContentPanel.Visibility = Visibility.Collapsed;
+        SetSettingsButtonState(false);
     }
     private void ShowCalendarView()
     {
         ReminderContentPanel.Visibility = Visibility.Collapsed;
         CalendarContentPanel.Visibility = Visibility.Visible;
+        SettingsContentPanel.Visibility = Visibility.Collapsed;
+        SetSettingsButtonState(false);
 
         _calendarMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
         _selectedCalendarDate = DateTime.Today;
@@ -884,6 +1011,24 @@ public partial class MainWindow : Window
     }
     private void SaveAll()
     {
-        _storage.Save(Reminders, CustomLists);
+        _storage.Save(Reminders, CustomLists, _selectedThemeId);
     }
+
+    private sealed record ThemePalette(
+        string Accent,
+        string AccentHover,
+        string AccentSoft,
+        string WindowBackground,
+        string Surface,
+        string SurfaceSoft,
+        string ContentSoft,
+        string Border,
+        string InputBorder,
+        string HoverSurface,
+        string PrimaryText,
+        string Text,
+        string BodyText,
+        string SecondaryText,
+        string MutedText,
+        string SubtleText);
 }
