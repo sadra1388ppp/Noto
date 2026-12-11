@@ -29,6 +29,7 @@ public partial class MainWindow : Window
     public ObservableCollection<Reminder> CalendarDayReminders { get; } = [];
     private Guid? _selectedListId;
     private Reminder? _pendingCompletionReminder;
+    private bool _isUpdatingDueDateCalendar;
     private DateTime _calendarMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
     private DateTime _selectedCalendarDate = DateTime.Today;
 
@@ -400,7 +401,16 @@ public partial class MainWindow : Window
         SaveAll();
 
         ReminderInput.Clear();
-        DueDateCalendar.SelectedDate = null;
+        _isUpdatingDueDateCalendar = true;
+        try
+        {
+            DueDateCalendar.SelectedDate = null;
+            DueDateCalendar.DisplayDate = DateTime.Today;
+        }
+        finally
+        {
+            _isUpdatingDueDateCalendar = false;
+        }
         DueDateInput.Clear();
         DueDatePopup.IsOpen = false;
         ReminderInput.Focus();
@@ -435,23 +445,53 @@ public partial class MainWindow : Window
     }
     private void DueDateButton_Click(object sender, RoutedEventArgs e)
     {
+        var initialDate = DateTime.Today;
         if (TryParseDueDate(DueDateInput.Text, out var parsedDate) && parsedDate.HasValue)
         {
-            DueDateCalendar.SelectedDate = parsedDate.Value;
-            DueDateCalendar.DisplayDate = parsedDate.Value;
-        }
-        else
-        {
-            DueDateCalendar.SelectedDate = null;
-            DueDateCalendar.DisplayDate = DateTime.Today;
+            initialDate = parsedDate.Value.Date;
         }
 
+        SetDueDateCalendarDate(initialDate, commitToInput: false);
         DueDatePopup.IsOpen = true;
     }
 
     private void DueDateCalendar_SelectedDatesChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (DueDateCalendar.SelectedDate is not DateTime selectedDate)
+        if (_isUpdatingDueDateCalendar || DueDateCalendar.SelectedDate is not DateTime selectedDate)
+        {
+            return;
+        }
+
+        SetDueDateCalendarDate(selectedDate, commitToInput: true);
+    }
+
+    private void DueDateToday_Click(object sender, RoutedEventArgs e)
+    {
+        SetDueDateCalendarDate(DateTime.Today, commitToInput: true);
+    }
+
+    private void DueDateTomorrow_Click(object sender, RoutedEventArgs e)
+    {
+        SetDueDateCalendarDate(DateTime.Today.AddDays(1), commitToInput: true);
+    }
+
+    private void SetDueDateCalendarDate(DateTime date, bool commitToInput)
+    {
+        var selectedDate = date.Date;
+        _isUpdatingDueDateCalendar = true;
+        try
+        {
+            DueDateCalendar.DisplayDate = selectedDate;
+            DueDateCalendar.SelectedDate = selectedDate;
+        }
+        finally
+        {
+            _isUpdatingDueDateCalendar = false;
+        }
+
+        UpdateDueDatePreview(selectedDate);
+
+        if (!commitToInput)
         {
             return;
         }
@@ -461,23 +501,31 @@ public partial class MainWindow : Window
         DueDatePopup.IsOpen = false;
     }
 
-    private void DueDateToday_Click(object sender, RoutedEventArgs e)
+    private void UpdateDueDatePreview(DateTime date)
     {
-        DueDateCalendar.SelectedDate = DateTime.Today;
-        DueDateCalendar.DisplayDate = DateTime.Today;
-    }
-
-    private void DueDateTomorrow_Click(object sender, RoutedEventArgs e)
-    {
-        var tomorrow = DateTime.Today.AddDays(1);
-        DueDateCalendar.SelectedDate = tomorrow;
-        DueDateCalendar.DisplayDate = tomorrow;
+        var culture = CultureInfo.GetCultureInfo(_language == "fa" ? "fa-IR" : "en-US");
+        DueDatePreviewText.Text = date.Date == DateTime.Today
+            ? (_language == "fa"
+                ? $"امروز · {date.ToString("d MMMM", culture)}"
+                : $"Today · {date.ToString("MMM d", culture)}")
+            : date.ToString(_language == "fa" ? "dddd، d MMMM yyyy" : "dddd, MMM d, yyyy", culture);
     }
 
     private void ClearDueDate_Click(object sender, RoutedEventArgs e)
     {
-        DueDateCalendar.SelectedDate = null;
+        _isUpdatingDueDateCalendar = true;
+        try
+        {
+            DueDateCalendar.SelectedDate = null;
+            DueDateCalendar.DisplayDate = DateTime.Today;
+        }
+        finally
+        {
+            _isUpdatingDueDateCalendar = false;
+        }
+
         DueDateInput.Clear();
+        UpdateDueDatePreview(DateTime.Today);
         DueDatePopup.IsOpen = false;
     }
 
@@ -1034,7 +1082,7 @@ public partial class MainWindow : Window
             ["Open theme settings"] = "تنظیمات پوسته", ["Theme"] = "پوسته",
             ["Choose the colors and mood of Noto."] = "رنگ و ظاهر نوتو را انتخاب کنید.",
             ["Gregorian calendar"] = "تقویم میلادی", ["Jalali calendar (Solar Hijri)"] = "تقویم شمسی",
-            ["Language"] = "زبان", ["English"] = "انگلیسی", ["About Noto"] = "درباره نوتو",
+            ["Language"] = "زبان", ["English"] = "انگلیسی",
             ["‹  Settings"] = "‹  تنظیمات", ["Choose the look that works best for you."] = "ظاهر دلخواه خود را انتخاب کنید.",
             ["Professional Light"] = "روشن حرفه‌ای", ["Clean and balanced"] = "ساده و متعادل",
             ["Graphite Dark"] = "ذغالی تیره", ["Focused dark mode"] = "حالت تیره",
@@ -1076,6 +1124,7 @@ public partial class MainWindow : Window
         }
         FlowDirection = _language == "fa" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         TranslateTree(this);
+        UpdateDueDatePreview(DueDateCalendar.SelectedDate ?? DateTime.Today);
     }
 
     private void UpdateSettingsSelectionLabels()
@@ -1086,15 +1135,6 @@ public partial class MainWindow : Window
 
         CurrentLanguageText.Text = _language == "fa" ? "فارسی" : "English";
         UpdateCurrentThemeLabel();
-    }
-
-    private void AboutButton_Click(object sender, RoutedEventArgs e)
-    {
-        MessageBox.Show(_language == "fa"
-            ? "Noto\nبرنامه‌ای ساده و کاربردی برای مدیریت یادآورها.\n\nساخته‌شده با C# و WPF."
-            : "Noto\nA simple and focused reminder app.\n\nBuilt with C# and WPF.",
-            _language == "fa" ? "درباره Noto" : "About Noto",
-            MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private void OpenThemes_Click(object sender, RoutedEventArgs e)
