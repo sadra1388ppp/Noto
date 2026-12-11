@@ -936,6 +936,66 @@ public partial class MainWindow : Window
         CalendarSelectedCaptionText.Text = _language == "fa" ? "روز انتخاب‌شده" : "SELECTED DAY";
         CalendarEmptyText.Text = _language == "fa" ? "برای این روز چیزی برنامه‌ریزی نشده است." : "Nothing scheduled for this day.";
         UpdateCalendarWeekdayLabels();
+
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["REMINDERS"] = "یادآورها", ["Reminders"] = "یادآورها", ["All Reminders"] = "همه یادآورها",
+            ["Calendar"] = "تقویم", ["＋  New List"] = "＋  فهرست جدید", ["MY LISTS"] = "فهرست‌های من",
+            ["Delete List"] = "حذف فهرست", ["No custom lists"] = "فهرست سفارشی وجود ندارد",
+            ["Save"] = "ذخیره", ["⚙  Settings"] = "⚙  تنظیمات",
+            ["Everything you want to remember, in one place."] = "همه چیزهایی که می‌خواهید به خاطر بسپارید، یک‌جا.",
+            ["Search reminders"] = "جست‌وجوی یادآورها", ["Reminder title"] = "عنوان یادآور",
+            ["Choose date"] = "انتخاب تاریخ", ["Choose a date from the calendar"] = "یک تاریخ از تقویم انتخاب کنید",
+            ["Choose a due date"] = "انتخاب موعد", ["Pick a date or type one directly above."] = "تاریخ را انتخاب کنید یا در کادر بالا بنویسید.",
+            ["Today"] = "امروز", ["Tomorrow"] = "فردا", ["Clear"] = "پاک کردن", ["Add Reminder"] = "افزودن یادآور",
+            ["Delete reminder"] = "حذف یادآور", ["No reminders"] = "یادآوری وجود ندارد",
+            ["Add your first reminder above."] = "اولین یادآور خود را از بالا اضافه کنید.",
+            ["MONTH VIEW"] = "نمای ماه", ["SELECTED DAY"] = "روز انتخاب‌شده",
+            ["Your plan for this day"] = "برنامه شما برای این روز", ["Completed"] = "انجام‌شده",
+            ["Pending"] = "در انتظار", ["Nothing scheduled for this day."] = "برای این روز چیزی برنامه‌ریزی نشده است.",
+            ["Settings"] = "تنظیمات", ["Manage your Noto workspace preferences."] = "تنظیمات و ترجیحات نوتو را مدیریت کنید.",
+            ["Open theme settings"] = "تنظیمات پوسته", ["Theme"] = "پوسته",
+            ["Choose the colors and mood of Noto."] = "رنگ و ظاهر نوتو را انتخاب کنید.",
+            ["Gregorian calendar"] = "تقویم میلادی", ["Jalali calendar (Solar Hijri)"] = "تقویم شمسی",
+            ["Language"] = "زبان", ["English"] = "انگلیسی", ["About Noto"] = "درباره نوتو",
+            ["‹  Settings"] = "‹  تنظیمات", ["Choose the look that works best for you."] = "ظاهر دلخواه خود را انتخاب کنید.",
+            ["Professional Light"] = "روشن حرفه‌ای", ["Clean and balanced"] = "ساده و متعادل",
+            ["Graphite Dark"] = "ذغالی تیره", ["Focused dark mode"] = "حالت تیره",
+            ["Rose Quartz"] = "رز کوارتز", ["Soft rose and blush"] = "صورتی ملایم",
+            ["Midnight Indigo"] = "نیلی نیمه‌شب", ["Deep indigo tones"] = "طیف نیلی عمیق",
+            ["Warm Sand"] = "شن گرم", ["Warm neutral palette"] = "رنگ‌های گرم و خنثی",
+            ["Your choice is saved automatically."] = "انتخاب شما به‌صورت خودکار ذخیره می‌شود.",
+            ["One quick question"] = "یک سؤال کوتاه", ["This reminder will be marked as completed."] = "این یادآور تکمیل‌شده علامت‌گذاری می‌شود.",
+            ["Not yet"] = "هنوز نه", ["Yes, complete"] = "بله، تکمیل شد",
+            ["This reminder will be marked as completed."] = "این یادآور به‌عنوان انجام‌شده ثبت می‌شود."
+        };
+        var reverseTranslations = translations.ToDictionary(pair => pair.Value, pair => pair.Key, StringComparer.Ordinal);
+        void TranslateTree(DependencyObject parent)
+        {
+            var count = System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent);
+            for (var i = 0; i < count; i++)
+            {
+                var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+                if (child is TextBlock textBlock)
+                {
+                    var map = _language == "fa" ? translations : reverseTranslations;
+                    if (map.TryGetValue(textBlock.Text, out var translated)) textBlock.Text = translated;
+                }
+                else if (child is ContentControl contentControl && contentControl.Content is string content)
+                {
+                    var map = _language == "fa" ? translations : reverseTranslations;
+                    if (map.TryGetValue(content, out var translated)) contentControl.Content = translated;
+                }
+                if (child is FrameworkElement element && element.ToolTip is string tip)
+                {
+                    var map = _language == "fa" ? translations : reverseTranslations;
+                    if (map.TryGetValue(tip, out var translated)) element.ToolTip = translated;
+                }
+                TranslateTree(child);
+            }
+        }
+        FlowDirection = _language == "fa" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        TranslateTree(this);
     }
 
     private void AboutButton_Click(object sender, RoutedEventArgs e)
