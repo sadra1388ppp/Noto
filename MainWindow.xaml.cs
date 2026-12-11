@@ -1519,7 +1519,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             return;
         }
 
-        var selectedDate = _selectedCalendarDate;
+        var visibleCalendarDate = _calendarMonth;
+        var visibleDueDateCalendarDate = _dueDateCalendarMonth;
         var hasDueDateInput = !string.IsNullOrWhiteSpace(DueDateInput.Text);
         DateTime? dueDate = null;
 
@@ -1539,9 +1540,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
 
         _calendarType = NormalizeCalendarType(calendarType);
-        _calendarMonth = GetCalendarMonthStart(selectedDate);
+
+        // Preserve the month currently being browsed, not only the selected
+        // day. Browsing forward/backward is independent of the selected date.
+        _calendarMonth = GetCalendarMonthStart(visibleCalendarDate);
         _dueDateCalendarSelectedDate = dueDate;
-        _dueDateCalendarMonth = GetCalendarMonthStart(dueDate ?? DateTime.Today);
+        _dueDateCalendarMonth = GetCalendarMonthStart(visibleDueDateCalendarDate);
 
         if (hasDueDateInput && dueDate.HasValue)
         {
