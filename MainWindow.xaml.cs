@@ -44,11 +44,23 @@ public partial class MainWindow : Window
                 "#2A3746", "#3B4A5C", "#202C39",
                 "#F4F7FB", "#E3EAF3", "#C6D0DD", "#A1AFBF", "#8494A6", "#718195"),
 
-            ["executive-teal"] = new(
-                "#167C72", "#11665E", "#DDF1EE",
-                "#F2F7F6", "#FFFFFF", "#F8FBFA", "#F2F7F6",
-                "#D9E7E4", "#C5D8D4", "#EAF3F1",
-                "#172B2A", "#253B39", "#3D5552", "#647B77", "#819591", "#97A9A5")
+            ["rose-quartz"] = new(
+                "#D46A98", "#BF527F", "#FBE5EE",
+                "#FBF5F8", "#FFFFFF", "#FFF9FC", "#FCF2F6",
+                "#EBD9E2", "#DEC6D2", "#F7EAF0",
+                "#30212A", "#44313B", "#57414D", "#765F6A", "#947F89", "#A28E98"),
+
+            ["midnight-indigo"] = new(
+                "#A6A1FF", "#8982F0", "#343154",
+                "#101020", "#19192C", "#202039", "#151528",
+                "#343452", "#48486B", "#282844",
+                "#F5F4FF", "#E6E4FA", "#CDCBEA", "#A9A7CB", "#8A88AC", "#777595"),
+
+            ["warm-sand"] = new(
+                "#B47B45", "#996438", "#F2E4D0",
+                "#F5F0E8", "#FFFCF7", "#FBF6EE", "#F6F0E7",
+                "#E7DCCB", "#D7C8B3", "#F0E7DA",
+                "#2D261F", "#40372E", "#574B3F", "#756657", "#968675", "#A79786")
         };
 
     public MainWindow()
@@ -833,8 +845,39 @@ public partial class MainWindow : Window
         CalendarContentPanel.Visibility = Visibility.Collapsed;
         SettingsContentPanel.Visibility = Visibility.Visible;
 
+        ShowSettingsHome();
         SetSettingsButtonState(true);
+    }
+
+    private void OpenThemes_Click(object sender, RoutedEventArgs e)
+    {
+        SettingsHomePanel.Visibility = Visibility.Collapsed;
+        ThemePickerPanel.Visibility = Visibility.Visible;
         RefreshThemeCardSelection();
+    }
+
+    private void BackToSettings_Click(object sender, RoutedEventArgs e)
+    {
+        ShowSettingsHome();
+    }
+
+    private void ShowSettingsHome()
+    {
+        SettingsHomePanel.Visibility = Visibility.Visible;
+        ThemePickerPanel.Visibility = Visibility.Collapsed;
+        UpdateCurrentThemeLabel();
+    }
+
+    private void UpdateCurrentThemeLabel()
+    {
+        CurrentThemeText.Text = _selectedThemeId switch
+        {
+            "graphite-dark" => "Currently selected: Graphite Dark",
+            "rose-quartz" => "Currently selected: Rose Quartz",
+            "midnight-indigo" => "Currently selected: Midnight Indigo",
+            "warm-sand" => "Currently selected: Warm Sand",
+            _ => "Currently selected: Professional Light"
+        };
     }
 
     private void ThemeOption_Click(object sender, RoutedEventArgs e)
@@ -848,7 +891,7 @@ public partial class MainWindow : Window
         _selectedThemeId = themeId;
         ApplyTheme(_selectedThemeId);
         RefreshThemeCardSelection();
-        SetSettingsButtonState(SettingsContentPanel.Visibility == Visibility.Visible);
+        UpdateCurrentThemeLabel();
         SaveAll();
     }
 
@@ -856,7 +899,9 @@ public partial class MainWindow : Window
     {
         SetThemeCardState(ThemeCardProfessional, "professional-light");
         SetThemeCardState(ThemeCardGraphite, "graphite-dark");
-        SetThemeCardState(ThemeCardExecutive, "executive-teal");
+        SetThemeCardState(ThemeCardRose, "rose-quartz");
+        SetThemeCardState(ThemeCardIndigo, "midnight-indigo");
+        SetThemeCardState(ThemeCardSand, "warm-sand");
     }
 
     private void SetThemeCardState(Button button, string themeId)
