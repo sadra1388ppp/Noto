@@ -342,7 +342,9 @@ public partial class MainWindow : Window
 
     private void CalendarToday_Click(object sender, RoutedEventArgs e)
     {
-        _calendarMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        _calendarMonth = _calendarType == "jalali"
+            ? _persianCalendar.ToDateTime(_persianCalendar.GetYear(DateTime.Today), _persianCalendar.GetMonth(DateTime.Today), 1, 0, 0, 0, 0)
+            : new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
         _selectedCalendarDate = DateTime.Today;
         RefreshCalendar();
     }
@@ -892,7 +894,9 @@ public partial class MainWindow : Window
     {
         if (CalendarWeekdayGrid is null) return;
         var labels = _calendarType == "jalali"
-            ? new[] { "ش", "ی", "د", "س", "چ", "پ", "ج" }
+            ? (_language == "fa"
+                ? new[] { "ش", "ی", "د", "س", "چ", "پ", "ج" }
+                : new[] { "SAT", "SUN", "MON", "TUE", "WED", "THU", "FRI" })
             : _language == "fa" ? new[] { "ی", "د", "س", "چ", "پ", "ج", "ش" }
             : new[] { "SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT" };
         for (var i = 0; i < CalendarWeekdayGrid.Children.Count && i < labels.Length; i++)
@@ -903,6 +907,9 @@ public partial class MainWindow : Window
     {
         if (CalendarTypeSelector.SelectedIndex < 0) return;
         _calendarType = CalendarTypeSelector.SelectedIndex == 1 ? "jalali" : "gregorian";
+        _calendarMonth = _calendarType == "jalali"
+            ? _persianCalendar.ToDateTime(_persianCalendar.GetYear(DateTime.Today), _persianCalendar.GetMonth(DateTime.Today), 1, 0, 0, 0, 0)
+            : new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
         SaveAll();
         RefreshCalendar();
     }
