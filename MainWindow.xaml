@@ -1660,7 +1660,7 @@
                                            Margin="0,4,0,0"/>
                             </StackPanel>
 
-                            <Border HorizontalAlignment="Right"
+                            <Border x:Name="CalendarNavigationBorder" HorizontalAlignment="Right"
                                     VerticalAlignment="Center"
                                     Background="{DynamicResource ContentSoftBrush}"
                                     BorderBrush="{DynamicResource BorderBrush}"
@@ -1770,7 +1770,7 @@
                                                Margin="0,2,0,0"/>
                                 </StackPanel>
 
-                                <TextBlock Text="scheduled"
+                                <TextBlock x:Name="CalendarSelectedScheduledText" Text="scheduled"
                                            HorizontalAlignment="Right"
                                            VerticalAlignment="Bottom"
                                            FontSize="10"
@@ -2477,7 +2477,7 @@
 
                 <StackPanel>
 
-                    <Border Width="58"
+                    <Border x:Name="ConfirmationIconBorder" Width="58"
                             Height="58"
                             Background="{DynamicResource AccentSoftBrush}"
                             CornerRadius="16"
