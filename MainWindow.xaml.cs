@@ -18,7 +18,7 @@ public partial class MainWindow : Window
 {
     private readonly ReminderStorage _storage = new();
     private readonly ICollectionView _reminderView;
-    private const string DefaultThemeId = "cloud-blue";
+    private const string DefaultThemeId = "professional-light";
     private string _selectedThemeId = DefaultThemeId;
 
     public ObservableCollection<Reminder> Reminders { get; } = [];
@@ -32,12 +32,23 @@ public partial class MainWindow : Window
     private static readonly IReadOnlyDictionary<string, ThemePalette> ThemePalettes =
         new Dictionary<string, ThemePalette>(StringComparer.OrdinalIgnoreCase)
         {
-            ["cloud-blue"] = new("#3478F6", "#2865DB", "#EAF1FF", "#F7F8FA", "#FFFFFF", "#FAFBFC", "#F8F9FA", "#E2E5E9", "#CDD2D8", "#F1F3F6", "#17191C", "#202329", "#30353B", "#555B66", "#7B818A", "#8A9098"),
-            ["midnight-violet"] = new("#A78BFA", "#8B6CF0", "#352A56", "#0B0B14", "#131320", "#191928", "#10101B", "#2B2A3D", "#3E3A55", "#201F33", "#F6F3FF", "#E7E1F7", "#D0C8E6", "#B0A6CC", "#8D83AA", "#77708F"),
-            ["deep-ocean"] = new("#34D6C9", "#1DB9B0", "#16434A", "#07171D", "#0B2029", "#102B36", "#091C24", "#1F414C", "#315763", "#153743", "#ECFCFF", "#D8F4F7", "#BBDDE2", "#94BEC7", "#739FA9", "#648D98"),
-            ["aurora-green"] = new("#66E3A4", "#40C982", "#1C4E3A", "#0B1914", "#10251C", "#163126", "#0D2018", "#254A38", "#39664D", "#1D3D2D", "#F0FFF5", "#DDF6E6", "#C0E3CC", "#95BEA2", "#7FA68C", "#6D927A"),
-            ["sunset-ember"] = new("#FF936F", "#F47756", "#563128", "#1B1118", "#291922", "#35212C", "#21151E", "#50313D", "#68414D", "#412733", "#FFF4F0", "#F7E2DC", "#E9C9C1", "#D2AAA1", "#B88D86", "#A67D77"),
-            ["rose-quartz"] = new("#C65D89", "#AD4774", "#F8E7EF", "#FCF6F8", "#FFFFFF", "#FFF9FB", "#FAF1F5", "#EBDCE3", "#DCC7D1", "#F7EAF0", "#30212A", "#44313B", "#57414D", "#765F6A", "#947F89", "#A28E98")
+            ["professional-light"] = new(
+                "#356AE6", "#2856C4", "#EAF0FF",
+                "#F4F6FA", "#FFFFFF", "#FAFBFD", "#F6F8FB",
+                "#E0E5ED", "#CBD3DF", "#EEF1F6",
+                "#141C2E", "#202A3C", "#344054", "#667085", "#8792A2", "#98A2B3"),
+
+            ["graphite-dark"] = new(
+                "#88A9F5", "#6F91E0", "#263653",
+                "#0D1218", "#151C25", "#1B2531", "#111922",
+                "#2A3746", "#3B4A5C", "#202C39",
+                "#F4F7FB", "#E3EAF3", "#C6D0DD", "#A1AFBF", "#8494A6", "#718195"),
+
+            ["executive-teal"] = new(
+                "#167C72", "#11665E", "#DDF1EE",
+                "#F2F7F6", "#FFFFFF", "#F8FBFA", "#F2F7F6",
+                "#D9E7E4", "#C5D8D4", "#EAF3F1",
+                "#172B2A", "#253B39", "#3D5552", "#647B77", "#819591", "#97A9A5")
         };
 
     public MainWindow()
@@ -761,6 +772,44 @@ public partial class MainWindow : Window
         RefreshView();
     }
 
+
+    private void MinimizeButton_Click(object sender, RoutedEventArgs e)
+    {
+        WindowState = WindowState.Minimized;
+    }
+
+    private void MaximizeButton_Click(object sender, RoutedEventArgs e)
+    {
+        WindowState = WindowState == WindowState.Maximized
+            ? WindowState.Normal
+            : WindowState.Maximized;
+        UpdateMaximizeButton();
+    }
+
+    private void CloseButton_Click(object sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+
+    private void MainWindow_WindowStateChanged(object? sender, EventArgs e)
+    {
+        UpdateMaximizeButton();
+    }
+
+    private void UpdateMaximizeButton()
+    {
+        if (MaximizeIcon is null || MaximizeButton is null)
+        {
+            return;
+        }
+
+        var isMaximized = WindowState == WindowState.Maximized;
+        MaximizeIcon.Data = Geometry.Parse(isMaximized
+            ? "M 6,3 H 13 V 10 H 6 Z M 3,6 H 10 V 13 H 3 Z"
+            : "M 3,3 H 13 V 13 H 3 Z");
+        MaximizeButton.ToolTip = isMaximized ? "Restore Down" : "Maximize";
+    }
+
     private void NewListButton_Click(object sender, RoutedEventArgs e)
     {
         ListsList.SelectedIndex = 0;
@@ -805,12 +854,9 @@ public partial class MainWindow : Window
 
     private void RefreshThemeCardSelection()
     {
-        SetThemeCardState(ThemeCardCloudBlue, "cloud-blue");
-        SetThemeCardState(ThemeCardMidnight, "midnight-violet");
-        SetThemeCardState(ThemeCardOcean, "deep-ocean");
-        SetThemeCardState(ThemeCardAurora, "aurora-green");
-        SetThemeCardState(ThemeCardSunset, "sunset-ember");
-        SetThemeCardState(ThemeCardRose, "rose-quartz");
+        SetThemeCardState(ThemeCardProfessional, "professional-light");
+        SetThemeCardState(ThemeCardGraphite, "graphite-dark");
+        SetThemeCardState(ThemeCardExecutive, "executive-teal");
     }
 
     private void SetThemeCardState(Button button, string themeId)
