@@ -984,7 +984,6 @@ public partial class MainWindow : Window
     private void ApplyLanguage()
     {
         SettingsHeaderText.Text = _language == "fa" ? "تنظیمات" : "Settings";
-        SettingsDescriptionText.Text = _language == "fa" ? "تنظیمات و ترجیحات برنامه نوتو را مدیریت کنید." : "Manage your Noto workspace preferences.";
         CalendarPageTitleText.Text = _language == "fa" ? "تقویم" : "Calendar";
         CalendarPageDescriptionText.Text = _language == "fa" ? "برنامه‌ریزی کنید و یادآورها را در تاریخ‌های مختلف ببینید." : "Plan ahead, see your workload, and jump between dates with ease.";
         CalendarTodayButton.Content = _language == "fa" ? "امروز" : "Today";
@@ -1031,7 +1030,7 @@ public partial class MainWindow : Window
             ["MONTH VIEW"] = "نمای ماه", ["SELECTED DAY"] = "روز انتخاب‌شده",
             ["Your plan for this day"] = "برنامه شما برای این روز", ["Completed"] = "انجام‌شده",
             ["Pending"] = "در انتظار", ["Nothing scheduled for this day."] = "برای این روز چیزی برنامه‌ریزی نشده است.",
-            ["Settings"] = "تنظیمات", ["Manage your Noto workspace preferences."] = "تنظیمات و ترجیحات نوتو را مدیریت کنید.",
+            ["Settings"] = "تنظیمات",
             ["Open theme settings"] = "تنظیمات پوسته", ["Theme"] = "پوسته",
             ["Choose the colors and mood of Noto."] = "رنگ و ظاهر نوتو را انتخاب کنید.",
             ["Gregorian calendar"] = "تقویم میلادی", ["Jalali calendar (Solar Hijri)"] = "تقویم شمسی",

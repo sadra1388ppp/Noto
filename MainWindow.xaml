@@ -206,7 +206,7 @@
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="16"/>
+            <Setter Property="Padding" Value="12,10"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -1802,15 +1802,11 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <StackPanel Grid.Row="0" Margin="0,0,0,22">
+            <StackPanel Grid.Row="0" Margin="0,0,0,16">
                 <TextBlock x:Name="SettingsHeaderText" Text="Settings"
                            FontSize="32"
                            FontWeight="SemiBold"
                            Foreground="{DynamicResource PrimaryTextBrush}"/>
-                <TextBlock x:Name="SettingsDescriptionText" Text="Manage your Noto workspace preferences."
-                           FontSize="14"
-                           Foreground="{DynamicResource MutedTextBrush}"
-                           Margin="0,6,0,0"/>
             </StackPanel>
 
             <Border Grid.Row="1"
@@ -1875,7 +1871,6 @@
                             </Grid>
                         </Button>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="16,8"/>
 
                         <Button x:Name="CalendarSettingsEntryButton"
                                 Click="OpenCalendarSettings_Click"
@@ -1914,7 +1909,6 @@
                             </Grid>
                         </Button>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="16,8"/>
 
                         <Button x:Name="LanguageSettingsEntryButton"
                                 Click="OpenLanguageSettings_Click"
@@ -1953,9 +1947,8 @@
                             </Grid>
                         </Button>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="16,8"/>
                         <Button Content="About Noto" Click="AboutButton_Click"
-                                HorizontalAlignment="Left" Margin="16,4,0,0"
+                                HorizontalAlignment="Left" Margin="12,0,0,0"
                                 Padding="12,7" Style="{StaticResource SidebarCommandButtonStyle}"/>
                     </StackPanel>
                     <!-- Theme picker -->
