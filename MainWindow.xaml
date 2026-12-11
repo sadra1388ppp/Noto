@@ -1819,17 +1819,11 @@
                     BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="1"
                     CornerRadius="18"
-                    Padding="24">
+                    Padding="16">
 
                 <Grid>
                     <!-- Settings home -->
                     <StackPanel x:Name="SettingsHomePanel">
-                        <TextBlock Text="PERSONALIZATION"
-                                   FontSize="11"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource MutedTextBrush}"
-                                   Margin="2,0,0,12"/>
-
                         <Button x:Name="ThemeSettingsEntryButton"
                                 Click="OpenThemes_Click"
                                 Style="{StaticResource SettingsEntryButtonStyle}"
