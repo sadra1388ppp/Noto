@@ -1430,8 +1430,34 @@ public partial class MainWindow : Window
                 TranslateTree(child);
             }
         }
-        FlowDirection = _language == "fa" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        // Keep the application layout stable (left-to-right). Apply RTL only
+        // to controls that actually display or edit text in Persian.
+        FlowDirection = FlowDirection.LeftToRight;
+        void ApplyTextDirection(DependencyObject parent)
+        {
+            if (parent is not System.Windows.Media.Visual && parent is not System.Windows.Media.Media3D.Visual3D) return;
+
+            var count = System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent);
+            for (var i = 0; i < count; i++)
+            {
+                var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+
+                if (child is TextBlock or TextBox or Button or Label or CheckBox or RadioButton)
+                {
+                    if (child is FrameworkElement textElement)
+                    {
+                        textElement.FlowDirection = _language == "fa"
+                            ? FlowDirection.RightToLeft
+                            : FlowDirection.LeftToRight;
+                    }
+                }
+
+                ApplyTextDirection(child);
+            }
+        }
+
         TranslateTree(this);
+        ApplyTextDirection(this);
         RefreshDueDateCalendar();
         UpdateDueDatePreview(_dueDateCalendarSelectedDate ?? DateTime.Today);
     }
