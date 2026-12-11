@@ -122,7 +122,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             ["Restore Down"] = "بازگردانی",
             ["Close"] = "بستن",
             ["Type a date, for example: tomorrow, Oct 12, or 12/10/2026"] = "تاریخ را وارد کنید؛ مثلاً فردا، ۱۲ اکتبر یا ۱۴۰۵/۰۷/۲۰",
-            ["I couldn't understand that date. Try something like \\"tomorrow\\", \\"12 of November\\", \\"Oct 12\\", or \\"12/10/2026\\"."] = "این تاریخ قابل تشخیص نیست. نمونه‌هایی مانند tomorrow، ۱۲ نوامبر یا ۱۴۰۵/۰۷/۲۰ را امتحان کنید.",
+            [@"I couldn't understand that date. Try something like ""tomorrow"", ""12 of November"", ""Oct 12"", or ""12/10/2026""."] = "این تاریخ قابل تشخیص نیست. نمونه‌هایی مانند tomorrow، ۱۲ نوامبر یا ۱۴۰۵/۰۷/۲۰ را امتحان کنید.",
             ["Invalid Due Date"] = "تاریخ نامعتبر",
             ["Delete this completed reminder?"] = "این یادآور انجام‌شده حذف شود؟",
             ["What happened? Got tired already and gave up so quickly?"] = "چه اتفاقی افتاد؟ این‌قدر زود منصرف شدی؟",
