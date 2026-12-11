@@ -1539,7 +1539,7 @@
                                                       Style="{StaticResource ReminderCheckBoxStyle}"
                                                       PreviewMouseLeftButtonDown="ReminderCheckBox_PreviewMouseLeftButtonDown"/>
 
-                                            <TextBlock Text="{Binding DueDate, StringFormat='{}{0:d}'}"
+                                            <TextBlock Text="{Binding FormattedDueDate}"
                                                        FontSize="12"
                                                        Foreground="{DynamicResource SubtleTextBrush}"
                                                        Margin="32,5,0,0"/>
