@@ -99,6 +99,8 @@ public partial class MainWindow : Window
         _calendarType = string.Equals(data.CalendarType, "gregorian", StringComparison.OrdinalIgnoreCase)
             ? "gregorian"
             : "jalali";
+        _calendarMonth = GetCalendarMonthStart(DateTime.Today);
+        _dueDateCalendarMonth = GetCalendarMonthStart(DateTime.Today);
         _language = string.Equals(data.Language, "en", StringComparison.OrdinalIgnoreCase)
             ? "en"
             : "fa";
@@ -196,7 +198,7 @@ public partial class MainWindow : Window
         var displayMonth = _calendarType == "jalali" ? _persianCalendar.GetMonth(_calendarMonth) : _calendarMonth.Month;
         CalendarMonthText.Text = _calendarType == "jalali"
             ? $"{GetPersianMonthName(displayMonth)} {displayYear}"
-            : _calendarMonth.ToString("MMMM yyyy", CultureInfo.GetCultureInfo(_language == "fa" ? "fa-IR" : "en-US"));
+            : FormatGregorianMonthYear(_calendarMonth);
         var monthReminderCount = Reminders.Count(r => r.DueDate.HasValue &&
             (_calendarType == "jalali"
                 ? _persianCalendar.GetYear(r.DueDate.Value) == displayYear && _persianCalendar.GetMonth(r.DueDate.Value) == displayMonth
@@ -205,9 +207,7 @@ public partial class MainWindow : Window
             $"{monthReminderCount} reminder{(monthReminderCount == 1 ? "" : "s")} scheduled";
         CalendarDaysGrid.Children.Clear();
 
-        var monthStart = _calendarType == "jalali"
-            ? _persianCalendar.ToDateTime(displayYear, displayMonth, 1, 0, 0, 0, 0)
-            : _calendarMonth;
+        var monthStart = GetCalendarMonthStart(_calendarMonth);
         var firstVisibleDay = _calendarType == "jalali"
             ? monthStart.AddDays(-(((int)monthStart.DayOfWeek + 1) % 7))
             : monthStart.AddDays(-(int)monthStart.DayOfWeek);
@@ -232,7 +232,7 @@ public partial class MainWindow : Window
                 : [];
             var isCurrentMonth = _calendarType == "jalali"
                 ? _persianCalendar.GetYear(day) == displayYear && _persianCalendar.GetMonth(day) == displayMonth
-                : day.Month == displayMonth;
+                : day.Year == displayYear && day.Month == displayMonth;
             var isToday = day.Date == DateTime.Today;
             var isSelected = day.Date == _selectedCalendarDate.Date;
 
@@ -302,8 +302,8 @@ public partial class MainWindow : Window
                 Focusable = false,
                 Style = (Style)FindResource("CalendarDayButtonStyle"),
                 ToolTip = reminders.Count == 0
-                    ? $"{day:dddd, MMM d}"
-                    : $"{day:dddd, MMM d} • {reminders.Count} reminder{(reminders.Count == 1 ? "" : "s")}"
+                    ? FormatDueDate(day)
+                    : $"{FormatDueDate(day)} • {reminders.Count} reminder{(reminders.Count == 1 ? "" : "s")}"
             };
 
             dayButton.Click += (_, _) =>
@@ -328,7 +328,9 @@ public partial class MainWindow : Window
 
         CalendarSelectedDateText.Text = _selectedCalendarDate.Date == DateTime.Today
             ? (_language == "fa" ? "امروز" : "Today")
-            : _selectedCalendarDate.ToString("dddd, MMM d", CultureInfo.GetCultureInfo(_language == "fa" ? "fa-IR" : "en-US"));
+            : _calendarType == "gregorian"
+                ? FormatGregorianSelectedDate(_selectedCalendarDate)
+                : _selectedCalendarDate.ToString("dddd, MMM d", CultureInfo.GetCultureInfo(_language == "fa" ? "fa-IR" : "en-US"));
         CalendarSelectedCountText.Text = reminders.Count.ToString();
         var completedCount = reminders.Count(r => r.IsCompleted);
         var pendingCount = reminders.Count - completedCount;
@@ -478,6 +480,42 @@ public partial class MainWindow : Window
         SetDueDateCalendarDate(DateTime.Today.AddDays(1), commitToInput: true);
     }
 
+    private string FormatGregorianMonthYear(DateTime date)
+    {
+        if (_language == "fa")
+        {
+            string[] monthNames =
+            [
+                "ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن",
+                "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر"
+            ];
+            return $"{monthNames[date.Month - 1]} {FormatCalendarNumber(date.Year)}";
+        }
+
+        return date.ToString("MMMM yyyy", CultureInfo.InvariantCulture);
+    }
+
+    private string FormatGregorianSelectedDate(DateTime date)
+    {
+        if (_language == "fa")
+        {
+            string[] weekdayNames =
+            [
+                "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه",
+                "پنجشنبه", "جمعه", "شنبه"
+            ];
+            string[] monthNames =
+            [
+                "ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن",
+                "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر"
+            ];
+
+            return $"{weekdayNames[(int)date.DayOfWeek]}، {FormatCalendarNumber(date.Day)} {monthNames[date.Month - 1]}";
+        }
+
+        return date.ToString("dddd, MMM d", CultureInfo.InvariantCulture);
+    }
+
     private DateTime GetCalendarMonthStart(DateTime date)
     {
         return _calendarType == "jalali"
@@ -517,7 +555,7 @@ public partial class MainWindow : Window
 
         DueDateCalendarMonthText.Text = _calendarType == "jalali"
             ? $"{GetJalaliMonthName(displayMonth)} {FormatCalendarNumber(displayYear)}"
-            : _dueDateCalendarMonth.ToString("MMMM yyyy", CultureInfo.GetCultureInfo(_language == "fa" ? "fa-IR" : "en-US"));
+            : FormatGregorianMonthYear(_dueDateCalendarMonth);
 
         DueDateCalendarWeekdaysGrid.Children.Clear();
         string[] weekdays = _calendarType == "jalali"
@@ -1318,9 +1356,9 @@ public partial class MainWindow : Window
 
         CalendarPickerTitleText.Text = _language == "fa" ? "تقویم" : "Calendar";
         CalendarPickerDescriptionText.Text = _language == "fa" ? "تقویم مورد استفاده در نوتو را انتخاب کنید." : "Choose the calendar system used in Noto.";
-        GregorianOptionTitleText.Text = _language == "fa" ? "تقویم میلادی" : "Gregorian calendar";
+        GregorianOptionTitleText.Text = _language == "fa" ? "تقویم میلادی" : "Gregorian Calendar";
         GregorianOptionDescriptionText.Text = _language == "fa" ? "از ژانویه تا دسامبر" : "January to December";
-        JalaliOptionTitleText.Text = _language == "fa" ? "تقویم شمسی" : "Jalali calendar";
+        JalaliOptionTitleText.Text = _language == "fa" ? "تقویم شمسی" : "Jalali Calendar";
         JalaliOptionDescriptionText.Text = _language == "fa" ? "از فروردین تا اسفند" : "Farvardin to Esfand";
 
         LanguagePickerTitleText.Text = _language == "fa" ? "زبان" : "Language";
@@ -1351,7 +1389,7 @@ public partial class MainWindow : Window
             ["Settings"] = "تنظیمات",
             ["Open theme settings"] = "تنظیمات پوسته", ["Theme"] = "پوسته",
             ["Choose the colors and mood of Noto."] = "رنگ و ظاهر نوتو را انتخاب کنید.",
-            ["Gregorian calendar"] = "تقویم میلادی", ["Jalali calendar (Solar Hijri)"] = "تقویم شمسی",
+            ["Gregorian Calendar"] = "تقویم میلادی", ["Jalali Calendar"] = "تقویم شمسی",
             ["Language"] = "زبان", ["English"] = "انگلیسی",
             ["‹  Settings"] = "‹  تنظیمات", ["Choose the look that works best for you."] = "ظاهر دلخواه خود را انتخاب کنید.",
             ["Professional Light"] = "روشن حرفه‌ای", ["Clean and balanced"] = "ساده و متعادل",
@@ -1402,7 +1440,7 @@ public partial class MainWindow : Window
     {
         CurrentCalendarText.Text = _language == "fa"
             ? (_calendarType == "jalali" ? "شمسی" : "میلادی")
-            : (_calendarType == "jalali" ? "Jalali" : "Gregorian");
+            : (_calendarType == "jalali" ? "Jalali Calendar" : "Gregorian Calendar");
 
         CurrentLanguageText.Text = _language == "fa" ? "فارسی" : "English";
         UpdateCurrentThemeLabel();
