@@ -1,6 +1,6 @@
-# SimpleReminders
+# Noto
 
-A small Windows productivity and reminders app built with C# and .NET 10 WPF.
+A lightweight Windows reminders app built with C# and .NET 10 WPF.
 
 ## Features
 
@@ -10,18 +10,13 @@ A small Windows productivity and reminders app built with C# and .NET 10 WPF.
 - Search reminders
 - Create custom reminder lists
 - Right-click custom lists to delete them
+- Calendar view for scheduled reminders
 - Local JSON persistence
-- XP and level progression
-- Coins earned from productivity
-- Achievements with coin and XP rewards
-- In-app store
-- Buy and equip themes with coins
-- Extensible reward/store catalog
 
 ## Run
 
 ```powershell
-git clone https://github.com/sadra1388ppp/SimpleReminders.git
-cd SimpleReminders
+git clone https://github.com/sadra1388ppp/Noto.git
+cd Noto
 dotnet run
 ```
