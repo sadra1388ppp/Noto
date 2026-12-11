@@ -990,7 +990,8 @@
                 Background="{DynamicResource SurfaceBrush}"
                 BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="0,0,0,1">
-            <Grid Margin="18,0,8,0">
+            <Grid Margin="18,0,8,0"
+                  FlowDirection="LeftToRight">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
@@ -999,18 +1000,7 @@
                 <StackPanel Grid.Column="0"
                             Orientation="Horizontal"
                             VerticalAlignment="Center">
-                    <Border Width="29"
-                            Height="29"
-                            Background="{DynamicResource AccentSoftBrush}"
-                            CornerRadius="8">
-                        <TextBlock Text="N"
-                                   FontSize="17"
-                                   FontWeight="Bold"
-                                   Foreground="{DynamicResource AccentBrush}"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"/>
-                    </Border>
-                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                    <StackPanel Margin="0" VerticalAlignment="Center">
                         <TextBlock Text="Noto"
                                    FontSize="14"
                                    FontWeight="SemiBold"
@@ -1024,7 +1014,9 @@
 
                 <StackPanel Grid.Column="1"
                             Orientation="Horizontal"
-                            VerticalAlignment="Center">
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            FlowDirection="LeftToRight">
                     <Button x:Name="MinimizeButton"
                             shell:WindowChrome.IsHitTestVisibleInChrome="True"
                             Style="{StaticResource CaptionButtonStyle}"

@@ -71,6 +71,6 @@ public sealed class StorageData
     public List<ReminderList> Lists { get; set; } = [];
 
     public string ThemeId { get; set; } = "warm-sand";
-    public string CalendarType { get; set; } = "gregorian";
-    public string Language { get; set; } = "en";
+    public string CalendarType { get; set; } = "jalali";
+    public string Language { get; set; } = "fa";
 }

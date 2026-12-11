@@ -20,8 +20,8 @@ public partial class MainWindow : Window
     private readonly ICollectionView _reminderView;
     private const string DefaultThemeId = "warm-sand";
     private string _selectedThemeId = DefaultThemeId;
-    private string _calendarType = "gregorian";
-    private string _language = "en";
+    private string _calendarType = "jalali";
+    private string _language = "fa";
     private readonly PersianCalendar _persianCalendar = new();
 
     public ObservableCollection<Reminder> Reminders { get; } = [];
@@ -29,9 +29,9 @@ public partial class MainWindow : Window
     public ObservableCollection<Reminder> CalendarDayReminders { get; } = [];
     private Guid? _selectedListId;
     private Reminder? _pendingCompletionReminder;
-    private DateTime _dueDateCalendarMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private DateTime _dueDateCalendarMonth = DateTime.Today;
     private DateTime? _dueDateCalendarSelectedDate;
-    private DateTime _calendarMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private DateTime _calendarMonth = DateTime.Today;
     private DateTime _selectedCalendarDate = DateTime.Today;
 
     private static readonly IReadOnlyDictionary<string, ThemePalette> ThemePalettes =
@@ -96,12 +96,15 @@ public partial class MainWindow : Window
     {
         var data = _storage.Load();
         var storedThemeId = data.ThemeId;
-        _calendarType = data.CalendarType == "jalali" ? "jalali" : "gregorian";
-        _language = data.Language == "fa" ? "fa" : "en";
+        _calendarType = string.Equals(data.CalendarType, "gregorian", StringComparison.OrdinalIgnoreCase)
+            ? "gregorian"
+            : "jalali";
+        _language = string.Equals(data.Language, "en", StringComparison.OrdinalIgnoreCase)
+            ? "en"
+            : "fa";
         var shouldUseNewDefault =
             string.IsNullOrWhiteSpace(storedThemeId) ||
-            !ThemePalettes.ContainsKey(storedThemeId) ||
-            string.Equals(storedThemeId, "professional-light", StringComparison.OrdinalIgnoreCase);
+            !ThemePalettes.ContainsKey(storedThemeId);
 
         _selectedThemeId = shouldUseNewDefault
             ? DefaultThemeId
