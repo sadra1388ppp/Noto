@@ -14,7 +14,7 @@ using SimpleReminders.Models;
 
 namespace SimpleReminders;
 
-public partial class MainWindow : Window
+public partial class MainWindow : Window, INotifyPropertyChanged
 {
     private readonly ReminderStorage _storage = new();
     private readonly ICollectionView _reminderView;
@@ -26,9 +26,14 @@ public partial class MainWindow : Window
     private readonly Dictionary<TextBlock, string> _sourceTextBlocks = new();
     private readonly Dictionary<TextBlock, string> _lastAppliedTextBlockValues = new();
     private readonly Dictionary<ContentControl, string> _sourceContentControls = new();
-    private readonly Dictionary<ContentControl, AccessText> _localizedContentPresenters = new();
+    private readonly Dictionary<ContentControl, string> _lastAppliedContentValues = new();
     private readonly Dictionary<FrameworkElement, string> _sourceToolTips = new();
     private readonly Dictionary<FrameworkElement, string> _lastAppliedToolTipValues = new();
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public string CompletedLabel => _language == "fa" ? "انجام‌شده" : "Completed";
+    public string PendingLabel => _language == "fa" ? "در انتظار" : "Pending";
 
     public ObservableCollection<Reminder> Reminders { get; } = [];
     public ObservableCollection<ReminderList> CustomLists { get; } = [];
@@ -39,6 +44,95 @@ public partial class MainWindow : Window
     private DateTime? _dueDateCalendarSelectedDate;
     private DateTime _calendarMonth = DateTime.Today;
     private DateTime _selectedCalendarDate = DateTime.Today;
+
+    private static readonly IReadOnlyDictionary<string, string> PersianTranslations =
+        new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["REMINDERS"] = "یادآورها",
+            ["Reminders"] = "یادآورها",
+            ["All Reminders"] = "همه یادآورها",
+            ["Calendar"] = "تقویم",
+            ["＋  New List"] = "＋  فهرست جدید",
+            ["MY LISTS"] = "فهرست‌های من",
+            ["Delete List"] = "حذف فهرست",
+            ["No custom lists"] = "فهرست سفارشی وجود ندارد",
+            ["Save"] = "ذخیره",
+            ["⚙  Settings"] = "⚙  تنظیمات",
+            ["Everything you want to remember, in one place."] = "همه چیزهایی که می‌خواهید به خاطر بسپارید، یک‌جا.",
+            ["Search reminders"] = "جست‌وجوی یادآورها",
+            ["Reminder title"] = "عنوان یادآور",
+            ["Choose date"] = "انتخاب تاریخ",
+            ["Choose a date from the calendar"] = "یک تاریخ از تقویم انتخاب کنید",
+            ["Choose a due date"] = "انتخاب موعد",
+            ["Today"] = "امروز",
+            ["Tomorrow"] = "فردا",
+            ["Clear"] = "پاک کردن",
+            ["Add Reminder"] = "افزودن یادآور",
+            ["Delete reminder"] = "حذف یادآور",
+            ["No reminders"] = "یادآوری وجود ندارد",
+            ["Add your first reminder above."] = "اولین یادآور خود را از بالا اضافه کنید.",
+            ["MONTH VIEW"] = "نمای ماه",
+            ["SELECTED DAY"] = "روز انتخاب‌شده",
+            ["Your plan for this day"] = "برنامه شما برای این روز",
+            ["Completed"] = "انجام‌شده",
+            ["Pending"] = "در انتظار",
+            ["Nothing scheduled for this day."] = "برای این روز چیزی برنامه‌ریزی نشده است.",
+            ["Settings"] = "تنظیمات",
+            ["Open theme settings"] = "تنظیمات پوسته",
+            ["Theme"] = "پوسته",
+            ["Choose the colors and mood of Noto."] = "رنگ و ظاهر نوتو را انتخاب کنید.",
+            ["Gregorian Calendar"] = "تقویم میلادی",
+            ["Gregorian calendar"] = "تقویم میلادی",
+            ["Jalali Calendar"] = "تقویم شمسی",
+            ["Jalali calendar"] = "تقویم شمسی",
+            ["Language"] = "زبان",
+            ["English"] = "انگلیسی",
+            ["Persian"] = "فارسی",
+            ["‹  Settings"] = "تنظیمات  ›",
+            ["Choose the look that works best for you."] = "ظاهر دلخواه خود را انتخاب کنید.",
+            ["Professional Light"] = "روشن حرفه‌ای",
+            ["Clean and balanced"] = "ساده و متعادل",
+            ["Graphite Dark"] = "ذغالی تیره",
+            ["Focused dark mode"] = "حالت تیره",
+            ["Rose Quartz"] = "رز کوارتز",
+            ["Soft rose and blush"] = "صورتی ملایم",
+            ["Midnight Indigo"] = "نیلی نیمه‌شب",
+            ["Deep indigo tones"] = "طیف نیلی عمیق",
+            ["Warm Sand"] = "شن گرم",
+            ["Warm neutral palette"] = "رنگ‌های گرم و خنثی",
+            ["Your choice is saved automatically."] = "انتخاب شما به‌صورت خودکار ذخیره می‌شود.",
+            ["One quick question"] = "یک سؤال کوتاه",
+            ["Did you actually finish this, or are you trying to fool me?"] = "واقعاً این کار را تمام کردی یا می‌خواهی من را گول بزنی؟",
+            ["This reminder will be marked as completed."] = "این یادآور تکمیل‌شده علامت‌گذاری می‌شود.",
+            ["Not yet"] = "هنوز نه",
+            ["Yes, complete"] = "بله، تکمیل شد",
+            ["Plan ahead, see your workload, and jump between dates with ease."] = "برنامه‌ریزی کنید، یادآورها را ببینید و به‌آسانی بین تاریخ‌ها جابه‌جا شوید.",
+            ["Choose how dates are displayed."] = "نوع تقویم مورد استفاده را انتخاب کنید.",
+            ["Choose the app display language."] = "زبان نمایش برنامه را انتخاب کنید.",
+            ["Choose the calendar system used in Noto."] = "تقویم مورد استفاده در نوتو را انتخاب کنید.",
+            ["January to December"] = "از ژانویه تا دسامبر",
+            ["Farvardin to Esfand"] = "از فروردین تا اسفند",
+            ["Choose the language used across Noto."] = "زبان نمایش بخش‌های مختلف نوتو را انتخاب کنید.",
+            ["English interface"] = "رابط کاربری انگلیسی",
+            ["Persian interface"] = "رابط کاربری فارسی",
+            ["No reminders scheduled"] = "برای این روز یادآوری‌ای ثبت نشده است",
+            ["scheduled"] = "زمان‌بندی‌شده",
+            ["Minimize"] = "کوچک‌کردن",
+            ["Maximize"] = "بزرگ‌کردن",
+            ["Restore Down"] = "بازگردانی",
+            ["Close"] = "بستن",
+            ["Type a date, for example: tomorrow, Oct 12, or 12/10/2026"] = "تاریخ را وارد کنید؛ مثلاً فردا، ۱۲ اکتبر یا ۱۴۰۵/۰۷/۲۰",
+            ["I couldn't understand that date. Try something like \\"tomorrow\\", \\"12 of November\\", \\"Oct 12\\", or \\"12/10/2026\\"."] = "این تاریخ قابل تشخیص نیست. نمونه‌هایی مانند tomorrow، ۱۲ نوامبر یا ۱۴۰۵/۰۷/۲۰ را امتحان کنید.",
+            ["Invalid Due Date"] = "تاریخ نامعتبر",
+            ["Delete this completed reminder?"] = "این یادآور انجام‌شده حذف شود؟",
+            ["What happened? Got tired already and gave up so quickly?"] = "چه اتفاقی افتاد؟ این‌قدر زود منصرف شدی؟",
+            ["A list with this name already exists."] = "فهرستی با این نام از قبل وجود دارد.",
+            ["GRAPHITE DARK"] = "ذغالی تیره",
+            ["ROSE QUARTZ"] = "رز کوارتز",
+            ["MIDNIGHT INDIGO"] = "نیلی نیمه‌شب",
+            ["WARM SAND"] = "شن گرم",
+            ["PROFESSIONAL LIGHT"] = "روشن حرفه‌ای"
+        };
 
     private static readonly IReadOnlyDictionary<string, ThemePalette> ThemePalettes =
         new Dictionary<string, ThemePalette>(StringComparer.OrdinalIgnoreCase)
@@ -78,6 +172,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         CaptureOriginalLanguageText();
+        Loaded += MainWindow_Loaded;
 
         _reminderView = CollectionViewSource.GetDefaultView(Reminders);
         _reminderView.Filter = FilterReminder;
@@ -99,6 +194,18 @@ public partial class MainWindow : Window
         RefreshLanguageSelection();
         RefreshCalendar();
     }
+    private void MainWindow_Loaded(object sender, RoutedEventArgs e)
+    {
+        // Templates and popup controls are fully materialized only after the
+        // window is loaded. Capture and localize them once they exist.
+        CaptureOriginalLanguageText();
+        ApplyLanguage();
+        UpdateSettingsSelectionLabels();
+        RefreshCalendarTypeSelection();
+        RefreshLanguageSelection();
+        RefreshCalendar();
+    }
+
     private void LoadData()
     {
         var data = _storage.Load();
@@ -326,6 +433,7 @@ public partial class MainWindow : Window
             var dayButton = new Button
             {
                 Content = content,
+                FlowDirection = _language == "fa" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
                 Tag = day,
                 Margin = new Thickness(3),
                 Padding = new Thickness(0),
@@ -430,8 +538,8 @@ public partial class MainWindow : Window
             if (!TryParseDueDate(DueDateInput.Text, out dueDate))
             {
                 MessageBox.Show(
-                    "I couldn't understand that date. Try something like \"tomorrow\", \"12 of November\", \"Oct 12\", or \"12/10/2026\".",
-                    "Invalid Due Date",
+                    TranslateText("I couldn't understand that date. Try something like \"tomorrow\", \"12 of November\", \"Oct 12\", or \"12/10/2026\"."),
+                    TranslateText("Invalid Due Date"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
 
@@ -463,16 +571,33 @@ public partial class MainWindow : Window
 
     private void DueDateInput_TextChanged(object sender, TextChangedEventArgs e)
     {
-        DueDatePlaceholderText.Visibility =
-            string.IsNullOrWhiteSpace(DueDateInput.Text)
-                ? Visibility.Visible
-                : Visibility.Collapsed;
+        var input = DueDateInput.Text;
+        DueDatePlaceholderText.Visibility = string.IsNullOrWhiteSpace(input)
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+
+        // Keep the selected value as a DateTime, independent from the text
+        // format currently shown in the input.
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            _dueDateCalendarSelectedDate = null;
+        }
+        else if (TryParseDueDate(input, out var parsedDate))
+        {
+            _dueDateCalendarSelectedDate = parsedDate?.Date;
+        }
+        else
+        {
+            _dueDateCalendarSelectedDate = null;
+        }
     }
 
     private void DueDateInput_LostFocus(object sender, RoutedEventArgs e)
     {
         if (TryParseDueDate(DueDateInput.Text, out var parsedDate) && parsedDate.HasValue)
         {
+            _dueDateCalendarSelectedDate = parsedDate.Value.Date;
+            _dueDateCalendarMonth = GetCalendarMonthStart(parsedDate.Value);
             DueDateInput.Text = FormatDueDate(parsedDate.Value);
         }
     }
@@ -615,6 +740,7 @@ public partial class MainWindow : Window
             DueDateCalendarWeekdaysGrid.Children.Add(new TextBlock
             {
                 Text = weekday,
+                FlowDirection = _language == "fa" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
                 FontSize = 9,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = (Brush)FindResource("MutedTextBrush"),
@@ -654,6 +780,7 @@ public partial class MainWindow : Window
             {
                 Content = new TextBlock
                 {
+                    FlowDirection = _language == "fa" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
                     Text = FormatCalendarNumber(
                         _calendarType == "jalali"
                             ? _persianCalendar.GetDayOfMonth(day)
@@ -807,6 +934,13 @@ public partial class MainWindow : Window
         if (_calendarType == "jalali" && TryParseJalaliDate(value, out var jalaliDate))
         {
             date = jalaliDate;
+            return true;
+        }
+
+        if (_calendarType == "gregorian" && _language == "fa" &&
+            TryParsePersianGregorianDate(value, out var persianGregorianDate))
+        {
+            date = persianGregorianDate;
             return true;
         }
 
@@ -987,6 +1121,66 @@ public partial class MainWindow : Window
             5 => "Mordad", 6 => "Shahrivar", 7 => "Mehr", 8 => "Aban",
             9 => "Azar", 10 => "Dey", 11 => "Bahman", 12 => "Esfand", _ => ""
         };
+    }
+
+    private static bool TryParsePersianGregorianDate(string value, out DateTime? date)
+    {
+        date = null;
+
+        string[] monthNames =
+        [
+            "ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن",
+            "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر"
+        ];
+
+        var parts = value.Replace(",", " ", StringComparison.Ordinal)
+            .Replace("،", " ", StringComparison.Ordinal)
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        if (parts.Length is < 2 or > 3)
+        {
+            return false;
+        }
+
+        var monthName = parts.FirstOrDefault(x =>
+            !int.TryParse(x, NumberStyles.Integer, CultureInfo.InvariantCulture, out _));
+
+        var monthIndex = Array.FindIndex(monthNames,
+            month => string.Equals(month, monthName, StringComparison.Ordinal));
+
+        if (monthIndex < 0)
+        {
+            return false;
+        }
+
+        var numbers = parts
+            .Where(x => int.TryParse(x, NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
+            .Select(x => int.Parse(x, NumberStyles.Integer, CultureInfo.InvariantCulture))
+            .ToArray();
+
+        if (numbers.Length is < 1 or > 2)
+        {
+            return false;
+        }
+
+        var day = numbers[0];
+        var year = numbers.Length == 2 ? numbers[1] : DateTime.Today.Year;
+
+        try
+        {
+            var parsedDate = new DateTime(year, monthIndex + 1, day);
+            if (numbers.Length == 1 && parsedDate.Date < DateTime.Today)
+            {
+                parsedDate = parsedDate.AddYears(1);
+            }
+
+            date = parsedDate.Date;
+            return true;
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return false;
+        }
     }
 
     private static bool TryParseMonthNameDate(string value, out DateTime? date)
@@ -1185,8 +1379,8 @@ public partial class MainWindow : Window
         }
 
         var deleteMessage = reminder.IsCompleted
-            ? "Delete this completed reminder?"
-            : "What happened? Got tired already and gave up so quickly?";
+            ? TranslateText("Delete this completed reminder?")
+            : TranslateText("What happened? Got tired already and gave up so quickly?");
 
         var result = MessageBox.Show(
             deleteMessage,
@@ -1246,7 +1440,7 @@ public partial class MainWindow : Window
         MaximizeIcon.Data = Geometry.Parse(isMaximized
             ? "M 6,3 H 13 V 10 H 6 Z M 3,6 H 10 V 13 H 3 Z"
             : "M 3,3 H 13 V 13 H 3 Z");
-        MaximizeButton.ToolTip = isMaximized ? "Restore Down" : "Maximize";
+        SetLocalizedToolTip(MaximizeButton, isMaximized ? "Restore Down" : "Maximize");
     }
 
     private void NewListButton_Click(object sender, RoutedEventArgs e)
@@ -1254,7 +1448,7 @@ public partial class MainWindow : Window
         ListsList.SelectedIndex = 0;
         CustomListsList.SelectedItem = null;
         _selectedListId = null;
-        PageTitleText.Text = "All Reminders";
+        SetLocalizedText(PageTitleText, "All Reminders");
         ShowRemindersView();
 
         NewListPanel.Visibility = Visibility.Visible;
@@ -1323,24 +1517,44 @@ public partial class MainWindow : Window
         }
 
         var selectedDate = _selectedCalendarDate;
-        var dueDate = _dueDateCalendarSelectedDate;
+        var hasDueDateInput = !string.IsNullOrWhiteSpace(DueDateInput.Text);
+        DateTime? dueDate = null;
+
+        // Parse the existing input using the OLD calendar system before
+        // switching. Parsing it after changing _calendarType interprets a
+        // Jalali year as Gregorian (or the reverse).
+        if (hasDueDateInput)
+        {
+            if (_dueDateCalendarSelectedDate.HasValue)
+            {
+                dueDate = _dueDateCalendarSelectedDate.Value.Date;
+            }
+            else if (TryParseDueDate(DueDateInput.Text, out var parsedDueDate))
+            {
+                dueDate = parsedDueDate?.Date;
+            }
+        }
 
         _calendarType = NormalizeCalendarType(calendarType);
         _calendarMonth = GetCalendarMonthStart(selectedDate);
+        _dueDateCalendarSelectedDate = dueDate;
         _dueDateCalendarMonth = GetCalendarMonthStart(dueDate ?? DateTime.Today);
+
+        if (hasDueDateInput && dueDate.HasValue)
+        {
+            DueDateInput.Text = FormatDueDate(dueDate.Value);
+        }
 
         SaveAll();
         UpdateSettingsSelectionLabels();
         RefreshCalendarTypeSelection();
         RefreshCalendar();
-        if (!string.IsNullOrWhiteSpace(DueDateInput.Text) &&
-            TryParseDueDate(DueDateInput.Text, out var parsedDueDate) && parsedDueDate.HasValue)
-        {
-            _dueDateCalendarSelectedDate = parsedDueDate.Value.Date;
-        }
-        _dueDateCalendarMonth = GetCalendarMonthStart(_dueDateCalendarSelectedDate ?? DateTime.Today);
         RefreshDueDateCalendar();
-        UpdateDueDatePreview(_dueDateCalendarSelectedDate ?? DateTime.Today);
+
+        if (dueDate.HasValue)
+        {
+            UpdateDueDatePreview(dueDate.Value);
+        }
     }
 
     private void LanguageOption_Click(object sender, RoutedEventArgs e)
@@ -1351,7 +1565,26 @@ public partial class MainWindow : Window
             return;
         }
 
-        _language = language;
+        var hasDueDateInput = !string.IsNullOrWhiteSpace(DueDateInput.Text);
+        DateTime? dueDate = null;
+
+        if (hasDueDateInput)
+        {
+            dueDate = _dueDateCalendarSelectedDate;
+            if (!dueDate.HasValue && TryParseDueDate(DueDateInput.Text, out var parsedDate))
+            {
+                dueDate = parsedDate?.Date;
+            }
+        }
+
+        _language = NormalizeLanguage(language);
+
+        if (hasDueDateInput && dueDate.HasValue)
+        {
+            _dueDateCalendarSelectedDate = dueDate.Value.Date;
+            DueDateInput.Text = FormatDueDate(dueDate.Value);
+        }
+
         SaveAll();
         ApplyLanguage();
         UpdateSettingsSelectionLabels();
@@ -1394,12 +1627,17 @@ public partial class MainWindow : Window
                 return;
             }
 
-            if (parent is TextBlock textBlock)
+            // Do not register bound text: reminder titles and custom list names
+            // are user data, not UI labels.
+            if (parent is TextBlock textBlock &&
+                !BindingOperations.IsDataBound(textBlock, TextBlock.TextProperty))
             {
                 _sourceTextBlocks.TryAdd(textBlock, textBlock.Text);
             }
 
-            if (parent is ContentControl contentControl && contentControl.Content is string content)
+            if (parent is ContentControl contentControl &&
+                !BindingOperations.IsDataBound(contentControl, ContentControl.ContentProperty) &&
+                contentControl.Content is string content)
             {
                 _sourceContentControls.TryAdd(contentControl, content);
             }
@@ -1430,6 +1668,21 @@ public partial class MainWindow : Window
         Visit(this);
     }
 
+    private string TranslateText(string sourceText)
+    {
+        return _language == "fa" &&
+               PersianTranslations.TryGetValue(sourceText, out var translated)
+            ? translated
+            : sourceText;
+    }
+
+    private void SetLocalizedText(TextBlock control, string sourceText)
+    {
+        _sourceTextBlocks[control] = sourceText;
+        control.Text = TranslateText(sourceText);
+        _lastAppliedTextBlockValues[control] = control.Text;
+    }
+
     private void SetLanguageSource(TextBlock control, string sourceText)
     {
         _sourceTextBlocks[control] = sourceText;
@@ -1440,15 +1693,20 @@ public partial class MainWindow : Window
     private void SetLanguageSource(ContentControl control, string sourceText)
     {
         _sourceContentControls[control] = sourceText;
-        _localizedContentPresenters.Remove(control);
+        _lastAppliedContentValues.Remove(control);
         control.Content = sourceText;
+    }
+
+    private void SetLocalizedToolTip(FrameworkElement control, string sourceText)
+    {
+        _sourceToolTips[control] = sourceText;
+        control.ToolTip = TranslateText(sourceText);
+        _lastAppliedToolTipValues[control] = control.ToolTip as string ?? string.Empty;
     }
 
     private void ApplyLanguage()
     {
-        // Keep a single stable source language. Never translate already translated
-        // text back through a reverse dictionary: multiple English labels can share
-        // the same Persian translation.
+        // These controls are set from code, so give them stable source strings.
         SetLanguageSource(SettingsHeaderText, "Settings");
         SetLanguageSource(CalendarPageTitleText, "Calendar");
         SetLanguageSource(CalendarPageDescriptionText, "Plan ahead, see your workload, and jump between dates with ease.");
@@ -1458,79 +1716,36 @@ public partial class MainWindow : Window
         SetLanguageSource(CalendarMonthCaptionText, "MONTH VIEW");
         SetLanguageSource(CalendarSelectedCaptionText, "SELECTED DAY");
         SetLanguageSource(CalendarEmptyText, "Nothing scheduled for this day.");
-
         SetLanguageSource(CalendarSettingsTitleText, "Calendar");
         SetLanguageSource(CalendarSettingsDescriptionText, "Choose how dates are displayed.");
         SetLanguageSource(LanguageSettingsTitleText, "Language");
         SetLanguageSource(LanguageSettingsDescriptionText, "Choose the app display language.");
-
         SetLanguageSource(CalendarPickerTitleText, "Calendar");
         SetLanguageSource(CalendarPickerDescriptionText, "Choose the calendar system used in Noto.");
-        SetLanguageSource(GregorianOptionTitleText, "Gregorian Calendar");
+        SetLanguageSource(GregorianOptionTitleText, "Gregorian calendar");
         SetLanguageSource(GregorianOptionDescriptionText, "January to December");
-        SetLanguageSource(JalaliOptionTitleText, "Jalali Calendar");
+        SetLanguageSource(JalaliOptionTitleText, "Jalali calendar");
         SetLanguageSource(JalaliOptionDescriptionText, "Farvardin to Esfand");
-
         SetLanguageSource(LanguagePickerTitleText, "Language");
         SetLanguageSource(LanguagePickerDescriptionText, "Choose the language used across Noto.");
         SetLanguageSource(EnglishOptionTitleText, "English");
         SetLanguageSource(EnglishOptionDescriptionText, "English interface");
         SetLanguageSource(PersianOptionTitleText, "Persian");
         SetLanguageSource(PersianOptionDescriptionText, "Persian interface");
+        SetLanguageSource(DueDatePopupTitleText, "Choose a due date");
+        SetLanguageSource(DueDatePopupTodayButton, "Today");
+        SetLanguageSource(DueDatePopupTomorrowButton, "Tomorrow");
+        SetLanguageSource(DueDatePopupClearButton, "Clear");
 
-        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
-        {
-            ["REMINDERS"] = "یادآورها", ["Reminders"] = "یادآورها", ["All Reminders"] = "همه یادآورها",
-            ["Calendar"] = "تقویم", ["＋  New List"] = "＋  فهرست جدید", ["MY LISTS"] = "فهرست‌های من",
-            ["Delete List"] = "حذف فهرست", ["No custom lists"] = "فهرست سفارشی وجود ندارد",
-            ["Save"] = "ذخیره", ["⚙  Settings"] = "⚙  تنظیمات",
-            ["Everything you want to remember, in one place."] = "همه چیزهایی که می‌خواهید به خاطر بسپارید، یک‌جا.",
-            ["Search reminders"] = "جست‌وجوی یادآورها", ["Reminder title"] = "عنوان یادآور",
-            ["Choose date"] = "انتخاب تاریخ", ["Choose a date from the calendar"] = "یک تاریخ از تقویم انتخاب کنید",
-            ["Choose a due date"] = "انتخاب موعد", ["Pick a date or type one directly above."] = "تاریخ را انتخاب کنید یا در کادر بالا بنویسید.",
-            ["Today"] = "امروز", ["Tomorrow"] = "فردا", ["Clear"] = "پاک کردن", ["Add Reminder"] = "افزودن یادآور",
-            ["Delete reminder"] = "حذف یادآور", ["No reminders"] = "یادآوری وجود ندارد",
-            ["Add your first reminder above."] = "اولین یادآور خود را از بالا اضافه کنید.",
-            ["MONTH VIEW"] = "نمای ماه", ["SELECTED DAY"] = "روز انتخاب‌شده",
-            ["Your plan for this day"] = "برنامه شما برای این روز", ["Completed"] = "انجام‌شده",
-            ["Pending"] = "در انتظار", ["Nothing scheduled for this day."] = "برای این روز چیزی برنامه‌ریزی نشده است.",
-            ["Settings"] = "تنظیمات",
-            ["Open theme settings"] = "تنظیمات پوسته", ["Theme"] = "پوسته",
-            ["Choose the colors and mood of Noto."] = "رنگ و ظاهر نوتو را انتخاب کنید.",
-            ["Gregorian Calendar"] = "تقویم میلادی", ["Jalali Calendar"] = "تقویم شمسی",
-            ["Language"] = "زبان", ["English"] = "انگلیسی", ["Persian"] = "فارسی",
-            ["‹  Settings"] = "تنظیمات  ›", ["Choose the look that works best for you."] = "ظاهر دلخواه خود را انتخاب کنید.",
-            ["Professional Light"] = "روشن حرفه‌ای", ["Clean and balanced"] = "ساده و متعادل",
-            ["Graphite Dark"] = "ذغالی تیره", ["Focused dark mode"] = "حالت تیره",
-            ["Rose Quartz"] = "رز کوارتز", ["Soft rose and blush"] = "صورتی ملایم",
-            ["Midnight Indigo"] = "نیلی نیمه‌شب", ["Deep indigo tones"] = "طیف نیلی عمیق",
-            ["Warm Sand"] = "شن گرم", ["Warm neutral palette"] = "رنگ‌های گرم و خنثی",
-            ["Your choice is saved automatically."] = "انتخاب شما به‌صورت خودکار ذخیره می‌شود.",
-            ["One quick question"] = "یک سؤال کوتاه", ["This reminder will be marked as completed."] = "این یادآور تکمیل‌شده علامت‌گذاری می‌شود.",
-            ["Not yet"] = "هنوز نه", ["Yes, complete"] = "بله، تکمیل شد",
-
-            ["Plan ahead, see your workload, and jump between dates with ease."] = "برنامه‌ریزی کنید، یادآورها را ببینید و به‌آسانی بین تاریخ‌ها جابه‌جا شوید.",
-            ["Choose how dates are displayed."] = "نوع تقویم مورد استفاده را انتخاب کنید.",
-            ["Choose the app display language."] = "زبان نمایش برنامه را انتخاب کنید.",
-            ["Choose the calendar system used in Noto."] = "تقویم مورد استفاده در نوتو را انتخاب کنید.",
-            ["January to December"] = "از ژانویه تا دسامبر",
-            ["Farvardin to Esfand"] = "از فروردین تا اسفند",
-            ["Choose the language used across Noto."] = "زبان نمایش بخش‌های مختلف نوتو را انتخاب کنید.",
-            ["English interface"] = "رابط کاربری انگلیسی",
-            ["Persian interface"] = "رابط کاربری فارسی",
-            ["No reminders scheduled"] = "برای این روز یادآوری‌ای ثبت نشده است"
-        };
-
-        var isPersian = _language == "fa";
-        var textDirection = isPersian ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        CaptureOriginalLanguageText();
 
         foreach (var entry in _sourceTextBlocks.ToArray())
         {
             var control = entry.Key;
             var sourceText = entry.Value;
 
-            // A changed value is runtime content (for example, a custom list name).
-            // Adopt it as the new source instead of overwriting it with the XAML default.
+            // Adopt genuine run-time changes, while keeping the original source
+            // for a value that was translated by this method on an earlier pass.
             if (_lastAppliedTextBlockValues.TryGetValue(control, out var lastApplied))
             {
                 if (!string.Equals(control.Text, lastApplied, StringComparison.Ordinal))
@@ -1545,11 +1760,7 @@ public partial class MainWindow : Window
                 _sourceTextBlocks[control] = sourceText;
             }
 
-            if (translations.TryGetValue(sourceText, out var translatedText))
-            {
-                control.Text = isPersian ? translatedText : sourceText;
-            }
-
+            control.Text = TranslateText(sourceText);
             _lastAppliedTextBlockValues[control] = control.Text;
         }
 
@@ -1558,20 +1769,19 @@ public partial class MainWindow : Window
             var control = entry.Key;
             var sourceText = entry.Value;
 
-            if (_localizedContentPresenters.TryGetValue(control, out var existingPresenter))
+            if (_lastAppliedContentValues.TryGetValue(control, out var lastApplied))
             {
-                if (!ReferenceEquals(control.Content, existingPresenter))
+                if (control.Content is string currentContent &&
+                    !string.Equals(currentContent, lastApplied, StringComparison.Ordinal))
                 {
-                    if (control.Content is not string currentContent)
-                    {
-                        _localizedContentPresenters.Remove(control);
-                        continue;
-                    }
-
                     sourceText = currentContent;
                     _sourceContentControls[control] = sourceText;
-                    _localizedContentPresenters.Remove(control);
-                    existingPresenter = null;
+                }
+                else if (control.Content is not string)
+                {
+                    _sourceContentControls.Remove(control);
+                    _lastAppliedContentValues.Remove(control);
+                    continue;
                 }
             }
             else if (control.Content is string currentContent &&
@@ -1580,44 +1790,13 @@ public partial class MainWindow : Window
                 sourceText = currentContent;
                 _sourceContentControls[control] = sourceText;
             }
-            else if (control.Content is not string && !_localizedContentPresenters.ContainsKey(control))
+            else if (control.Content is not string)
             {
                 continue;
             }
 
-            if (!translations.TryGetValue(sourceText, out var translatedText))
-            {
-                if (existingPresenter is not null && ReferenceEquals(control.Content, existingPresenter))
-                {
-                    control.Content = sourceText;
-                    _localizedContentPresenters.Remove(control);
-                }
-
-                continue;
-            }
-
-            var presenter = existingPresenter ?? new AccessText();
-            presenter.Text = isPersian ? translatedText : sourceText;
-            presenter.FlowDirection = textDirection;
-
-            var contentAlignment = control is Control contentControl
-                ? contentControl.HorizontalContentAlignment
-                : HorizontalAlignment.Stretch;
-            presenter.HorizontalAlignment = contentAlignment;
-            presenter.TextAlignment = contentAlignment switch
-            {
-                HorizontalAlignment.Center => TextAlignment.Center,
-                HorizontalAlignment.Right => TextAlignment.Right,
-                HorizontalAlignment.Left => TextAlignment.Left,
-                _ => isPersian ? TextAlignment.Right : TextAlignment.Left
-            };
-
-            if (!ReferenceEquals(control.Content, presenter))
-            {
-                control.Content = presenter;
-            }
-
-            _localizedContentPresenters[control] = presenter;
+            control.Content = TranslateText(sourceText);
+            _lastAppliedContentValues[control] = control.Content as string ?? string.Empty;
         }
 
         foreach (var entry in _sourceToolTips.ToArray())
@@ -1644,66 +1823,37 @@ public partial class MainWindow : Window
                 _sourceToolTips[element] = sourceText;
             }
 
-            if (translations.TryGetValue(sourceText, out var translatedToolTip))
-            {
-                element.ToolTip = isPersian ? translatedToolTip : sourceText;
-            }
-
+            element.ToolTip = TranslateText(sourceText);
             _lastAppliedToolTipValues[element] = element.ToolTip as string ?? string.Empty;
         }
 
-        // The application shell and all layout containers remain LTR. Only text
-        // elements change direction; changing a Button/Grid direction mirrors
-        // its internal columns and moves icons, badges and navigation controls.
-        FlowDirection = FlowDirection.LeftToRight;
-        ApplyTextFlowDirection(textDirection);
+        var direction = _language == "fa"
+            ? FlowDirection.RightToLeft
+            : FlowDirection.LeftToRight;
+
+        // Mirror the application shell for Persian instead of changing only the
+        // text inside buttons. The title bar itself remains in Windows-style LTR.
+        FlowDirection = direction;
+        RootLayout.FlowDirection = direction;
+
+        if (DueDatePopup.Child is FrameworkElement popupRoot)
+        {
+            popupRoot.FlowDirection = direction;
+        }
+
+        // Previous/next controls are repositioned by FlowDirection; reverse their
+        // glyphs as well so their visual meaning remains correct.
+        CalendarPreviousMonthButton.Content = _language == "fa" ? "›" : "‹";
+        CalendarNextMonthButton.Content = _language == "fa" ? "‹" : "›";
+        DueDatePreviousMonthButton.Content = _language == "fa" ? "›" : "‹";
+        DueDateNextMonthButton.Content = _language == "fa" ? "‹" : "›";
+
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CompletedLabel)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PendingLabel)));
 
         UpdateCalendarWeekdayLabels();
         RefreshDueDateCalendar();
         UpdateDueDatePreview(_dueDateCalendarSelectedDate ?? DateTime.Today);
-    }
-
-    private void ApplyTextFlowDirection(FlowDirection direction)
-    {
-        var visited = new HashSet<DependencyObject>();
-
-        void Visit(DependencyObject parent)
-        {
-            if (!visited.Add(parent))
-            {
-                return;
-            }
-
-            // Do not set FlowDirection on Button, Label, CheckBox, RadioButton,
-            // Grid or other containers. Their child layout must not be mirrored.
-            if (parent is TextBlock textBlock)
-            {
-                textBlock.FlowDirection = direction;
-            }
-            else if (parent is TextBox textBox)
-            {
-                textBox.FlowDirection = direction;
-            }
-
-            foreach (var logicalChild in LogicalTreeHelper.GetChildren(parent))
-            {
-                if (logicalChild is DependencyObject child)
-                {
-                    Visit(child);
-                }
-            }
-
-            if (parent is Visual || parent is System.Windows.Media.Media3D.Visual3D)
-            {
-                var childCount = VisualTreeHelper.GetChildrenCount(parent);
-                for (var index = 0; index < childCount; index++)
-                {
-                    Visit(VisualTreeHelper.GetChild(parent, index));
-                }
-            }
-        }
-
-        Visit(this);
     }
 
     private void UpdateSettingsSelectionLabels()
@@ -1741,7 +1891,7 @@ public partial class MainWindow : Window
 
     private void UpdateCurrentThemeLabel()
     {
-        CurrentThemeText.Text = _selectedThemeId switch
+        var themeName = _selectedThemeId switch
         {
             "graphite-dark" => "GRAPHITE DARK",
             "rose-quartz" => "ROSE QUARTZ",
@@ -1749,6 +1899,10 @@ public partial class MainWindow : Window
             "warm-sand" => "WARM SAND",
             _ => "PROFESSIONAL LIGHT"
         };
+
+        CurrentThemeText.Text = _language == "fa"
+            ? TranslateText(themeName)
+            : themeName;
     }
 
     private void ThemeOption_Click(object sender, RoutedEventArgs e)
@@ -1843,8 +1997,8 @@ public partial class MainWindow : Window
                 x.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
         {
             MessageBox.Show(
-                "A list with this name already exists.",
-                "Simple Reminders",
+                TranslateText("A list with this name already exists."),
+                "Noto",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
 
@@ -1882,7 +2036,9 @@ public partial class MainWindow : Window
         }
 
         var result = MessageBox.Show(
-            $"Delete the list \"{list.Name}\"? Reminders inside it will be kept in All Reminders.",
+            _language == "fa"
+                ? $"حذف فهرست «{list.Name}»؟ یادآورهای آن در بخش همه یادآورها باقی می‌مانند."
+                : $"Delete the list \"{list.Name}\"? Reminders inside it will be kept in All Reminders.",
             "Delete List",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
@@ -1907,7 +2063,7 @@ public partial class MainWindow : Window
         {
             _selectedListId = null;
             ListsList.SelectedIndex = 0;
-            PageTitleText.Text = "All Reminders";
+            SetLocalizedText(PageTitleText, "All Reminders");
         }
 
         RefreshView();
@@ -1918,7 +2074,7 @@ public partial class MainWindow : Window
         if (ListsList.SelectedIndex == 0)
         {
             _selectedListId = null;
-            PageTitleText.Text = "All Reminders";
+            SetLocalizedText(PageTitleText, "All Reminders");
             CustomListsList.SelectedItem = null;
             ShowRemindersView();
             RefreshView();
