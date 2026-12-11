@@ -284,11 +284,21 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private void AddReminderToCollection(Reminder reminder)
     {
         reminder.PropertyChanged += Reminder_PropertyChanged;
+        reminder.FormattedDueDate = reminder.DueDate.HasValue
+            ? FormatDueDate(reminder.DueDate.Value)
+            : string.Empty;
         Reminders.Add(reminder);
     }
 
     private void Reminder_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (sender is Reminder reminder && e.PropertyName == nameof(Reminder.DueDate))
+        {
+            reminder.FormattedDueDate = reminder.DueDate.HasValue
+                ? FormatDueDate(reminder.DueDate.Value)
+                : string.Empty;
+        }
+
         _storage.Save(Reminders, CustomLists, _selectedThemeId, _calendarType, _language);
 
         if (e.PropertyName == nameof(Reminder.IsCompleted) ||
@@ -333,8 +343,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
         var visibleCount = _reminderView.Cast<Reminder>().Count();
 
-        ReminderCountText.Text = visibleCount.ToString();
-        SidebarAllCountText.Text = Reminders.Count.ToString();
+        ReminderCountText.Text = FormatCalendarNumber(visibleCount);
+        SidebarAllCountText.Text = FormatCalendarNumber(Reminders.Count);
 
         EmptyStatePanel.Visibility = visibleCount == 0
             ? Visibility.Visible
@@ -409,8 +419,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
             content.Children.Add(new TextBlock
             {
-                Text = (_calendarType == "jalali" ? _persianCalendar.GetDayOfMonth(day) : day.Day)
-                    .ToString(_language == "fa" ? CultureInfo.GetCultureInfo("fa-IR") : CultureInfo.InvariantCulture),
+                Text = FormatCalendarNumber(
+                    _calendarType == "jalali"
+                        ? _persianCalendar.GetDayOfMonth(day)
+                        : day.Day),
                 FontSize = 13,
                 FontWeight = isToday || isSelected
                     ? FontWeights.SemiBold
@@ -432,6 +444,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                     Margin = new Thickness(0, 4, 0, 0)
                 });
             }
+
+            var dayToolTip = reminders.Count == 0
+                ? FormatDueDate(day)
+                : _language == "fa"
+                    ? $"{FormatDueDate(day)} • {FormatCalendarNumber(reminders.Count)} یادآور"
+                    : $"{FormatDueDate(day)} • {reminders.Count} reminder{(reminders.Count == 1 ? "" : "s")}";
 
             var dayButton = new Button
             {
@@ -456,9 +474,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 Cursor = System.Windows.Input.Cursors.Hand,
                 Focusable = false,
                 Style = (Style)FindResource("CalendarDayButtonStyle"),
-                ToolTip = reminders.Count == 0
-                    ? FormatDueDate(day)
-                    : $"{FormatDueDate(day)} • {reminders.Count} reminder{(reminders.Count == 1 ? "" : "s")}"
+                ToolTip = dayToolTip
             };
 
             dayButton.Click += (_, _) =>
@@ -484,7 +500,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         CalendarSelectedDateText.Text = _selectedCalendarDate.Date == DateTime.Today
             ? (_language == "fa" ? "امروز" : "Today")
             : FormatDueDate(_selectedCalendarDate);
-        CalendarSelectedCountText.Text = reminders.Count.ToString();
+        CalendarSelectedCountText.Text = FormatCalendarNumber(reminders.Count);
         var completedCount = reminders.Count(r => r.IsCompleted);
         var pendingCount = reminders.Count - completedCount;
         CalendarSelectedMetaText.Text = reminders.Count == 0
@@ -1557,6 +1573,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         RefreshCalendarTypeSelection();
         RefreshCalendar();
         RefreshDueDateCalendar();
+        RefreshReminderDateLabels();
 
         if (dueDate.HasValue)
         {
@@ -1885,6 +1902,17 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         UpdateCalendarWeekdayLabels();
         RefreshDueDateCalendar();
         UpdateDueDatePreview(_dueDateCalendarSelectedDate ?? DateTime.Today);
+        RefreshReminderDateLabels();
+    }
+
+    private void RefreshReminderDateLabels()
+    {
+        foreach (var reminder in Reminders)
+        {
+            reminder.FormattedDueDate = reminder.DueDate.HasValue
+                ? FormatDueDate(reminder.DueDate.Value)
+                : string.Empty;
+        }
     }
 
     private void UpdateSettingsSelectionLabels()
