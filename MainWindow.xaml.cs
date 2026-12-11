@@ -967,11 +967,11 @@ public partial class MainWindow : Window
             ["Your choice is saved automatically."] = "انتخاب شما به‌صورت خودکار ذخیره می‌شود.",
             ["One quick question"] = "یک سؤال کوتاه", ["This reminder will be marked as completed."] = "این یادآور تکمیل‌شده علامت‌گذاری می‌شود.",
             ["Not yet"] = "هنوز نه", ["Yes, complete"] = "بله، تکمیل شد",
-            ["This reminder will be marked as completed."] = "این یادآور به‌عنوان انجام‌شده ثبت می‌شود."
         };
         var reverseTranslations = translations.ToDictionary(pair => pair.Value, pair => pair.Key, StringComparer.Ordinal);
         void TranslateTree(DependencyObject parent)
         {
+            if (parent is not System.Windows.Media.Visual && parent is not System.Windows.Media.Media3D.Visual3D) return;
             var count = System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent);
             for (var i = 0; i < count; i++)
             {
