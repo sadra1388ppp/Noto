@@ -8,11 +8,8 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using System.Windows.Media;
-using System.Windows.Media.Animation;
 using SimpleReminders.Data;
 using SimpleReminders.Models;
-using SimpleReminders.Services;
 
 namespace SimpleReminders;
 
@@ -20,119 +17,14 @@ public partial class MainWindow : Window
 {
     private readonly ReminderStorage _storage = new();
     private readonly ICollectionView _reminderView;
-    private readonly ICollectionView _storeView;
 
     public ObservableCollection<Reminder> Reminders { get; } = [];
     public ObservableCollection<ReminderList> CustomLists { get; } = [];
-    public ObservableCollection<StoreItem> StoreItems { get; } = [];
-    public ObservableCollection<Achievement> Achievements { get; } = [];
-    public ObservableCollection<StoreItem> OwnedStoreItems { get; } = [];
     public ObservableCollection<Reminder> CalendarDayReminders { get; } = [];
-
-    private UserProgress _progress = new();
     private Guid? _selectedListId;
     private Reminder? _pendingCompletionReminder;
-    private bool _ownerMode;
-    private string _selectedStoreCategory = "All";
-    private readonly TextBlock RewardsStatusText = new();
-    private readonly StoreItem _defaultThemeItem = new()
-    {
-        Id = "theme.default",
-        Name = "Noto Default",
-        Description = "The original Noto workspace. Keep it as your clean fallback theme.",
-        Category = "Themes",
-        Price = 0,
-        PreviewBackground = "#F7F8FA",
-        PreviewAccent = "#3478F6",
-        PreviewSecondary = "#FFFFFF",
-        PreviewSoft = "#EAF1FF",
-        IsOwned = true
-    };
     private DateTime _calendarMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
     private DateTime _selectedCalendarDate = DateTime.Today;
-    private static readonly DoubleAnimation HalloweenPumpkinLeftAnimation = new()
-    {
-        From = -6,
-        To = 6,
-        Duration = TimeSpan.FromSeconds(2.8),
-        AutoReverse = true,
-        RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
-    };
-
-    private static readonly DoubleAnimation HalloweenPumpkinRightAnimation = new()
-    {
-        From = 5,
-        To = -5,
-        Duration = TimeSpan.FromSeconds(3.4),
-        AutoReverse = true,
-        RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
-    };
-
-    private static readonly DoubleAnimation HalloweenBatAnimation = new()
-    {
-        From = 0,
-        To = 52,
-        Duration = TimeSpan.FromSeconds(8.5),
-        AutoReverse = true,
-        RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
-    };
-
-    private static readonly DoubleAnimation HalloweenSparkleAnimation = new()
-    {
-        From = 0.25,
-        To = 0.95,
-        Duration = TimeSpan.FromSeconds(1.6),
-        AutoReverse = true,
-        RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
-    };
-
-
-    private static readonly DoubleAnimation ForestFireflyAnimationA = new()
-    {
-        From = 0.28,
-        To = 1.0,
-        Duration = TimeSpan.FromSeconds(2.4),
-        AutoReverse = true,
-        RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
-    };
-
-    private static readonly DoubleAnimation ForestFireflyMoveA = new()
-    {
-        From = 0,
-        To = -7,
-        Duration = TimeSpan.FromSeconds(3.6),
-        AutoReverse = true,
-        RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
-    };
-
-    private static readonly DoubleAnimation ForestFireflyMoveB = new()
-    {
-        From = 0,
-        To = 8,
-        Duration = TimeSpan.FromSeconds(4.2),
-        AutoReverse = true,
-        RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
-    };
-
-    private static readonly DoubleAnimation ForestLeafMove = new()
-    {
-        From = 0,
-        To = 10,
-        Duration = TimeSpan.FromSeconds(4.8),
-        AutoReverse = true,
-        RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
-    };
-
-    private static readonly DoubleAnimation ForestLeafSwing = new()
-    {
-        From = -18,
-        To = 18,
-        Duration = TimeSpan.FromSeconds(4.8),
-        AutoReverse = true,
-        RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
-    };
-
-
     public MainWindow()
     {
         InitializeComponent();
@@ -140,37 +32,20 @@ public partial class MainWindow : Window
         _reminderView = CollectionViewSource.GetDefaultView(Reminders);
         _reminderView.Filter = FilterReminder;
 
-        _storeView = CollectionViewSource.GetDefaultView(StoreItems);
-        _storeView.Filter = FilterStoreItem;
-
-        foreach (var item in RewardCatalog.CreateStoreItems())
-        {
-            StoreItems.Add(item);
-        }
-
         LoadData();
 
         ReminderList.ItemsSource = _reminderView;
         CustomListsList.ItemsSource = CustomLists;
-        StoreItemsList.ItemsSource = _storeView;
-        RewardItemsList.ItemsSource = OwnedStoreItems;
         CalendarRemindersList.ItemsSource = CalendarDayReminders;
-        EnsureProgressDefaults();
-        ApplyTheme(_progress.EquippedThemeId);
-        SyncRewardCatalogState();
 
         ListsList.SelectedIndex = 0;
         ShowRemindersView();
         RefreshView();
-        RefreshRewardsView();
         RefreshCalendar();
     }
-
     private void LoadData()
     {
         var data = _storage.Load();
-
-        _progress = data.Progress ?? new UserProgress();
 
         foreach (var reminder in data.Reminders)
         {
@@ -183,65 +58,6 @@ public partial class MainWindow : Window
         }
     }
 
-    private void EnsureProgressDefaults()
-    {
-        _progress.RewardedReminderIds ??= [];
-        _progress.UnlockedAchievementIds ??= [];
-        _progress.OwnedStoreItemIds ??= [];
-
-        if (!_progress.OwnedStoreItemIds.Contains("theme.default"))
-        {
-            _progress.OwnedStoreItemIds.Add("theme.default");
-        }
-
-        // Keep only the current theme inventory. Older removed themes are migrated out.
-        _progress.OwnedStoreItemIds = _progress.OwnedStoreItemIds
-            .Where(id => id.Equals("theme.default", StringComparison.OrdinalIgnoreCase) ||
-                         id.Equals("theme.halloween-night", StringComparison.OrdinalIgnoreCase) ||
-                         id.Equals("theme.moonlit-forest", StringComparison.OrdinalIgnoreCase))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-
-        if (string.IsNullOrWhiteSpace(_progress.EquippedThemeId) ||
-            (!_progress.EquippedThemeId.Equals("theme.default", StringComparison.OrdinalIgnoreCase) &&
-             !_progress.EquippedThemeId.Equals("theme.halloween-night", StringComparison.OrdinalIgnoreCase) &&
-             !_progress.EquippedThemeId.Equals("theme.moonlit-forest", StringComparison.OrdinalIgnoreCase)))
-        {
-            _progress.EquippedThemeId = "theme.default";
-        }
-    }
-
-    private void SyncRewardCatalogState()
-    {
-        foreach (var item in StoreItems)
-        {
-            item.IsOwned = _progress.OwnedStoreItemIds.Contains(item.Id);
-            item.IsEquipped =
-                item.Category.Equals("Themes", StringComparison.OrdinalIgnoreCase) &&
-                item.Id.Equals(
-                    _progress.EquippedThemeId,
-                    StringComparison.OrdinalIgnoreCase);
-        }
-
-        foreach (var achievement in Achievements)
-        {
-            achievement.IsUnlocked = _progress.UnlockedAchievementIds.Contains(achievement.Id);
-        }
-
-        _defaultThemeItem.IsOwned = true;
-        _defaultThemeItem.IsEquipped = _progress.EquippedThemeId.Equals(
-            "theme.default",
-            StringComparison.OrdinalIgnoreCase);
-
-        OwnedStoreItems.Clear();
-        OwnedStoreItems.Add(_defaultThemeItem);
-
-        foreach (var item in StoreItems.Where(item => item.IsOwned))
-        {
-            OwnedStoreItems.Add(item);
-        }
-    }
-
     private void AddReminderToCollection(Reminder reminder)
     {
         reminder.PropertyChanged += Reminder_PropertyChanged;
@@ -250,14 +66,7 @@ public partial class MainWindow : Window
 
     private void Reminder_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (sender is Reminder reminder &&
-            e.PropertyName == nameof(Reminder.IsCompleted) &&
-            !reminder.IsCompleted)
-        {
-            _progress.RewardedReminderIds.Remove(reminder.Id);
-        }
-
-        _storage.Save(Reminders, CustomLists, _progress);
+        _storage.Save(Reminders, CustomLists);
 
         if (e.PropertyName == nameof(Reminder.IsCompleted) ||
             e.PropertyName == nameof(Reminder.DueDate))
@@ -271,7 +80,6 @@ public partial class MainWindow : Window
             }
         }
     }
-
     private bool FilterReminder(object item)
     {
         if (item is not Reminder reminder)
@@ -296,17 +104,6 @@ public partial class MainWindow : Window
                reminder.Notes.Contains(search, StringComparison.OrdinalIgnoreCase);
     }
 
-    private bool FilterStoreItem(object item)
-    {
-        if (item is not StoreItem storeItem)
-        {
-            return false;
-        }
-
-        return _selectedStoreCategory.Equals("All", StringComparison.OrdinalIgnoreCase) ||
-               storeItem.Category.Equals(_selectedStoreCategory, StringComparison.OrdinalIgnoreCase);
-    }
-
     private void RefreshView()
     {
         _reminderView.Refresh();
@@ -323,45 +120,6 @@ public partial class MainWindow : Window
         NoListsText.Visibility = CustomLists.Count == 0
             ? Visibility.Visible
             : Visibility.Collapsed;
-    }
-
-    private void RefreshRewardsView()
-    {
-        var coinBalance = _ownerMode ? "∞" : _progress.Coins.ToString();
-
-        RewardsCoinsText.Text = coinBalance;
-        StoreCoinsText.Text = coinBalance;
-        RewardsStatusText.Text =
-            string.IsNullOrWhiteSpace(RewardsStatusText.Text)
-                ? (_ownerMode
-                    ? "Owner mode enabled. Coins are unlimited."
-                    : "Finish a reminder to earn 10 coins.")
-                : RewardsStatusText.Text;
-
-        SyncRewardCatalogState();
-    }
-
-    private void ActivateOwnerMode()
-    {
-        if (_ownerMode)
-        {
-            return;
-        }
-
-        _ownerMode = true;
-        RefreshRewardsView();
-    }
-
-    private void DeactivateOwnerMode()
-    {
-        if (!_ownerMode)
-        {
-            return;
-        }
-
-        _ownerMode = false;
-        RewardsStatusText.Text = "Owner mode disabled.";
-        RefreshRewardsView();
     }
 
     private void RefreshCalendar()
@@ -582,22 +340,11 @@ public partial class MainWindow : Window
 
     private void DueDateInput_LostFocus(object sender, RoutedEventArgs e)
     {
-        if (string.Equals(
-                NormalizeDateInput(DueDateInput.Text),
-                "im owner",
-                StringComparison.OrdinalIgnoreCase))
-        {
-            ActivateOwnerMode();
-            DueDateInput.Clear();
-            return;
-        }
-
         if (TryParseDueDate(DueDateInput.Text, out var parsedDate) && parsedDate.HasValue)
         {
             DueDateInput.Text = parsedDate.Value.ToString("MMM d, yyyy", CultureInfo.InvariantCulture);
         }
     }
-
     private void DueDateInput_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
         if (e.Key != System.Windows.Input.Key.Enter)
@@ -605,28 +352,9 @@ public partial class MainWindow : Window
             return;
         }
 
-        var command = NormalizeDateInput(DueDateInput.Text);
-
-        if (string.Equals(command, "im owner", StringComparison.OrdinalIgnoreCase))
-        {
-            ActivateOwnerMode();
-            DueDateInput.Clear();
-            e.Handled = true;
-            return;
-        }
-
-        if (string.Equals(command, "im user", StringComparison.OrdinalIgnoreCase))
-        {
-            DeactivateOwnerMode();
-            DueDateInput.Clear();
-            e.Handled = true;
-            return;
-        }
-
         AddReminder_Click(sender, new RoutedEventArgs());
         e.Handled = true;
     }
-
     private void DueDateButton_Click(object sender, RoutedEventArgs e)
     {
         if (TryParseDueDate(DueDateInput.Text, out var parsedDate) && parsedDate.HasValue)
@@ -975,35 +703,9 @@ public partial class MainWindow : Window
         }
 
         reminder.IsCompleted = true;
-        AwardCompletion(reminder);
-
         SaveAll();
         RefreshView();
     }
-
-    private void AwardCompletion(Reminder reminder)
-    {
-        if (_progress.RewardedReminderIds.Contains(reminder.Id))
-        {
-            RewardsStatusText.Text = "This reminder was already rewarded.";
-            return;
-        }
-
-        _progress.RewardedReminderIds.Add(reminder.Id);
-        _progress.TotalCompleted++;
-        if (!_ownerMode)
-        {
-            _progress.Coins += 10;
-        }
-
-        RewardsStatusText.Text = _ownerMode
-            ? "Owner mode: unlimited coins."
-            : "+10 coins earned. Nice work.";
-
-        RefreshRewardsView();
-        SaveAll();
-    }
-
     private void DeleteReminder_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button button ||
@@ -1144,26 +846,11 @@ public partial class MainWindow : Window
 
         CustomListsList.SelectedItem = null;
 
-        switch (ListsList.SelectedIndex)
+        if (ListsList.SelectedIndex == 1)
         {
-            case 1:
-                ShowCalendarView();
-                break;
-
-            case 2:
-                ShowRewardsView();
-                break;
-
-            case 3:
-                ShowAchievementsView();
-                break;
-
-            case 4:
-                ShowStoreView();
-                break;
+            ShowCalendarView();
         }
     }
-
     private void CustomListsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (CustomListsList.SelectedItem is not ReminderList list)
@@ -1183,387 +870,19 @@ public partial class MainWindow : Window
     {
         ReminderContentPanel.Visibility = Visibility.Visible;
         CalendarContentPanel.Visibility = Visibility.Collapsed;
-        RewardsContentPanel.Visibility = Visibility.Collapsed;
-        StoreContentPanel.Visibility = Visibility.Collapsed;
-        AchievementsContentPanel.Visibility = Visibility.Collapsed;
     }
-
     private void ShowCalendarView()
     {
         ReminderContentPanel.Visibility = Visibility.Collapsed;
         CalendarContentPanel.Visibility = Visibility.Visible;
-        RewardsContentPanel.Visibility = Visibility.Collapsed;
-        StoreContentPanel.Visibility = Visibility.Collapsed;
-        AchievementsContentPanel.Visibility = Visibility.Collapsed;
 
-        // Entering Calendar always starts from today instead of keeping an old selection.
         _calendarMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
         _selectedCalendarDate = DateTime.Today;
 
         RefreshCalendar();
     }
-
-    private void ShowRewardsView()
-    {
-        ReminderContentPanel.Visibility = Visibility.Collapsed;
-        CalendarContentPanel.Visibility = Visibility.Collapsed;
-        RewardsContentPanel.Visibility = Visibility.Visible;
-        StoreContentPanel.Visibility = Visibility.Collapsed;
-        AchievementsContentPanel.Visibility = Visibility.Collapsed;
-        RefreshRewardsView();
-    }
-
-    private void ShowStoreView()
-    {
-        ReminderContentPanel.Visibility = Visibility.Collapsed;
-        CalendarContentPanel.Visibility = Visibility.Collapsed;
-        RewardsContentPanel.Visibility = Visibility.Collapsed;
-        StoreContentPanel.Visibility = Visibility.Visible;
-        AchievementsContentPanel.Visibility = Visibility.Collapsed;
-
-        SelectStoreCategory(_selectedStoreCategory);
-        RefreshRewardsView();
-    }
-
-    private void StoreCategoryButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button button &&
-            button.Tag is string category)
-        {
-            SelectStoreCategory(category);
-        }
-    }
-
-    private void SelectStoreCategory(string category)
-    {
-        _selectedStoreCategory = category;
-
-        var details = category switch
-        {
-            "Themes" => (
-                "Themes",
-                "Pick a fantasy workspace theme and preview it before you buy.",
-                "T",
-                "No themes are available right now."),
-
-            "Skins" => (
-                "Skins",
-                "Customize your profile with future skin items.",
-                "S",
-                "Skin items will be added to the Store later."),
-
-            _ => (
-                "All",
-                "Browse themes and everything available in the Noto Store.",
-                "A",
-                "The Store is empty.")
-        };
-
-        StoreCategoryTitle.Text = details.Item1;
-        StoreCategoryDescription.Text = details.Item2;
-        StoreCategoryIcon.Text = details.Item3;
-        StoreCategoryEmptyText.Text = details.Item4;
-
-        SetStoreCategoryButtonState(StoreAllButton, category == "All");
-        SetStoreCategoryButtonState(StoreThemesButton, category == "Themes");
-        SetStoreCategoryButtonState(StoreSkinsButton, category == "Skins");
-
-        _storeView.Refresh();
-
-        var hasItems = _storeView.Cast<StoreItem>().Any();
-        StoreItemsScrollViewer.Visibility = hasItems
-            ? Visibility.Visible
-            : Visibility.Collapsed;
-        StoreEmptyStatePanel.Visibility = hasItems
-            ? Visibility.Collapsed
-            : Visibility.Visible;
-    }
-
-    private void SetStoreCategoryButtonState(Button button, bool selected)
-    {
-        button.Background = selected
-            ? (Brush)FindResource("AccentSoftBrush")
-            : (Brush)FindResource("ContentSoftBrush");
-
-        button.Foreground = selected
-            ? (Brush)FindResource("AccentBrush")
-            : (Brush)FindResource("SecondaryTextBrush");
-
-        button.BorderBrush = selected
-            ? (Brush)FindResource("AccentBrush")
-            : (Brush)FindResource("BorderBrush");
-    }
-
-    private void ShowAchievementsView()
-    {
-        ReminderContentPanel.Visibility = Visibility.Collapsed;
-        CalendarContentPanel.Visibility = Visibility.Collapsed;
-        RewardsContentPanel.Visibility = Visibility.Collapsed;
-        StoreContentPanel.Visibility = Visibility.Collapsed;
-        AchievementsContentPanel.Visibility = Visibility.Visible;
-        SyncRewardCatalogState();
-    }
-
-    private void StoreItemButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not Button button ||
-            button.Tag is not StoreItem item)
-        {
-            return;
-        }
-
-        if (item.IsEquipped)
-        {
-            return;
-        }
-
-        if (!item.IsOwned)
-        {
-            if (!_ownerMode && _progress.Coins < item.Price)
-            {
-                RewardsStatusText.Text = "Not enough coins for this item.";
-                return;
-            }
-
-            if (!_ownerMode)
-            {
-                _progress.Coins -= item.Price;
-            }
-
-            if (!_progress.OwnedStoreItemIds.Contains(item.Id))
-            {
-                _progress.OwnedStoreItemIds.Add(item.Id);
-            }
-
-            RewardsStatusText.Text = $"{item.Name} purchased.";
-        }
-
-        EquipStoreItem(item);
-        SaveAll();
-        RefreshRewardsView();
-    }
-
-    private void EquipStoreItem(StoreItem item)
-    {
-        if (!item.Category.Equals("Themes", StringComparison.OrdinalIgnoreCase))
-        {
-            return;
-        }
-
-        foreach (var storeItem in StoreItems.Where(
-                     item => item.Category.Equals("Themes", StringComparison.OrdinalIgnoreCase)))
-        {
-            storeItem.IsEquipped = false;
-        }
-
-        item.IsOwned = true;
-        item.IsEquipped = true;
-        _progress.EquippedThemeId = item.Id;
-
-        ApplyTheme(item.Id);
-        RewardsStatusText.Text = $"{item.Name} equipped.";
-    }
-
-    private void ApplyTheme(string themeId)
-    {
-        var halloweenEnabled = themeId.Equals(
-            "theme.halloween-night",
-            StringComparison.OrdinalIgnoreCase);
-
-        var forestEnabled = themeId.Equals(
-            "theme.moonlit-forest",
-            StringComparison.OrdinalIgnoreCase);
-
-        var palette = themeId switch
-        {
-            "theme.halloween-night" => new ThemePalette(
-                Color.FromRgb(255, 138, 36),
-                Color.FromRgb(217, 92, 16),
-                Color.FromRgb(246, 234, 255)),
-
-            "theme.moonlit-forest" => new ThemePalette(
-                Color.FromRgb(103, 191, 98),
-                Color.FromRgb(73, 153, 76),
-                Color.FromRgb(223, 244, 214)),
-
-            _ => new ThemePalette(
-                Color.FromRgb(52, 120, 246),
-                Color.FromRgb(40, 101, 219),
-                Color.FromRgb(234, 241, 255))
-        };
-
-        Resources["AccentBrush"] = new SolidColorBrush(palette.Accent);
-        Resources["AccentHoverBrush"] = new SolidColorBrush(palette.Hover);
-        Resources["AccentSoftBrush"] = new SolidColorBrush(palette.Soft);
-
-        Resources["WindowBackgroundBrush"] = new SolidColorBrush(
-            halloweenEnabled
-                ? Color.FromRgb(10, 6, 16)
-                : forestEnabled
-                    ? Color.FromRgb(5, 15, 9)
-                    : Color.FromRgb(247, 248, 250));
-
-        Resources["SurfaceBrush"] = new SolidColorBrush(
-            halloweenEnabled
-                ? Color.FromRgb(20, 14, 28)
-                : forestEnabled
-                    ? Color.FromRgb(12, 28, 17)
-                    : Color.FromRgb(255, 255, 255));
-
-        Resources["SurfaceSoftBrush"] = new SolidColorBrush(
-            halloweenEnabled
-                ? Color.FromRgb(28, 19, 38)
-                : forestEnabled
-                    ? Color.FromRgb(18, 41, 24)
-                    : Color.FromRgb(250, 251, 252));
-
-        Resources["ContentSoftBrush"] = new SolidColorBrush(
-            halloweenEnabled
-                ? Color.FromRgb(24, 17, 33)
-                : forestEnabled
-                    ? Color.FromRgb(14, 34, 20)
-                    : Color.FromRgb(248, 249, 250));
-
-        Resources["BorderBrush"] = new SolidColorBrush(
-            halloweenEnabled
-                ? Color.FromRgb(55, 39, 68)
-                : forestEnabled
-                    ? Color.FromRgb(42, 75, 46)
-                    : Color.FromRgb(226, 229, 233));
-
-        Resources["InputBorderBrush"] = new SolidColorBrush(
-            halloweenEnabled
-                ? Color.FromRgb(82, 61, 99)
-                : forestEnabled
-                    ? Color.FromRgb(63, 101, 66)
-                    : Color.FromRgb(205, 210, 216));
-
-        Resources["HoverSurfaceBrush"] = new SolidColorBrush(
-            halloweenEnabled
-                ? Color.FromRgb(39, 27, 50)
-                : forestEnabled
-                    ? Color.FromRgb(26, 56, 33)
-                    : Color.FromRgb(241, 243, 246));
-
-        Resources["PrimaryTextBrush"] = new SolidColorBrush(
-            halloweenEnabled
-                ? Color.FromRgb(246, 237, 251)
-                : forestEnabled
-                    ? Color.FromRgb(236, 246, 231)
-                    : Color.FromRgb(23, 25, 28));
-
-        Resources["TextBrush"] = new SolidColorBrush(
-            halloweenEnabled
-                ? Color.FromRgb(238, 228, 246)
-                : forestEnabled
-                    ? Color.FromRgb(225, 241, 221)
-                    : Color.FromRgb(32, 35, 41));
-
-        Resources["BodyTextBrush"] = new SolidColorBrush(
-            halloweenEnabled
-                ? Color.FromRgb(220, 207, 232)
-                : forestEnabled
-                    ? Color.FromRgb(204, 225, 199)
-                    : Color.FromRgb(48, 53, 59));
-
-        Resources["SecondaryTextBrush"] = new SolidColorBrush(
-            halloweenEnabled
-                ? Color.FromRgb(188, 173, 202)
-                : forestEnabled
-                    ? Color.FromRgb(168, 193, 163)
-                    : Color.FromRgb(85, 91, 102));
-
-        Resources["MutedTextBrush"] = new SolidColorBrush(
-            halloweenEnabled
-                ? Color.FromRgb(177, 160, 193)
-                : forestEnabled
-                    ? Color.FromRgb(156, 179, 152)
-                    : Color.FromRgb(123, 129, 138));
-
-        Resources["SubtleTextBrush"] = new SolidColorBrush(
-            halloweenEnabled
-                ? Color.FromRgb(148, 131, 165)
-                : forestEnabled
-                    ? Color.FromRgb(130, 156, 125)
-                    : Color.FromRgb(138, 144, 152));
-
-        UpdateHalloweenEffects(halloweenEnabled);
-        UpdateForestEffects(forestEnabled);
-    }
-
-    private void UpdateHalloweenEffects(bool enabled)
-    {
-        if (HalloweenEffectsOverlay == null)
-            return;
-
-        HalloweenEffectsOverlay.Visibility = enabled
-            ? Visibility.Visible
-            : Visibility.Collapsed;
-
-        HalloweenBackdrop.Visibility = enabled
-            ? Visibility.Visible
-            : Visibility.Collapsed;
-
-        HalloweenEffectsOverlay.Opacity = enabled ? 1 : 0;
-
-        HalloweenPumpkinLeftRotate.BeginAnimation(
-            RotateTransform.AngleProperty,
-            enabled ? HalloweenPumpkinLeftAnimation : null);
-
-        HalloweenPumpkinRightRotate.BeginAnimation(
-            RotateTransform.AngleProperty,
-            enabled ? HalloweenPumpkinRightAnimation : null);
-
-        HalloweenBatTranslate.BeginAnimation(
-            TranslateTransform.XProperty,
-            enabled ? HalloweenBatAnimation : null);
-
-        HalloweenSparkleOpacity.BeginAnimation(
-            UIElement.OpacityProperty,
-            enabled ? HalloweenSparkleAnimation : null);
-    }
-
-    private void UpdateForestEffects(bool enabled)
-    {
-        if (ForestEffectsOverlay == null)
-            return;
-
-        ForestEffectsOverlay.Visibility = enabled
-            ? Visibility.Visible
-            : Visibility.Collapsed;
-
-        ForestBackdrop.Visibility = enabled
-            ? Visibility.Visible
-            : Visibility.Collapsed;
-
-        ForestFireflyOpacityA.BeginAnimation(
-            UIElement.OpacityProperty,
-            enabled ? ForestFireflyAnimationA : null);
-
-        ForestFireflyTranslateA.BeginAnimation(
-            TranslateTransform.YProperty,
-            enabled ? ForestFireflyMoveA : null);
-
-        ForestFireflyTranslateB.BeginAnimation(
-            TranslateTransform.YProperty,
-            enabled ? ForestFireflyMoveB : null);
-
-        ForestLeafTranslate.BeginAnimation(
-            TranslateTransform.YProperty,
-            enabled ? ForestLeafMove : null);
-
-        ForestLeafRotate.BeginAnimation(
-            RotateTransform.AngleProperty,
-            enabled ? ForestLeafSwing : null);
-    }
-
     private void SaveAll()
     {
-        _storage.Save(Reminders, CustomLists, _progress);
+        _storage.Save(Reminders, CustomLists);
     }
-
-    private readonly record struct ThemePalette(
-        Color Accent,
-        Color Hover,
-        Color Soft);
 }
