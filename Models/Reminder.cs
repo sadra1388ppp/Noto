@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Text.Json.Serialization;
 
 namespace SimpleReminders.Models;
 
@@ -8,6 +9,7 @@ public sealed class Reminder : INotifyPropertyChanged
     private string _title = string.Empty;
     private string _notes = string.Empty;
     private DateTime? _dueDate;
+    private string _formattedDueDate = string.Empty;
     private bool _isCompleted;
 
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -28,6 +30,13 @@ public sealed class Reminder : INotifyPropertyChanged
     {
         get => _dueDate;
         set => SetField(ref _dueDate, value);
+    }
+
+    [JsonIgnore]
+    public string FormattedDueDate
+    {
+        get => _formattedDueDate;
+        set => SetField(ref _formattedDueDate, value);
     }
 
     public bool IsCompleted
