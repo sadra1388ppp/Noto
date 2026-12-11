@@ -1058,7 +1058,7 @@
         </Border>
 
         <!-- Sidebar -->
-        <Border Grid.Row="1" Grid.Column="0"
+        <Border x:Name="SidebarBorder" Grid.Row="1" Grid.Column="0"
                 Background="{DynamicResource SurfaceBrush}"
                 BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="0,0,1,0">
@@ -1281,7 +1281,7 @@
                                Margin="0,6,0,0"/>
                 </StackPanel>
 
-                <Border Width="255"
+                <Border x:Name="SearchPanelBorder" Width="255"
                         Height="40"
                         HorizontalAlignment="Right"
                         Background="{DynamicResource SurfaceBrush}"
@@ -1918,7 +1918,7 @@
                                     <TextBlock x:Name="ThemeSettingsDescriptionText" Text="Choose the colors and mood of Noto."
                                                FontSize="12" Foreground="{DynamicResource MutedTextBrush}"
                                                Margin="0,3,0,0"/>
-                                    <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="7"
+                                    <Border x:Name="CurrentThemeBadge" Background="{DynamicResource AccentSoftBrush}" CornerRadius="7"
                                             Padding="7,3" HorizontalAlignment="Left" Margin="0,7,0,0">
                                         <StackPanel Orientation="Horizontal">
                                             <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentBrush}"
@@ -1938,7 +1938,7 @@
                                     <Border Width="7" Height="25" Background="{DynamicResource BorderBrush}"
                                             CornerRadius="4" Margin="2,0"/>
                                 </StackPanel>
-                                <TextBlock Grid.Column="3" Text="›" FontSize="25"
+                                <TextBlock x:Name="ThemeSettingsArrow" Grid.Column="3" Text="›" FontSize="25"
                                            Foreground="{DynamicResource MutedTextBrush}"
                                            VerticalAlignment="Center" HorizontalAlignment="Center"/>
                             </Grid>
@@ -1969,14 +1969,14 @@
                                     <TextBlock x:Name="CalendarSettingsDescriptionText" Text="Choose how dates are displayed."
                                                FontSize="12" Foreground="{DynamicResource MutedTextBrush}"
                                                Margin="0,3,0,0"/>
-                                    <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="7"
+                                    <Border x:Name="CurrentCalendarBadge" Background="{DynamicResource AccentSoftBrush}" CornerRadius="7"
                                             Padding="7,3" HorizontalAlignment="Left" Margin="0,7,0,0">
                                         <TextBlock x:Name="CurrentCalendarText" Text="Gregorian"
                                                    FontSize="10" FontWeight="Bold"
                                                    Foreground="{DynamicResource AccentBrush}"/>
                                     </Border>
                                 </StackPanel>
-                                <TextBlock Grid.Column="3" Text="›" FontSize="25"
+                                <TextBlock x:Name="CalendarSettingsArrow" Grid.Column="3" Text="›" FontSize="25"
                                            Foreground="{DynamicResource MutedTextBrush}"
                                            VerticalAlignment="Center" HorizontalAlignment="Center"/>
                             </Grid>
@@ -2007,14 +2007,14 @@
                                     <TextBlock x:Name="LanguageSettingsDescriptionText" Text="Choose the app display language."
                                                FontSize="12" Foreground="{DynamicResource MutedTextBrush}"
                                                Margin="0,3,0,0"/>
-                                    <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="7"
+                                    <Border x:Name="CurrentLanguageBadge" Background="{DynamicResource AccentSoftBrush}" CornerRadius="7"
                                             Padding="7,3" HorizontalAlignment="Left" Margin="0,7,0,0">
                                         <TextBlock x:Name="CurrentLanguageText" Text="English"
                                                    FontSize="10" FontWeight="Bold"
                                                    Foreground="{DynamicResource AccentBrush}"/>
                                     </Border>
                                 </StackPanel>
-                                <TextBlock Grid.Column="3" Text="›" FontSize="25"
+                                <TextBlock x:Name="LanguageSettingsArrow" Grid.Column="3" Text="›" FontSize="25"
                                            Foreground="{DynamicResource MutedTextBrush}"
                                            VerticalAlignment="Center" HorizontalAlignment="Center"/>
                             </Grid>
