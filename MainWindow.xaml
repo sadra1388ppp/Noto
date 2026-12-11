@@ -166,7 +166,7 @@
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -1152,6 +1152,8 @@
 
                                         <ContextMenu
                                             Style="{StaticResource ListContextMenuStyle}"
+                                            FlowDirection="{Binding PlacementTarget.FlowDirection, RelativeSource={RelativeSource Self}}"
+                                            Opened="ListContextMenu_Opened"
                                             DataContext="{Binding PlacementTarget.DataContext,
                                                 RelativeSource={RelativeSource Self}}">
 
@@ -1394,7 +1396,7 @@
                                 <StackPanel>
                                     <Grid Margin="0,0,0,14">
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="Choose a due date"
+                                            <TextBlock x:Name="DueDatePopupTitleText" Text="Choose a due date"
                                                        FontSize="16"
                                                        FontWeight="SemiBold"
                                                        Foreground="{DynamicResource PrimaryTextBrush}"/>
@@ -1406,7 +1408,7 @@
                                                        Margin="0,4,0,0"/>
                                         </StackPanel>
 
-                                        <Button Content="Today"
+                                        <Button x:Name="DueDatePopupTodayButton" Content="Today"
                                                 Height="32"
                                                 MinWidth="66"
                                                 HorizontalAlignment="Right"
@@ -1422,7 +1424,7 @@
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="36"/>
                                             </Grid.ColumnDefinitions>
-                                            <Button Grid.Column="0"
+                                            <Button x:Name="DueDatePreviousMonthButton" Grid.Column="0"
                                                     Content="‹"
                                                     Width="32" Height="30"
                                                     FontSize="20"
@@ -1435,7 +1437,7 @@
                                                        Foreground="{DynamicResource PrimaryTextBrush}"
                                                        HorizontalAlignment="Center"
                                                        VerticalAlignment="Center"/>
-                                            <Button Grid.Column="2"
+                                            <Button x:Name="DueDateNextMonthButton" Grid.Column="2"
                                                     Content="›"
                                                     Width="32" Height="30"
                                                     FontSize="20"
@@ -1456,12 +1458,12 @@
                                             Margin="2,10,2,8"/>
 
                                     <Grid>
-                                        <Button Content="Tomorrow"
+                                        <Button x:Name="DueDatePopupTomorrowButton" Content="Tomorrow"
                                                 HorizontalAlignment="Left"
                                                 Style="{StaticResource DueDateFooterButtonStyle}"
                                                 Click="DueDateTomorrow_Click"/>
 
-                                        <Button Content="Clear"
+                                        <Button x:Name="DueDatePopupClearButton" Content="Clear"
                                                 HorizontalAlignment="Right"
                                                 Style="{StaticResource DueDateFooterButtonStyle}"
                                                 Click="ClearDueDate_Click"/>
@@ -1666,7 +1668,7 @@
                                     CornerRadius="12"
                                     Padding="6">
                                 <StackPanel Orientation="Horizontal">
-                                    <Button Content="‹"
+                                    <Button x:Name="CalendarPreviousMonthButton" Content="‹"
                                             Width="38"
                                             Style="{StaticResource CalendarNavButtonStyle}"
                                             FontSize="21"
@@ -1677,7 +1679,7 @@
                                             Style="{StaticResource CalendarNavButtonStyle}"
                                             FontSize="11"
                                             Click="CalendarToday_Click"/>
-                                    <Button Content="›"
+                                    <Button x:Name="CalendarNextMonthButton" Content="›"
                                             Width="38"
                                             Style="{StaticResource CalendarNavButtonStyle}"
                                             FontSize="21"
@@ -1810,7 +1812,7 @@
 
                                                         <StackPanel Orientation="Horizontal"
                                                                     Margin="0,4,0,0">
-                                                            <TextBlock Text="Completed"
+                                                            <TextBlock Text="{Binding DataContext.CompletedLabel, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
                                                                        FontSize="10.5"
                                                                        Foreground="{DynamicResource AccentBrush}">
                                                                 <TextBlock.Style>
@@ -1825,7 +1827,7 @@
                                                                 </TextBlock.Style>
                                                             </TextBlock>
 
-                                                            <TextBlock Text="Pending"
+                                                            <TextBlock Text="{Binding DataContext.PendingLabel, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
                                                                        FontSize="10.5"
                                                                        Foreground="{DynamicResource MutedTextBrush}">
                                                                 <TextBlock.Style>
