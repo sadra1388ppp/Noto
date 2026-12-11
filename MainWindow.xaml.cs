@@ -2027,6 +2027,25 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         NewListInput.Clear();
     }
 
+    private void ListContextMenu_Opened(object sender, RoutedEventArgs e)
+    {
+        if (sender is not ContextMenu contextMenu)
+        {
+            return;
+        }
+
+        contextMenu.FlowDirection = FlowDirection;
+        foreach (var menuItem in contextMenu.Items.OfType<MenuItem>())
+        {
+            if (string.Equals(menuItem.Header?.ToString(), "Delete List", StringComparison.Ordinal) ||
+                string.Equals(menuItem.Header?.ToString(), "حذف فهرست", StringComparison.Ordinal))
+            {
+                menuItem.Header = TranslateText("Delete List");
+                menuItem.FlowDirection = FlowDirection;
+            }
+        }
+    }
+
     private void DeleteList_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not MenuItem menuItem ||
