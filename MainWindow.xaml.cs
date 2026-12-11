@@ -1861,6 +1861,30 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             ? FlowDirection.RightToLeft
             : FlowDirection.LeftToRight;
 
+        // Keep the reminder-entry controls in a deliberate physical order.
+        // The form grid stays LTR; only the text inside its inputs follows the
+        // selected language. This prevents inherited RTL from moving the input
+        // to an unintended column.
+        var isPersian = _language == "fa";
+        ReminderEntryGrid.FlowDirection = FlowDirection.LeftToRight;
+        ReminderEntryGrid.ColumnDefinitions[0].Width = isPersian
+            ? GridLength.Auto
+            : new GridLength(1, GridUnitType.Star);
+        ReminderEntryGrid.ColumnDefinitions[2].Width = isPersian
+            ? new GridLength(1, GridUnitType.Star)
+            : GridLength.Auto;
+
+        Grid.SetColumn(ReminderInput, isPersian ? 2 : 0);
+        Grid.SetColumn(DueDateEntryPanel, 1);
+        Grid.SetColumn(AddReminderButton, isPersian ? 0 : 2);
+
+        ReminderInput.FlowDirection = direction;
+        ReminderInput.TextAlignment = isPersian ? TextAlignment.Right : TextAlignment.Left;
+        DueDateInput.FlowDirection = direction;
+        DueDateInput.TextAlignment = isPersian ? TextAlignment.Right : TextAlignment.Left;
+        DueDatePlaceholderText.FlowDirection = direction;
+        DueDatePlaceholderText.TextAlignment = isPersian ? TextAlignment.Right : TextAlignment.Left;
+
         // Mirror the application shell for Persian instead of changing only the
         // text inside buttons. The title bar itself remains in Windows-style LTR.
         FlowDirection = direction;
