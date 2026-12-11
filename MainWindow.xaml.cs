@@ -1839,6 +1839,30 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         FlowDirection = direction;
         RootLayout.FlowDirection = direction;
 
+        // Borders and alignments use physical Left/Right values; FlowDirection
+        // does not change those values, so mirror these explicit layout details.
+        SidebarBorder.BorderThickness = _language == "fa"
+            ? new Thickness(1, 0, 0, 0)
+            : new Thickness(0, 0, 1, 0);
+        SearchPanelBorder.HorizontalAlignment = _language == "fa"
+            ? HorizontalAlignment.Left
+            : HorizontalAlignment.Right;
+
+        CurrentThemeBadge.HorizontalAlignment = _language == "fa"
+            ? HorizontalAlignment.Right
+            : HorizontalAlignment.Left;
+        CurrentCalendarBadge.HorizontalAlignment = _language == "fa"
+            ? HorizontalAlignment.Right
+            : HorizontalAlignment.Left;
+        CurrentLanguageBadge.HorizontalAlignment = _language == "fa"
+            ? HorizontalAlignment.Right
+            : HorizontalAlignment.Left;
+
+        var settingsArrow = _language == "fa" ? "‹" : "›";
+        ThemeSettingsArrow.Text = settingsArrow;
+        CalendarSettingsArrow.Text = settingsArrow;
+        LanguageSettingsArrow.Text = settingsArrow;
+
         if (DueDatePopup.Child is FrameworkElement popupRoot)
         {
             popupRoot.FlowDirection = direction;
