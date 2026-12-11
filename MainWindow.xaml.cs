@@ -1890,6 +1890,17 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         CalendarSettingsArrow.Text = settingsArrow;
         LanguageSettingsArrow.Text = settingsArrow;
 
+        // Explicit physical alignments need to follow the selected direction too.
+        var left = HorizontalAlignment.Left;
+        var right = HorizontalAlignment.Right;
+        DueDatePopupTodayButton.HorizontalAlignment = _language == "fa" ? left : right;
+        DueDatePopupTomorrowButton.HorizontalAlignment = _language == "fa" ? right : left;
+        DueDatePopupClearButton.HorizontalAlignment = _language == "fa" ? left : right;
+        ReminderCountText.HorizontalAlignment = _language == "fa" ? left : right;
+        CalendarNavigationBorder.HorizontalAlignment = _language == "fa" ? left : right;
+        CalendarSelectedScheduledText.HorizontalAlignment = _language == "fa" ? left : right;
+        ConfirmationIconBorder.HorizontalAlignment = _language == "fa" ? right : left;
+
         if (DueDatePopup.Child is FrameworkElement popupRoot)
         {
             popupRoot.FlowDirection = direction;
