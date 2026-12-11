@@ -5,7 +5,7 @@
         Title="Noto"
         WindowStyle="None"
         ResizeMode="CanResize"
-        WindowStateChanged="MainWindow_WindowStateChanged"
+        StateChanged="MainWindow_WindowStateChanged"
         Width="1100"
         Height="700"
         MinWidth="900"
