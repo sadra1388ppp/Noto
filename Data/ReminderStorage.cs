@@ -64,7 +64,6 @@ public sealed class ReminderStorage
 
         var json = JsonSerializer.Serialize(data, _options);
         WriteAtomically(_filePath, json);
-        SavePreferences(themeId, calendarType, language);
     }
 
     public AppPreferences? LoadPreferences()

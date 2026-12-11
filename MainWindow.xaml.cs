@@ -1738,6 +1738,8 @@ public partial class MainWindow : Window
     }
     private void SaveAll()
     {
+        // Persist preferences first and independently from reminder data.
+        _storage.SavePreferences(_selectedThemeId, _calendarType, _language);
         _storage.Save(Reminders, CustomLists, _selectedThemeId, _calendarType, _language);
     }
 
