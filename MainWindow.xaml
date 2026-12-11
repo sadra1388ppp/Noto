@@ -1834,92 +1834,129 @@
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="18"/>
                                 </Grid.ColumnDefinitions>
-
-                                <Border Width="44"
-                                        Height="44"
+                                <Border Width="44" Height="44"
                                         Background="{DynamicResource AccentSoftBrush}"
                                         CornerRadius="12"
                                         VerticalAlignment="Center">
-                                    <TextBlock Text="Aa"
-                                               FontSize="18"
-                                               FontWeight="SemiBold"
+                                    <TextBlock Text="Aa" FontSize="18" FontWeight="SemiBold"
                                                Foreground="{DynamicResource AccentBrush}"
-                                               HorizontalAlignment="Center"
-                                               VerticalAlignment="Center"/>
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
-
-                                <StackPanel Grid.Column="1"
-                                            VerticalAlignment="Center"
-                                            Margin="0,0,12,0">
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
                                     <TextBlock x:Name="ThemeSettingsTitleText" Text="Theme"
-                                               FontSize="15"
-                                               FontWeight="SemiBold"
+                                               FontSize="15" FontWeight="SemiBold"
                                                Foreground="{DynamicResource PrimaryTextBrush}"/>
                                     <TextBlock x:Name="ThemeSettingsDescriptionText" Text="Choose the colors and mood of Noto."
-                                               FontSize="12"
-                                               Foreground="{DynamicResource MutedTextBrush}"
+                                               FontSize="12" Foreground="{DynamicResource MutedTextBrush}"
                                                Margin="0,3,0,0"/>
-                                    <Border Background="{DynamicResource AccentSoftBrush}"
-                                            CornerRadius="7"
-                                            Padding="7,3"
-                                            HorizontalAlignment="Left"
-                                            Margin="0,7,0,0">
+                                    <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="7"
+                                            Padding="7,3" HorizontalAlignment="Left" Margin="0,7,0,0">
                                         <StackPanel Orientation="Horizontal">
-                                            <Ellipse Width="6"
-                                                     Height="6"
-                                                     Fill="{DynamicResource AccentBrush}"
-                                                     VerticalAlignment="Center"
-                                                     Margin="0,0,6,0"/>
-                                            <TextBlock x:Name="CurrentThemeText"
-                                                       Text="WARM SAND"
-                                                       FontSize="10"
-                                                       FontWeight="Bold"
+                                            <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentBrush}"
+                                                     VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBlock x:Name="CurrentThemeText" Text="WARM SAND"
+                                                       FontSize="10" FontWeight="Bold"
                                                        Foreground="{DynamicResource AccentBrush}"/>
                                         </StackPanel>
                                     </Border>
                                 </StackPanel>
-
-                                <StackPanel Grid.Column="2"
-                                            Orientation="Horizontal"
-                                            VerticalAlignment="Center"
-                                            Margin="8,0,14,0">
-                                    <Border Width="7" Height="25"
-                                            Background="{DynamicResource AccentBrush}"
-                                            CornerRadius="4"
-                                            Margin="2,0"/>
-                                    <Border Width="7" Height="25"
-                                            Background="{DynamicResource AccentSoftBrush}"
-                                            CornerRadius="4"
-                                            Margin="2,0"/>
-                                    <Border Width="7" Height="25"
-                                            Background="{DynamicResource BorderBrush}"
-                                            CornerRadius="4"
-                                            Margin="2,0"/>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal"
+                                            VerticalAlignment="Center" Margin="8,0,14,0">
+                                    <Border Width="7" Height="25" Background="{DynamicResource AccentBrush}"
+                                            CornerRadius="4" Margin="2,0"/>
+                                    <Border Width="7" Height="25" Background="{DynamicResource AccentSoftBrush}"
+                                            CornerRadius="4" Margin="2,0"/>
+                                    <Border Width="7" Height="25" Background="{DynamicResource BorderBrush}"
+                                            CornerRadius="4" Margin="2,0"/>
                                 </StackPanel>
-
-                                <TextBlock Grid.Column="3"
-                                           Text="›"
-                                           FontSize="25"
+                                <TextBlock Grid.Column="3" Text="›" FontSize="25"
                                            Foreground="{DynamicResource MutedTextBrush}"
-                                           VerticalAlignment="Center"
-                                           HorizontalAlignment="Center"/>
+                                           VerticalAlignment="Center" HorizontalAlignment="Center"/>
                             </Grid>
                         </Button>
 
                         <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="16,8"/>
-                        <StackPanel Margin="16,8,16,4">
-                            <TextBlock Text="Calendar" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,7"/>
-                            <ComboBox x:Name="CalendarTypeSelector" Height="36" SelectionChanged="CalendarTypeSelector_SelectionChanged">
-                                <ComboBoxItem Content="Gregorian calendar"/>
-                                <ComboBoxItem Content="Jalali calendar (Solar Hijri)"/>
-                            </ComboBox>
-                            <TextBlock Text="Language" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,14,0,7"/>
-                            <ComboBox x:Name="LanguageSelector" Height="36" SelectionChanged="LanguageSelector_SelectionChanged">
-                                <ComboBoxItem Content="English"/>
-                                <ComboBoxItem Content="فارسی"/>
-                            </ComboBox>
-                            <Button Content="About Noto" Click="AboutButton_Click" HorizontalAlignment="Left" Margin="0,16,0,0" Padding="12,7" Style="{StaticResource SidebarCommandButtonStyle}"/>
-                        </StackPanel>
+
+                        <Button x:Name="CalendarSettingsEntryButton"
+                                Click="OpenCalendarSettings_Click"
+                                Style="{StaticResource SettingsEntryButtonStyle}"
+                                ToolTip="Open calendar settings">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="54"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="18"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="44" Height="44" Background="{DynamicResource AccentSoftBrush}"
+                                        CornerRadius="12" VerticalAlignment="Center">
+                                    <TextBlock Text="31" FontSize="17" FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock x:Name="CalendarSettingsTitleText" Text="Calendar"
+                                               FontSize="15" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                    <TextBlock x:Name="CalendarSettingsDescriptionText" Text="Choose how dates are displayed."
+                                               FontSize="12" Foreground="{DynamicResource MutedTextBrush}"
+                                               Margin="0,3,0,0"/>
+                                    <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="7"
+                                            Padding="7,3" HorizontalAlignment="Left" Margin="0,7,0,0">
+                                        <TextBlock x:Name="CurrentCalendarText" Text="Gregorian"
+                                                   FontSize="10" FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentBrush}"/>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Grid.Column="3" Text="›" FontSize="25"
+                                           Foreground="{DynamicResource MutedTextBrush}"
+                                           VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                            </Grid>
+                        </Button>
+
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="16,8"/>
+
+                        <Button x:Name="LanguageSettingsEntryButton"
+                                Click="OpenLanguageSettings_Click"
+                                Style="{StaticResource SettingsEntryButtonStyle}"
+                                ToolTip="Open language settings">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="54"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="18"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="44" Height="44" Background="{DynamicResource AccentSoftBrush}"
+                                        CornerRadius="12" VerticalAlignment="Center">
+                                    <TextBlock Text="文" FontSize="19" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock x:Name="LanguageSettingsTitleText" Text="Language"
+                                               FontSize="15" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                    <TextBlock x:Name="LanguageSettingsDescriptionText" Text="Choose the app display language."
+                                               FontSize="12" Foreground="{DynamicResource MutedTextBrush}"
+                                               Margin="0,3,0,0"/>
+                                    <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="7"
+                                            Padding="7,3" HorizontalAlignment="Left" Margin="0,7,0,0">
+                                        <TextBlock x:Name="CurrentLanguageText" Text="English"
+                                                   FontSize="10" FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentBrush}"/>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Grid.Column="3" Text="›" FontSize="25"
+                                           Foreground="{DynamicResource MutedTextBrush}"
+                                           VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                            </Grid>
+                        </Button>
+
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="16,8"/>
+                        <Button Content="About Noto" Click="AboutButton_Click"
+                                HorizontalAlignment="Left" Margin="16,4,0,0"
+                                Padding="12,7" Style="{StaticResource SidebarCommandButtonStyle}"/>
                     </StackPanel>
                     <!-- Theme picker -->
                     <Grid x:Name="ThemePickerPanel" Visibility="Collapsed">
@@ -2156,6 +2193,198 @@
                                    Text="Your choice is saved automatically."
                                    FontSize="11"
                                    Foreground="{DynamicResource MutedTextBrush}"
+                                   Margin="2,12,0,0"/>
+                    </Grid>
+
+                    <!-- Calendar picker -->
+                    <Grid x:Name="CalendarPickerPanel" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Content="‹  Settings" Click="BackToSettings_Click"
+                                    Style="{StaticResource SidebarCommandButtonStyle}"
+                                    Padding="9,6" Margin="0,0,12,0"/>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="CalendarPickerTitleText" Text="Calendar"
+                                           FontSize="20" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                <TextBlock x:Name="CalendarPickerDescriptionText"
+                                           Text="Choose the calendar system used in Noto."
+                                           FontSize="12" Foreground="{DynamicResource MutedTextBrush}"
+                                           Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <Grid Grid.Row="1" VerticalAlignment="Top">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="CalendarGregorianCard" Grid.Column="0"
+                                    Margin="0,0,7,0" Tag="gregorian"
+                                    Click="CalendarOption_Click"
+                                    Style="{StaticResource ThemeOptionButtonStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="48"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="22"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="40" Height="40" Background="{DynamicResource AccentSoftBrush}"
+                                            CornerRadius="10" VerticalAlignment="Center">
+                                        <TextBlock Text="31" FontSize="17" FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="GregorianOptionTitleText" Text="Gregorian calendar"
+                                                   FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock x:Name="GregorianOptionDescriptionText" Text="January to December"
+                                                   FontSize="11" Foreground="{DynamicResource MutedTextBrush}"
+                                                   Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="CalendarGregorianSelectedMark" Grid.Column="2"
+                                               Text="✓" FontSize="16" FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               VerticalAlignment="Center" Visibility="Collapsed"/>
+                                </Grid>
+                            </Button>
+                            <Button x:Name="CalendarJalaliCard" Grid.Column="1"
+                                    Margin="7,0,0,0" Tag="jalali"
+                                    Click="CalendarOption_Click"
+                                    Style="{StaticResource ThemeOptionButtonStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="48"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="22"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="40" Height="40" Background="{DynamicResource AccentSoftBrush}"
+                                            CornerRadius="10" VerticalAlignment="Center">
+                                        <TextBlock Text="۱" FontSize="18" FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="JalaliOptionTitleText" Text="Jalali calendar"
+                                                   FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock x:Name="JalaliOptionDescriptionText" Text="Farvardin to Esfand"
+                                                   FontSize="11" Foreground="{DynamicResource MutedTextBrush}"
+                                                   Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="CalendarJalaliSelectedMark" Grid.Column="2"
+                                               Text="✓" FontSize="16" FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               VerticalAlignment="Center" Visibility="Collapsed"/>
+                                </Grid>
+                            </Button>
+                        </Grid>
+                        <TextBlock Grid.Row="2" Text="Your choice is saved automatically."
+                                   FontSize="11" Foreground="{DynamicResource MutedTextBrush}"
+                                   Margin="2,12,0,0"/>
+                    </Grid>
+
+                    <!-- Language picker -->
+                    <Grid x:Name="LanguagePickerPanel" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Content="‹  Settings" Click="BackToSettings_Click"
+                                    Style="{StaticResource SidebarCommandButtonStyle}"
+                                    Padding="9,6" Margin="0,0,12,0"/>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="LanguagePickerTitleText" Text="Language"
+                                           FontSize="20" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                <TextBlock x:Name="LanguagePickerDescriptionText"
+                                           Text="Choose the language used across Noto."
+                                           FontSize="12" Foreground="{DynamicResource MutedTextBrush}"
+                                           Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <Grid Grid.Row="1" VerticalAlignment="Top">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="LanguageEnglishCard" Grid.Column="0"
+                                    Margin="0,0,7,0" Tag="en"
+                                    Click="LanguageOption_Click"
+                                    Style="{StaticResource ThemeOptionButtonStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="48"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="22"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="40" Height="40" Background="{DynamicResource AccentSoftBrush}"
+                                            CornerRadius="10" VerticalAlignment="Center">
+                                        <TextBlock Text="EN" FontSize="13" FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="EnglishOptionTitleText" Text="English"
+                                                   FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock x:Name="EnglishOptionDescriptionText" Text="English interface"
+                                                   FontSize="11" Foreground="{DynamicResource MutedTextBrush}"
+                                                   Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="LanguageEnglishSelectedMark" Grid.Column="2"
+                                               Text="✓" FontSize="16" FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               VerticalAlignment="Center" Visibility="Collapsed"/>
+                                </Grid>
+                            </Button>
+                            <Button x:Name="LanguagePersianCard" Grid.Column="1"
+                                    Margin="7,0,0,0" Tag="fa"
+                                    Click="LanguageOption_Click"
+                                    Style="{StaticResource ThemeOptionButtonStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="48"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="22"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="40" Height="40" Background="{DynamicResource AccentSoftBrush}"
+                                            CornerRadius="10" VerticalAlignment="Center">
+                                        <TextBlock Text="فا" FontSize="15" FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="PersianOptionTitleText" Text="فارسی"
+                                                   FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock x:Name="PersianOptionDescriptionText" Text="رابط فارسی"
+                                                   FontSize="11" Foreground="{DynamicResource MutedTextBrush}"
+                                                   Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="LanguagePersianSelectedMark" Grid.Column="2"
+                                               Text="✓" FontSize="16" FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               VerticalAlignment="Center" Visibility="Collapsed"/>
+                                </Grid>
+                            </Button>
+                        </Grid>
+                        <TextBlock Grid.Row="2" Text="Your choice is saved automatically."
+                                   FontSize="11" Foreground="{DynamicResource MutedTextBrush}"
                                    Margin="2,12,0,0"/>
                     </Grid>
                 </Grid>

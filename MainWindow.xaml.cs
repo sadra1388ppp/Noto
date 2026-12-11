@@ -84,9 +84,10 @@ public partial class MainWindow : Window
         ListsList.SelectedIndex = 0;
         ShowRemindersView();
         RefreshView();
-        CalendarTypeSelector.SelectedIndex = _calendarType == "jalali" ? 1 : 0;
-        LanguageSelector.SelectedIndex = _language == "fa" ? 1 : 0;
         ApplyLanguage();
+        UpdateSettingsSelectionLabels();
+        RefreshCalendarTypeSelection();
+        RefreshLanguageSelection();
         RefreshCalendar();
     }
     private void LoadData()
@@ -903,24 +904,81 @@ public partial class MainWindow : Window
             if (CalendarWeekdayGrid.Children[i] is TextBlock label) label.Text = labels[i];
     }
 
-    private void CalendarTypeSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void OpenCalendarSettings_Click(object sender, RoutedEventArgs e)
     {
-        if (CalendarTypeSelector.SelectedIndex < 0) return;
-        _calendarType = CalendarTypeSelector.SelectedIndex == 1 ? "jalali" : "gregorian";
+        SettingsHomePanel.Visibility = Visibility.Collapsed;
+        ThemePickerPanel.Visibility = Visibility.Collapsed;
+        LanguagePickerPanel.Visibility = Visibility.Collapsed;
+        CalendarPickerPanel.Visibility = Visibility.Visible;
+        RefreshCalendarTypeSelection();
+    }
+
+    private void OpenLanguageSettings_Click(object sender, RoutedEventArgs e)
+    {
+        SettingsHomePanel.Visibility = Visibility.Collapsed;
+        ThemePickerPanel.Visibility = Visibility.Collapsed;
+        CalendarPickerPanel.Visibility = Visibility.Collapsed;
+        LanguagePickerPanel.Visibility = Visibility.Visible;
+        RefreshLanguageSelection();
+    }
+
+    private void CalendarOption_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || button.Tag is not string calendarType ||
+            calendarType is not ("gregorian" or "jalali"))
+        {
+            return;
+        }
+
+        _calendarType = calendarType;
         _calendarMonth = _calendarType == "jalali"
             ? _persianCalendar.ToDateTime(_persianCalendar.GetYear(DateTime.Today), _persianCalendar.GetMonth(DateTime.Today), 1, 0, 0, 0, 0)
             : new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+
         SaveAll();
+        UpdateSettingsSelectionLabels();
+        RefreshCalendarTypeSelection();
         RefreshCalendar();
     }
 
-    private void LanguageSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void LanguageOption_Click(object sender, RoutedEventArgs e)
     {
-        if (LanguageSelector.SelectedIndex < 0) return;
-        _language = LanguageSelector.SelectedIndex == 1 ? "fa" : "en";
+        if (sender is not Button button || button.Tag is not string language ||
+            language is not ("en" or "fa"))
+        {
+            return;
+        }
+
+        _language = language;
         SaveAll();
         ApplyLanguage();
+        UpdateSettingsSelectionLabels();
+        RefreshCalendarTypeSelection();
+        RefreshLanguageSelection();
         RefreshCalendar();
+    }
+
+    private void RefreshCalendarTypeSelection()
+    {
+        SetSettingsOptionCardState(CalendarGregorianCard, _calendarType == "gregorian");
+        SetSettingsOptionCardState(CalendarJalaliCard, _calendarType == "jalali");
+        CalendarGregorianSelectedMark.Visibility = _calendarType == "gregorian" ? Visibility.Visible : Visibility.Collapsed;
+        CalendarJalaliSelectedMark.Visibility = _calendarType == "jalali" ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void RefreshLanguageSelection()
+    {
+        SetSettingsOptionCardState(LanguageEnglishCard, _language == "en");
+        SetSettingsOptionCardState(LanguagePersianCard, _language == "fa");
+        LanguageEnglishSelectedMark.Visibility = _language == "en" ? Visibility.Visible : Visibility.Collapsed;
+        LanguagePersianSelectedMark.Visibility = _language == "fa" ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void SetSettingsOptionCardState(Button button, bool selected)
+    {
+        button.BorderBrush = (Brush)FindResource(selected ? "AccentBrush" : "BorderBrush");
+        button.BorderThickness = new Thickness(selected ? 2 : 1);
+        button.Background = (Brush)FindResource(selected ? "AccentSoftBrush" : "SurfaceSoftBrush");
     }
 
     private void ApplyLanguage()
@@ -935,6 +993,26 @@ public partial class MainWindow : Window
         CalendarMonthCaptionText.Text = _language == "fa" ? "نمای ماه" : "MONTH VIEW";
         CalendarSelectedCaptionText.Text = _language == "fa" ? "روز انتخاب‌شده" : "SELECTED DAY";
         CalendarEmptyText.Text = _language == "fa" ? "برای این روز چیزی برنامه‌ریزی نشده است." : "Nothing scheduled for this day.";
+
+        CalendarSettingsTitleText.Text = _language == "fa" ? "تقویم" : "Calendar";
+        CalendarSettingsDescriptionText.Text = _language == "fa" ? "نوع تقویم مورد استفاده را انتخاب کنید." : "Choose how dates are displayed.";
+        LanguageSettingsTitleText.Text = _language == "fa" ? "زبان" : "Language";
+        LanguageSettingsDescriptionText.Text = _language == "fa" ? "زبان نمایش برنامه را انتخاب کنید." : "Choose the app display language.";
+
+        CalendarPickerTitleText.Text = _language == "fa" ? "تقویم" : "Calendar";
+        CalendarPickerDescriptionText.Text = _language == "fa" ? "تقویم مورد استفاده در نوتو را انتخاب کنید." : "Choose the calendar system used in Noto.";
+        GregorianOptionTitleText.Text = _language == "fa" ? "تقویم میلادی" : "Gregorian calendar";
+        GregorianOptionDescriptionText.Text = _language == "fa" ? "از ژانویه تا دسامبر" : "January to December";
+        JalaliOptionTitleText.Text = _language == "fa" ? "تقویم شمسی" : "Jalali calendar";
+        JalaliOptionDescriptionText.Text = _language == "fa" ? "از فروردین تا اسفند" : "Farvardin to Esfand";
+
+        LanguagePickerTitleText.Text = _language == "fa" ? "زبان" : "Language";
+        LanguagePickerDescriptionText.Text = _language == "fa" ? "زبان نمایش بخش‌های مختلف نوتو را انتخاب کنید." : "Choose the language used across Noto.";
+        EnglishOptionTitleText.Text = "English";
+        EnglishOptionDescriptionText.Text = _language == "fa" ? "رابط کاربری انگلیسی" : "English interface";
+        PersianOptionTitleText.Text = "فارسی";
+        PersianOptionDescriptionText.Text = _language == "fa" ? "رابط کاربری فارسی" : "Persian interface";
+
         UpdateCalendarWeekdayLabels();
 
         var translations = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -1001,6 +1079,16 @@ public partial class MainWindow : Window
         TranslateTree(this);
     }
 
+    private void UpdateSettingsSelectionLabels()
+    {
+        CurrentCalendarText.Text = _language == "fa"
+            ? (_calendarType == "jalali" ? "شمسی" : "میلادی")
+            : (_calendarType == "jalali" ? "Jalali" : "Gregorian");
+
+        CurrentLanguageText.Text = _language == "fa" ? "فارسی" : "English";
+        UpdateCurrentThemeLabel();
+    }
+
     private void AboutButton_Click(object sender, RoutedEventArgs e)
     {
         MessageBox.Show(_language == "fa"
@@ -1013,6 +1101,8 @@ public partial class MainWindow : Window
     private void OpenThemes_Click(object sender, RoutedEventArgs e)
     {
         SettingsHomePanel.Visibility = Visibility.Collapsed;
+        CalendarPickerPanel.Visibility = Visibility.Collapsed;
+        LanguagePickerPanel.Visibility = Visibility.Collapsed;
         ThemePickerPanel.Visibility = Visibility.Visible;
         RefreshThemeCardSelection();
     }
@@ -1026,7 +1116,9 @@ public partial class MainWindow : Window
     {
         SettingsHomePanel.Visibility = Visibility.Visible;
         ThemePickerPanel.Visibility = Visibility.Collapsed;
-        UpdateCurrentThemeLabel();
+        CalendarPickerPanel.Visibility = Visibility.Collapsed;
+        LanguagePickerPanel.Visibility = Visibility.Collapsed;
+        UpdateSettingsSelectionLabels();
     }
 
     private void UpdateCurrentThemeLabel()
