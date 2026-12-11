@@ -1812,7 +1812,7 @@
 
                                                         <StackPanel Orientation="Horizontal"
                                                                     Margin="0,4,0,0">
-                                                            <TextBlock Text="{Binding DataContext.CompletedLabel, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                                            <TextBlock Text="{Binding CompletedLabel, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
                                                                        FontSize="10.5"
                                                                        Foreground="{DynamicResource AccentBrush}">
                                                                 <TextBlock.Style>
@@ -1827,7 +1827,7 @@
                                                                 </TextBlock.Style>
                                                             </TextBlock>
 
-                                                            <TextBlock Text="{Binding DataContext.PendingLabel, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                                            <TextBlock Text="{Binding PendingLabel, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
                                                                        FontSize="10.5"
                                                                        Foreground="{DynamicResource MutedTextBrush}">
                                                                 <TextBlock.Style>
