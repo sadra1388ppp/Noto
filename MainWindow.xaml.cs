@@ -292,6 +292,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void Reminder_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        // This is a presentation-only value and must not trigger disk writes.
+        if (e.PropertyName == nameof(Reminder.FormattedDueDate))
+        {
+            return;
+        }
+
         if (sender is Reminder reminder && e.PropertyName == nameof(Reminder.DueDate))
         {
             reminder.FormattedDueDate = reminder.DueDate.HasValue
