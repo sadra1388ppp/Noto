@@ -47,14 +47,12 @@ public sealed class ReminderStorage
 
     public void Save(
         IEnumerable<Reminder> reminders,
-        IEnumerable<ReminderList> lists,
-        UserProgress progress)
+        IEnumerable<ReminderList> lists)
     {
         var data = new StorageData
         {
             Reminders = reminders.ToList(),
-            Lists = lists.ToList(),
-            Progress = progress
+            Lists = lists.ToList()
         };
 
         var json = JsonSerializer.Serialize(data, _options);
@@ -67,6 +65,4 @@ public sealed class StorageData
     public List<Reminder> Reminders { get; set; } = [];
 
     public List<ReminderList> Lists { get; set; } = [];
-
-    public UserProgress Progress { get; set; } = new();
 }
