@@ -10,9 +10,11 @@ namespace SimpleReminders.Data;
 public sealed class ReminderStorage
 {
     private readonly string _filePath;
+    private readonly string _preferencesFilePath;
     private readonly JsonSerializerOptions _options = new()
     {
-        WriteIndented = true
+        WriteIndented = true,
+        PropertyNameCaseInsensitive = true
     };
 
     public ReminderStorage()
@@ -23,6 +25,7 @@ public sealed class ReminderStorage
 
         Directory.CreateDirectory(folder);
         _filePath = Path.Combine(folder, "data.json");
+        _preferencesFilePath = Path.Combine(folder, "preferences.json");
     }
 
     public StorageData Load()
@@ -60,8 +63,54 @@ public sealed class ReminderStorage
         };
 
         var json = JsonSerializer.Serialize(data, _options);
-        File.WriteAllText(_filePath, json);
+        WriteAtomically(_filePath, json);
+        SavePreferences(themeId, calendarType, language);
     }
+
+    public AppPreferences? LoadPreferences()
+    {
+        try
+        {
+            if (!File.Exists(_preferencesFilePath))
+            {
+                return null;
+            }
+
+            var json = File.ReadAllText(_preferencesFilePath);
+            return JsonSerializer.Deserialize<AppPreferences>(json, _options);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public void SavePreferences(string themeId, string calendarType, string language)
+    {
+        var preferences = new AppPreferences
+        {
+            ThemeId = themeId,
+            CalendarType = calendarType,
+            Language = language
+        };
+
+        var json = JsonSerializer.Serialize(preferences, _options);
+        WriteAtomically(_preferencesFilePath, json);
+    }
+
+    private static void WriteAtomically(string path, string content)
+    {
+        var temporaryPath = path + ".tmp";
+        File.WriteAllText(temporaryPath, content);
+        File.Move(temporaryPath, path, overwrite: true);
+    }
+}
+
+public sealed class AppPreferences
+{
+    public string ThemeId { get; set; } = "warm-sand";
+    public string CalendarType { get; set; } = "jalali";
+    public string Language { get; set; } = "fa";
 }
 
 public sealed class StorageData

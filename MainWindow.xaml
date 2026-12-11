@@ -6,6 +6,7 @@
         WindowStyle="None"
         ResizeMode="CanResize"
         StateChanged="MainWindow_WindowStateChanged"
+        Closing="MainWindow_Closing"
         Width="1100"
         Height="700"
         MinWidth="900"

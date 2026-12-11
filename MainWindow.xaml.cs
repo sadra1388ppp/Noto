@@ -95,15 +95,22 @@ public partial class MainWindow : Window
     private void LoadData()
     {
         var data = _storage.Load();
-        var storedThemeId = data.ThemeId;
-        _calendarType = string.Equals(data.CalendarType, "gregorian", StringComparison.OrdinalIgnoreCase)
+        var preferences = _storage.LoadPreferences();
+
+        // Preferences are stored independently from reminders so later data
+        // updates cannot accidentally replace the user's selected settings.
+        var storedThemeId = preferences?.ThemeId ?? data.ThemeId;
+        var storedCalendarType = preferences?.CalendarType ?? data.CalendarType;
+        var storedLanguage = preferences?.Language ?? data.Language;
+
+        _calendarType = string.Equals(storedCalendarType, "gregorian", StringComparison.OrdinalIgnoreCase)
             ? "gregorian"
             : "jalali";
         _calendarMonth = GetCalendarMonthStart(DateTime.Today);
         _dueDateCalendarMonth = GetCalendarMonthStart(DateTime.Today);
-        _language = string.Equals(data.Language, "en", StringComparison.OrdinalIgnoreCase)
-            ? "en"
-            : "fa";
+        _language = string.Equals(storedLanguage, "fa", StringComparison.OrdinalIgnoreCase)
+            ? "fa"
+            : "en";
         var shouldUseNewDefault =
             string.IsNullOrWhiteSpace(storedThemeId) ||
             !ThemePalettes.ContainsKey(storedThemeId);
@@ -122,10 +129,17 @@ public partial class MainWindow : Window
             CustomLists.Add(list);
         }
 
+        // Migrate existing installations and normalize preferences on startup.
+        _storage.SavePreferences(_selectedThemeId, _calendarType, _language);
         if (shouldUseNewDefault)
         {
             SaveAll();
         }
+    }
+
+    private void MainWindow_Closing(object? sender, CancelEventArgs e)
+    {
+        SaveAll();
     }
 
     private void AddReminderToCollection(Reminder reminder)
