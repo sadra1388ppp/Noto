@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using SimpleReminders.Models;
 
@@ -19,13 +20,18 @@ public sealed class ReminderStorage
 
     public ReminderStorage()
     {
-        var folder = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "SimpleReminders");
+        var appDataFolder = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        var folder = Path.Combine(appDataFolder, "Noto");
+        var legacyFolder = Path.Combine(appDataFolder, "SimpleReminders");
 
         Directory.CreateDirectory(folder);
         _filePath = Path.Combine(folder, "data.json");
         _preferencesFilePath = Path.Combine(folder, "preferences.json");
+
+        // Migrate existing installations without deleting or overwriting their
+        // original files. New Noto data takes precedence when it already exists.
+        CopyLegacyFileIfNeeded(Path.Combine(legacyFolder, "data.json"), _filePath);
+        CopyLegacyFileIfNeeded(Path.Combine(legacyFolder, "preferences.json"), _preferencesFilePath);
     }
 
     public StorageData Load()
@@ -97,11 +103,40 @@ public sealed class ReminderStorage
         WriteAtomically(_preferencesFilePath, json);
     }
 
+    private static void CopyLegacyFileIfNeeded(string legacyPath, string destinationPath)
+    {
+        if (File.Exists(destinationPath) || !File.Exists(legacyPath))
+        {
+            return;
+        }
+
+        File.Copy(legacyPath, destinationPath);
+    }
+
     private static void WriteAtomically(string path, string content)
     {
-        var temporaryPath = path + ".tmp";
-        File.WriteAllText(temporaryPath, content);
-        File.Move(temporaryPath, path, overwrite: true);
+        var directory = Path.GetDirectoryName(path);
+        if (!string.IsNullOrWhiteSpace(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+
+        // A unique temporary file prevents stale or concurrent writes from
+        // colliding. The final rename stays within the same directory.
+        var temporaryPath = $"{path}.{Guid.NewGuid():N}.tmp";
+
+        try
+        {
+            File.WriteAllText(temporaryPath, content, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            File.Move(temporaryPath, path, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temporaryPath))
+            {
+                File.Delete(temporaryPath);
+            }
+        }
     }
 }
 
