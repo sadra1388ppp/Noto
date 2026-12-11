@@ -1535,11 +1535,11 @@
             <Grid Grid.Row="0"
                   Margin="0,0,0,22">
                 <StackPanel>
-                    <TextBlock Text="Calendar"
+                    <TextBlock x:Name="CalendarPageTitleText" Text="Calendar"
                                FontSize="32"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource PrimaryTextBrush}"/>
-                    <TextBlock Text="Plan ahead, see your workload, and jump between dates with ease."
+                    <TextBlock x:Name="CalendarPageDescriptionText" Text="Plan ahead, see your workload, and jump between dates with ease."
                                FontSize="14"
                                Foreground="{DynamicResource MutedTextBrush}"
                                Margin="0,6,0,0"/>
@@ -1570,7 +1570,7 @@
                         <Grid Grid.Row="0"
                               Margin="2,0,2,20">
                             <StackPanel>
-                                <TextBlock Text="MONTH VIEW"
+                                <TextBlock x:Name="CalendarMonthCaptionText" Text="MONTH VIEW"
                                            FontSize="9"
                                            FontWeight="Bold"
                                            Foreground="{DynamicResource AccentBrush}"/>
@@ -1600,7 +1600,7 @@
                                             Style="{StaticResource CalendarNavButtonStyle}"
                                             FontSize="21"
                                             Click="PreviousMonth_Click"/>
-                                    <Button Content="Today"
+                                    <Button x:Name="CalendarTodayButton" Content="Today"
                                             Width="72"
                                             Margin="8,0"
                                             Style="{StaticResource CalendarNavButtonStyle}"
@@ -1615,8 +1615,7 @@
                             </Border>
                         </Grid>
 
-                        <UniformGrid Grid.Row="1"
-                                     Columns="7"
+                        <UniformGrid x:Name="CalendarWeekdayGrid" Grid.Row="1" Columns="7"
                                      Margin="0,0,0,7">
 
                             <TextBlock Text="SUN" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" TextAlignment="Center"/>
@@ -1652,7 +1651,7 @@
 
                         <Grid Grid.Row="0">
                             <StackPanel>
-                                <TextBlock Text="SELECTED DAY"
+                                <TextBlock x:Name="CalendarSelectedCaptionText" Text="SELECTED DAY"
                                            FontSize="9"
                                            FontWeight="Bold"
                                            Foreground="{DynamicResource AccentBrush}"
@@ -1804,11 +1803,11 @@
             </Grid.RowDefinitions>
 
             <StackPanel Grid.Row="0" Margin="0,0,0,22">
-                <TextBlock Text="Settings"
+                <TextBlock x:Name="SettingsHeaderText" Text="Settings"
                            FontSize="32"
                            FontWeight="SemiBold"
                            Foreground="{DynamicResource PrimaryTextBrush}"/>
-                <TextBlock Text="Manage your Noto workspace preferences."
+                <TextBlock x:Name="SettingsDescriptionText" Text="Manage your Noto workspace preferences."
                            FontSize="14"
                            Foreground="{DynamicResource MutedTextBrush}"
                            Margin="0,6,0,0"/>
@@ -1852,11 +1851,11 @@
                                 <StackPanel Grid.Column="1"
                                             VerticalAlignment="Center"
                                             Margin="0,0,12,0">
-                                    <TextBlock Text="Theme"
+                                    <TextBlock x:Name="ThemeSettingsTitleText" Text="Theme"
                                                FontSize="15"
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                    <TextBlock Text="Choose the colors and mood of Noto."
+                                    <TextBlock x:Name="ThemeSettingsDescriptionText" Text="Choose the colors and mood of Noto."
                                                FontSize="12"
                                                Foreground="{DynamicResource MutedTextBrush}"
                                                Margin="0,3,0,0"/>
@@ -1906,8 +1905,22 @@
                                            HorizontalAlignment="Center"/>
                             </Grid>
                         </Button>
-                    </StackPanel>
 
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="16,8"/>
+                        <StackPanel Margin="16,8,16,4">
+                            <TextBlock Text="Calendar" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,7"/>
+                            <ComboBox x:Name="CalendarTypeSelector" Height="36" SelectionChanged="CalendarTypeSelector_SelectionChanged">
+                                <ComboBoxItem Content="Gregorian calendar"/>
+                                <ComboBoxItem Content="Jalali calendar (Solar Hijri)"/>
+                            </ComboBox>
+                            <TextBlock Text="Language" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,14,0,7"/>
+                            <ComboBox x:Name="LanguageSelector" Height="36" SelectionChanged="LanguageSelector_SelectionChanged">
+                                <ComboBoxItem Content="English"/>
+                                <ComboBoxItem Content="فارسی"/>
+                            </ComboBox>
+                            <Button Content="About Noto" Click="AboutButton_Click" HorizontalAlignment="Left" Margin="0,16,0,0" Padding="12,7" Style="{StaticResource SidebarCommandButtonStyle}"/>
+                        </StackPanel>
+                    </StackPanel>
                     <!-- Theme picker -->
                     <Grid x:Name="ThemePickerPanel" Visibility="Collapsed">
                         <Grid.RowDefinitions>

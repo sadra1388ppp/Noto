@@ -20,6 +20,9 @@ public partial class MainWindow : Window
     private readonly ICollectionView _reminderView;
     private const string DefaultThemeId = "warm-sand";
     private string _selectedThemeId = DefaultThemeId;
+    private string _calendarType = "gregorian";
+    private string _language = "en";
+    private readonly PersianCalendar _persianCalendar = new();
 
     public ObservableCollection<Reminder> Reminders { get; } = [];
     public ObservableCollection<ReminderList> CustomLists { get; } = [];
@@ -81,12 +84,17 @@ public partial class MainWindow : Window
         ListsList.SelectedIndex = 0;
         ShowRemindersView();
         RefreshView();
+        CalendarTypeSelector.SelectedIndex = _calendarType == "jalali" ? 1 : 0;
+        LanguageSelector.SelectedIndex = _language == "fa" ? 1 : 0;
+        ApplyLanguage();
         RefreshCalendar();
     }
     private void LoadData()
     {
         var data = _storage.Load();
         var storedThemeId = data.ThemeId;
+        _calendarType = data.CalendarType == "jalali" ? "jalali" : "gregorian";
+        _language = data.Language == "fa" ? "fa" : "en";
         var shouldUseNewDefault =
             string.IsNullOrWhiteSpace(storedThemeId) ||
             !ThemePalettes.ContainsKey(storedThemeId) ||
@@ -120,7 +128,7 @@ public partial class MainWindow : Window
 
     private void Reminder_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        _storage.Save(Reminders, CustomLists, _selectedThemeId);
+        _storage.Save(Reminders, CustomLists, _selectedThemeId, _calendarType, _language);
 
         if (e.PropertyName == nameof(Reminder.IsCompleted) ||
             e.PropertyName == nameof(Reminder.DueDate))
@@ -178,16 +186,26 @@ public partial class MainWindow : Window
 
     private void RefreshCalendar()
     {
-        CalendarMonthText.Text = _calendarMonth.ToString("MMMM yyyy");
-        var monthReminderCount = Reminders.Count(r =>
-            r.DueDate.HasValue &&
-            r.DueDate.Value.Year == _calendarMonth.Year &&
-            r.DueDate.Value.Month == _calendarMonth.Month);
+        var displayYear = _calendarType == "jalali" ? _persianCalendar.GetYear(_calendarMonth) : _calendarMonth.Year;
+        var displayMonth = _calendarType == "jalali" ? _persianCalendar.GetMonth(_calendarMonth) : _calendarMonth.Month;
+        CalendarMonthText.Text = _calendarType == "jalali"
+            ? $"{GetPersianMonthName(displayMonth)} {displayYear}"
+            : _calendarMonth.ToString("MMMM yyyy", CultureInfo.GetCultureInfo(_language == "fa" ? "fa-IR" : "en-US"));
+        var monthReminderCount = Reminders.Count(r => r.DueDate.HasValue &&
+            (_calendarType == "jalali"
+                ? _persianCalendar.GetYear(r.DueDate.Value) == displayYear && _persianCalendar.GetMonth(r.DueDate.Value) == displayMonth
+                : r.DueDate.Value.Year == displayYear && r.DueDate.Value.Month == displayMonth));
         CalendarMonthSummaryText.Text =
             $"{monthReminderCount} reminder{(monthReminderCount == 1 ? "" : "s")} scheduled";
         CalendarDaysGrid.Children.Clear();
 
-        var firstVisibleDay = _calendarMonth.AddDays(-(int)_calendarMonth.DayOfWeek);
+        var monthStart = _calendarType == "jalali"
+            ? _persianCalendar.ToDateTime(displayYear, displayMonth, 1, 0, 0, 0, 0)
+            : _calendarMonth;
+        var firstVisibleDay = _calendarType == "jalali"
+            ? monthStart.AddDays(-(((int)monthStart.DayOfWeek + 1) % 7))
+            : monthStart.AddDays(-(int)monthStart.DayOfWeek);
+        UpdateCalendarWeekdayLabels();
 
         var remindersByDate = Reminders
             .Where(r => r.DueDate.HasValue)
@@ -206,7 +224,9 @@ public partial class MainWindow : Window
             var reminders = remindersByDate.TryGetValue(day.Date, out var dayReminders)
                 ? dayReminders
                 : [];
-            var isCurrentMonth = day.Month == _calendarMonth.Month;
+            var isCurrentMonth = _calendarType == "jalali"
+                ? _persianCalendar.GetYear(day) == displayYear && _persianCalendar.GetMonth(day) == displayMonth
+                : day.Month == displayMonth;
             var isToday = day.Date == DateTime.Today;
             var isSelected = day.Date == _selectedCalendarDate.Date;
 
@@ -229,7 +249,8 @@ public partial class MainWindow : Window
 
             content.Children.Add(new TextBlock
             {
-                Text = day.Day.ToString(),
+                Text = (_calendarType == "jalali" ? _persianCalendar.GetDayOfMonth(day) : day.Day)
+                    .ToString(_language == "fa" ? CultureInfo.GetCultureInfo("fa-IR") : CultureInfo.InvariantCulture),
                 FontSize = 13,
                 FontWeight = isToday || isSelected
                     ? FontWeights.SemiBold
@@ -300,8 +321,8 @@ public partial class MainWindow : Window
             .ToList();
 
         CalendarSelectedDateText.Text = _selectedCalendarDate.Date == DateTime.Today
-            ? "Today"
-            : _selectedCalendarDate.ToString("dddd, MMM d");
+            ? (_language == "fa" ? "امروز" : "Today")
+            : _selectedCalendarDate.ToString("dddd, MMM d", CultureInfo.GetCultureInfo(_language == "fa" ? "fa-IR" : "en-US"));
         CalendarSelectedCountText.Text = reminders.Count.ToString();
         var completedCount = reminders.Count(r => r.IsCompleted);
         var pendingCount = reminders.Count - completedCount;
@@ -328,13 +349,13 @@ public partial class MainWindow : Window
 
     private void PreviousMonth_Click(object sender, RoutedEventArgs e)
     {
-        _calendarMonth = _calendarMonth.AddMonths(-1);
+        _calendarMonth = _calendarType == "jalali" ? _persianCalendar.AddMonths(_calendarMonth, -1) : _calendarMonth.AddMonths(-1);
         RefreshCalendar();
     }
 
     private void NextMonth_Click(object sender, RoutedEventArgs e)
     {
-        _calendarMonth = _calendarMonth.AddMonths(1);
+        _calendarMonth = _calendarType == "jalali" ? _persianCalendar.AddMonths(_calendarMonth, 1) : _calendarMonth.AddMonths(1);
         RefreshCalendar();
     }
 
@@ -860,6 +881,65 @@ public partial class MainWindow : Window
         SetSettingsButtonState(true);
     }
 
+
+    private static string GetPersianMonthName(int month) => month switch
+    {
+        1 => "فروردین", 2 => "اردیبهشت", 3 => "خرداد", 4 => "تیر", 5 => "مرداد", 6 => "شهریور",
+        7 => "مهر", 8 => "آبان", 9 => "آذر", 10 => "دی", 11 => "بهمن", 12 => "اسفند", _ => ""
+    };
+
+    private void UpdateCalendarWeekdayLabels()
+    {
+        if (CalendarWeekdayGrid is null) return;
+        var labels = _calendarType == "jalali"
+            ? new[] { "ش", "ی", "د", "س", "چ", "پ", "ج" }
+            : _language == "fa" ? new[] { "ی", "د", "س", "چ", "پ", "ج", "ش" }
+            : new[] { "SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT" };
+        for (var i = 0; i < CalendarWeekdayGrid.Children.Count && i < labels.Length; i++)
+            if (CalendarWeekdayGrid.Children[i] is TextBlock label) label.Text = labels[i];
+    }
+
+    private void CalendarTypeSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (CalendarTypeSelector.SelectedIndex < 0) return;
+        _calendarType = CalendarTypeSelector.SelectedIndex == 1 ? "jalali" : "gregorian";
+        SaveAll();
+        RefreshCalendar();
+    }
+
+    private void LanguageSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (LanguageSelector.SelectedIndex < 0) return;
+        _language = LanguageSelector.SelectedIndex == 1 ? "fa" : "en";
+        SaveAll();
+        ApplyLanguage();
+        RefreshCalendar();
+    }
+
+    private void ApplyLanguage()
+    {
+        SettingsHeaderText.Text = _language == "fa" ? "تنظیمات" : "Settings";
+        SettingsDescriptionText.Text = _language == "fa" ? "تنظیمات و ترجیحات برنامه نوتو را مدیریت کنید." : "Manage your Noto workspace preferences.";
+        CalendarPageTitleText.Text = _language == "fa" ? "تقویم" : "Calendar";
+        CalendarPageDescriptionText.Text = _language == "fa" ? "برنامه‌ریزی کنید و یادآورها را در تاریخ‌های مختلف ببینید." : "Plan ahead, see your workload, and jump between dates with ease.";
+        CalendarTodayButton.Content = _language == "fa" ? "امروز" : "Today";
+        ThemeSettingsTitleText.Text = _language == "fa" ? "پوسته" : "Theme";
+        ThemeSettingsDescriptionText.Text = _language == "fa" ? "رنگ و ظاهر نوتو را انتخاب کنید." : "Choose the colors and mood of Noto.";
+        CalendarMonthCaptionText.Text = _language == "fa" ? "نمای ماه" : "MONTH VIEW";
+        CalendarSelectedCaptionText.Text = _language == "fa" ? "روز انتخاب‌شده" : "SELECTED DAY";
+        CalendarEmptyText.Text = _language == "fa" ? "برای این روز چیزی برنامه‌ریزی نشده است." : "Nothing scheduled for this day.";
+        UpdateCalendarWeekdayLabels();
+    }
+
+    private void AboutButton_Click(object sender, RoutedEventArgs e)
+    {
+        MessageBox.Show(_language == "fa"
+            ? "Noto\nنسخه 1.0\nبرنامه‌ای ساده برای مدیریت یادآورها.\n\nساخته‌شده با C# و WPF."
+            : "Noto\nVersion 1.0\nA simple and focused reminder app.\n\nBuilt with C# and WPF.",
+            _language == "fa" ? "درباره Noto" : "About Noto",
+            MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
     private void OpenThemes_Click(object sender, RoutedEventArgs e)
     {
         SettingsHomePanel.Visibility = Visibility.Collapsed;
@@ -1108,7 +1188,7 @@ public partial class MainWindow : Window
     }
     private void SaveAll()
     {
-        _storage.Save(Reminders, CustomLists, _selectedThemeId);
+        _storage.Save(Reminders, CustomLists, _selectedThemeId, _calendarType, _language);
     }
 
     private sealed record ThemePalette(
