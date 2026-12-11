@@ -1001,8 +1001,8 @@ public partial class MainWindow : Window
     private void AboutButton_Click(object sender, RoutedEventArgs e)
     {
         MessageBox.Show(_language == "fa"
-            ? "Noto\nنسخه 1.0\nبرنامه‌ای ساده برای مدیریت یادآورها.\n\nساخته‌شده با C# و WPF."
-            : "Noto\nVersion 1.0\nA simple and focused reminder app.\n\nBuilt with C# and WPF.",
+            ? "Noto\nبرنامه‌ای ساده و کاربردی برای مدیریت یادآورها.\n\nساخته‌شده با C# و WPF."
+            : "Noto\nA simple and focused reminder app.\n\nBuilt with C# and WPF.",
             _language == "fa" ? "درباره Noto" : "About Noto",
             MessageBoxButton.OK, MessageBoxImage.Information);
     }
