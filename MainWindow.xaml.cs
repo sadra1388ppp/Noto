@@ -29,7 +29,8 @@ public partial class MainWindow : Window
     public ObservableCollection<Reminder> CalendarDayReminders { get; } = [];
     private Guid? _selectedListId;
     private Reminder? _pendingCompletionReminder;
-    private bool _isUpdatingDueDateCalendar;
+    private DateTime _dueDateCalendarMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private DateTime? _dueDateCalendarSelectedDate;
     private DateTime _calendarMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
     private DateTime _selectedCalendarDate = DateTime.Today;
 
@@ -401,16 +402,9 @@ public partial class MainWindow : Window
         SaveAll();
 
         ReminderInput.Clear();
-        _isUpdatingDueDateCalendar = true;
-        try
-        {
-            DueDateCalendar.SelectedDate = null;
-            DueDateCalendar.DisplayDate = DateTime.Today;
-        }
-        finally
-        {
-            _isUpdatingDueDateCalendar = false;
-        }
+        _dueDateCalendarSelectedDate = null;
+        _dueDateCalendarMonth = GetCalendarMonthStart(DateTime.Today);
+        RefreshDueDateCalendar();
         DueDateInput.Clear();
         DueDatePopup.IsOpen = false;
         ReminderInput.Focus();
@@ -430,7 +424,7 @@ public partial class MainWindow : Window
     {
         if (TryParseDueDate(DueDateInput.Text, out var parsedDate) && parsedDate.HasValue)
         {
-            DueDateInput.Text = parsedDate.Value.ToString("MMM d, yyyy", CultureInfo.InvariantCulture);
+            DueDateInput.Text = FormatDueDate(parsedDate.Value);
         }
     }
     private void DueDateInput_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
@@ -455,14 +449,20 @@ public partial class MainWindow : Window
         DueDatePopup.IsOpen = true;
     }
 
-    private void DueDateCalendar_SelectedDatesChanged(object? sender, SelectionChangedEventArgs e)
+    private void DueDatePreviousMonth_Click(object sender, RoutedEventArgs e)
     {
-        if (_isUpdatingDueDateCalendar || DueDateCalendar.SelectedDate is not DateTime selectedDate)
-        {
-            return;
-        }
+        _dueDateCalendarMonth = _calendarType == "jalali"
+            ? _persianCalendar.AddMonths(_dueDateCalendarMonth, -1)
+            : _dueDateCalendarMonth.AddMonths(-1);
+        RefreshDueDateCalendar();
+    }
 
-        SetDueDateCalendarDate(selectedDate, commitToInput: true);
+    private void DueDateNextMonth_Click(object sender, RoutedEventArgs e)
+    {
+        _dueDateCalendarMonth = _calendarType == "jalali"
+            ? _persianCalendar.AddMonths(_dueDateCalendarMonth, 1)
+            : _dueDateCalendarMonth.AddMonths(1);
+        RefreshDueDateCalendar();
     }
 
     private void DueDateToday_Click(object sender, RoutedEventArgs e)
@@ -475,20 +475,22 @@ public partial class MainWindow : Window
         SetDueDateCalendarDate(DateTime.Today.AddDays(1), commitToInput: true);
     }
 
+    private DateTime GetCalendarMonthStart(DateTime date)
+    {
+        return _calendarType == "jalali"
+            ? _persianCalendar.ToDateTime(
+                _persianCalendar.GetYear(date),
+                _persianCalendar.GetMonth(date),
+                1, 0, 0, 0, 0)
+            : new DateTime(date.Year, date.Month, 1);
+    }
+
     private void SetDueDateCalendarDate(DateTime date, bool commitToInput)
     {
         var selectedDate = date.Date;
-        _isUpdatingDueDateCalendar = true;
-        try
-        {
-            DueDateCalendar.DisplayDate = selectedDate;
-            DueDateCalendar.SelectedDate = selectedDate;
-        }
-        finally
-        {
-            _isUpdatingDueDateCalendar = false;
-        }
-
+        _dueDateCalendarSelectedDate = selectedDate;
+        _dueDateCalendarMonth = GetCalendarMonthStart(selectedDate);
+        RefreshDueDateCalendar();
         UpdateDueDatePreview(selectedDate);
 
         if (!commitToInput)
@@ -496,40 +498,166 @@ public partial class MainWindow : Window
             return;
         }
 
-        DueDateInput.Text = selectedDate.ToString("MMM d, yyyy", CultureInfo.InvariantCulture);
+        DueDateInput.Text = FormatDueDate(selectedDate);
         DueDateInput.CaretIndex = DueDateInput.Text.Length;
         DueDatePopup.IsOpen = false;
     }
 
+    private void RefreshDueDateCalendar()
+    {
+        var displayYear = _calendarType == "jalali"
+            ? _persianCalendar.GetYear(_dueDateCalendarMonth)
+            : _dueDateCalendarMonth.Year;
+        var displayMonth = _calendarType == "jalali"
+            ? _persianCalendar.GetMonth(_dueDateCalendarMonth)
+            : _dueDateCalendarMonth.Month;
+
+        DueDateCalendarMonthText.Text = _calendarType == "jalali"
+            ? $"{GetJalaliMonthName(displayMonth)} {FormatCalendarNumber(displayYear)}"
+            : _dueDateCalendarMonth.ToString("MMMM yyyy", CultureInfo.GetCultureInfo(_language == "fa" ? "fa-IR" : "en-US"));
+
+        DueDateCalendarWeekdaysGrid.Children.Clear();
+        string[] weekdays = _calendarType == "jalali"
+            ? (_language == "fa"
+                ? ["ش", "ی", "د", "س", "چ", "پ", "ج"]
+                : ["SAT", "SUN", "MON", "TUE", "WED", "THU", "FRI"])
+            : (_language == "fa"
+                ? ["ی", "د", "س", "چ", "پ", "ج", "ش"]
+                : ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]);
+
+        foreach (var weekday in weekdays)
+        {
+            DueDateCalendarWeekdaysGrid.Children.Add(new TextBlock
+            {
+                Text = weekday,
+                FontSize = 9,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = (Brush)FindResource("MutedTextBrush"),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0, 0, 0, 5)
+            });
+        }
+
+        DueDateCalendarDaysGrid.Children.Clear();
+        var monthStart = GetCalendarMonthStart(_dueDateCalendarMonth);
+        var firstDayOffset = _calendarType == "jalali"
+            ? ((int)monthStart.DayOfWeek + 1) % 7
+            : (int)monthStart.DayOfWeek;
+        var firstVisibleDay = monthStart.AddDays(-firstDayOffset);
+
+        var accentBrush = (Brush)FindResource("AccentBrush");
+        var accentSoftBrush = (Brush)FindResource("AccentSoftBrush");
+        var textBrush = (Brush)FindResource("TextBrush");
+        var mutedBrush = (Brush)FindResource("MutedTextBrush");
+        var borderBrush = (Brush)FindResource("BorderBrush");
+
+        for (var index = 0; index < 42; index++)
+        {
+            var day = firstVisibleDay.AddDays(index);
+            var isCurrentMonth = _calendarType == "jalali"
+                ? _persianCalendar.GetYear(day) == displayYear &&
+                  _persianCalendar.GetMonth(day) == displayMonth
+                : day.Year == displayYear && day.Month == displayMonth;
+            var isToday = day.Date == DateTime.Today;
+            var isSelected = _dueDateCalendarSelectedDate?.Date == day.Date;
+            var foreground = isSelected
+                ? Brushes.White
+                : isCurrentMonth ? textBrush : mutedBrush;
+
+            var dayButton = new Button
+            {
+                Content = new TextBlock
+                {
+                    Text = FormatCalendarNumber(
+                        _calendarType == "jalali"
+                            ? _persianCalendar.GetDayOfMonth(day)
+                            : day.Day),
+                    FontSize = 12,
+                    FontWeight = isSelected || isToday ? FontWeights.SemiBold : FontWeights.Normal,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                },
+                Tag = day,
+                Height = 36,
+                Margin = new Thickness(1),
+                Padding = new Thickness(0),
+                BorderThickness = isSelected ? new Thickness(0) : new Thickness(1),
+                BorderBrush = isSelected ? accentBrush : isToday ? accentBrush : borderBrush,
+                Background = isSelected ? accentBrush : isToday ? accentSoftBrush : Brushes.Transparent,
+                Foreground = foreground,
+                HorizontalContentAlignment = HorizontalAlignment.Center,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Focusable = false,
+                Cursor = System.Windows.Input.Cursors.Hand,
+                Style = (Style)FindResource("CalendarDayButtonStyle"),
+                ToolTip = FormatDueDate(day)
+            };
+
+            dayButton.Click += (_, _) => SetDueDateCalendarDate(day, commitToInput: true);
+            DueDateCalendarDaysGrid.Children.Add(dayButton);
+        }
+    }
+
+    private string FormatCalendarNumber(int value)
+    {
+        var digits = value.ToString(CultureInfo.InvariantCulture);
+        return _language == "fa" ? ToPersianDigits(digits) : digits;
+    }
+
+    private string FormatDueDate(DateTime date)
+    {
+        if (_calendarType == "jalali")
+        {
+            var day = _persianCalendar.GetDayOfMonth(date);
+            var month = _persianCalendar.GetMonth(date);
+            var year = _persianCalendar.GetYear(date);
+            return _language == "fa"
+                ? $"{FormatCalendarNumber(day)} {GetJalaliMonthName(month)} {FormatCalendarNumber(year)}"
+                : $"{GetJalaliMonthName(month)} {day}, {year}";
+        }
+
+        if (_language == "fa")
+        {
+            string[] monthNames =
+            [
+                "ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن",
+                "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر"
+            ];
+            return $"{FormatCalendarNumber(date.Day)} {monthNames[date.Month - 1]} {FormatCalendarNumber(date.Year)}";
+        }
+
+        return date.ToString("MMM d, yyyy", CultureInfo.InvariantCulture);
+    }
+
+    private static string ToPersianDigits(string value)
+    {
+        return value
+            .Replace('0', '۰').Replace('1', '۱').Replace('2', '۲')
+            .Replace('3', '۳').Replace('4', '۴').Replace('5', '۵')
+            .Replace('6', '۶').Replace('7', '۷').Replace('8', '۸')
+            .Replace('9', '۹');
+    }
+
     private void UpdateDueDatePreview(DateTime date)
     {
-        var culture = CultureInfo.GetCultureInfo(_language == "fa" ? "fa-IR" : "en-US");
+        var formattedDate = FormatDueDate(date);
         DueDatePreviewText.Text = date.Date == DateTime.Today
-            ? (_language == "fa"
-                ? $"امروز · {date.ToString("d MMMM", culture)}"
-                : $"Today · {date.ToString("MMM d", culture)}")
-            : date.ToString(_language == "fa" ? "dddd، d MMMM yyyy" : "dddd, MMM d, yyyy", culture);
+            ? (_language == "fa" ? $"امروز · {formattedDate}" : $"Today · {formattedDate}")
+            : formattedDate;
     }
 
     private void ClearDueDate_Click(object sender, RoutedEventArgs e)
     {
-        _isUpdatingDueDateCalendar = true;
-        try
-        {
-            DueDateCalendar.SelectedDate = null;
-            DueDateCalendar.DisplayDate = DateTime.Today;
-        }
-        finally
-        {
-            _isUpdatingDueDateCalendar = false;
-        }
-
+        _dueDateCalendarSelectedDate = null;
+        _dueDateCalendarMonth = GetCalendarMonthStart(DateTime.Today);
+        RefreshDueDateCalendar();
         DueDateInput.Clear();
         UpdateDueDatePreview(DateTime.Today);
         DueDatePopup.IsOpen = false;
     }
 
-    private static bool TryParseDueDate(string input, out DateTime? date)
+    private bool TryParseDueDate(string input, out DateTime? date)
     {
         date = null;
 
@@ -591,6 +719,12 @@ public partial class MainWindow : Window
             return true;
         }
 
+        if (_calendarType == "jalali" && TryParseJalaliDate(value, out var jalaliDate))
+        {
+            date = jalaliDate;
+            return true;
+        }
+
         if (TryParseMonthNameDate(value, out var namedDate))
         {
             date = namedDate;
@@ -643,6 +777,131 @@ public partial class MainWindow : Window
         }
 
         return false;
+    }
+
+    private bool TryParseJalaliDate(string value, out DateTime? date)
+    {
+        date = null;
+
+        var numericParts = value.Replace('-', '/').Replace('.', '/')
+            .Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (numericParts.Length == 3 &&
+            numericParts.All(part => int.TryParse(part, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)))
+        {
+            var numbers = numericParts.Select(part => int.Parse(part, CultureInfo.InvariantCulture)).ToArray();
+            int year, month, day;
+            if (numbers[0] is >= 1200 and <= 1700)
+            {
+                (year, month, day) = (numbers[0], numbers[1], numbers[2]);
+            }
+            else if (numbers[2] is >= 1200 and <= 1700)
+            {
+                (day, month, year) = (numbers[0], numbers[1], numbers[2]);
+            }
+            else
+            {
+                return false;
+            }
+
+            try
+            {
+                date = _persianCalendar.ToDateTime(year, month, day, 0, 0, 0, 0).Date;
+                return true;
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                return false;
+            }
+        }
+
+        var parts = value.Replace(",", " ", StringComparison.Ordinal)
+            .Replace("،", " ", StringComparison.Ordinal)
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (parts.Length is < 2 or > 3)
+        {
+            return false;
+        }
+
+        int dayNumber;
+        string monthText;
+        int yearNumber = _persianCalendar.GetYear(DateTime.Today);
+
+        if (int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var firstNumber))
+        {
+            dayNumber = firstNumber;
+            monthText = parts[1];
+            if (parts.Length == 3 &&
+                int.TryParse(parts[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out var suppliedYear))
+            {
+                yearNumber = suppliedYear;
+            }
+        }
+        else if (int.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var secondNumber))
+        {
+            monthText = parts[0];
+            dayNumber = secondNumber;
+            if (parts.Length == 3 &&
+                int.TryParse(parts[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out var suppliedYear))
+            {
+                yearNumber = suppliedYear;
+            }
+        }
+        else
+        {
+            return false;
+        }
+
+        var monthNames = new[]
+        {
+            "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+            "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"
+        };
+        var englishMonthNames = new[]
+        {
+            "farvardin", "ordibehesht", "khordad", "tir", "mordad", "shahrivar",
+            "mehr", "aban", "azar", "dey", "bahman", "esfand"
+        };
+
+        var monthIndex = Array.FindIndex(monthNames,
+            name => string.Equals(name, monthText, StringComparison.OrdinalIgnoreCase));
+        if (monthIndex < 0)
+        {
+            monthIndex = Array.FindIndex(englishMonthNames,
+                name => string.Equals(name, monthText, StringComparison.OrdinalIgnoreCase));
+        }
+        if (monthIndex < 0)
+        {
+            return false;
+        }
+
+        try
+        {
+            date = _persianCalendar.ToDateTime(yearNumber, monthIndex + 1, dayNumber, 0, 0, 0, 0).Date;
+            if (parts.Length == 2 && date.Value.Date < DateTime.Today)
+            {
+                date = _persianCalendar.AddYears(date.Value, 1).Date;
+            }
+            return true;
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return false;
+        }
+    }
+
+    private string GetJalaliMonthName(int month)
+    {
+        if (_language == "fa")
+        {
+            return GetPersianMonthName(month);
+        }
+
+        return month switch
+        {
+            1 => "Farvardin", 2 => "Ordibehesht", 3 => "Khordad", 4 => "Tir",
+            5 => "Mordad", 6 => "Shahrivar", 7 => "Mehr", 8 => "Aban",
+            9 => "Azar", 10 => "Dey", 11 => "Bahman", 12 => "Esfand", _ => ""
+        };
     }
 
     private static bool TryParseMonthNameDate(string value, out DateTime? date)
@@ -987,6 +1246,14 @@ public partial class MainWindow : Window
         UpdateSettingsSelectionLabels();
         RefreshCalendarTypeSelection();
         RefreshCalendar();
+        if (!string.IsNullOrWhiteSpace(DueDateInput.Text) &&
+            TryParseDueDate(DueDateInput.Text, out var parsedDueDate) && parsedDueDate.HasValue)
+        {
+            _dueDateCalendarSelectedDate = parsedDueDate.Value.Date;
+        }
+        _dueDateCalendarMonth = GetCalendarMonthStart(_dueDateCalendarSelectedDate ?? DateTime.Today);
+        RefreshDueDateCalendar();
+        UpdateDueDatePreview(_dueDateCalendarSelectedDate ?? DateTime.Today);
     }
 
     private void LanguageOption_Click(object sender, RoutedEventArgs e)
@@ -1124,7 +1391,8 @@ public partial class MainWindow : Window
         }
         FlowDirection = _language == "fa" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         TranslateTree(this);
-        UpdateDueDatePreview(DueDateCalendar.SelectedDate ?? DateTime.Today);
+        RefreshDueDateCalendar();
+        UpdateDueDatePreview(_dueDateCalendarSelectedDate ?? DateTime.Today);
     }
 
     private void UpdateSettingsSelectionLabels()
