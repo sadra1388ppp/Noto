@@ -18,7 +18,7 @@ public partial class MainWindow : Window
 {
     private readonly ReminderStorage _storage = new();
     private readonly ICollectionView _reminderView;
-    private const string DefaultThemeId = "professional-light";
+    private const string DefaultThemeId = "warm-sand";
     private string _selectedThemeId = DefaultThemeId;
 
     public ObservableCollection<Reminder> Reminders { get; } = [];
@@ -86,9 +86,15 @@ public partial class MainWindow : Window
     private void LoadData()
     {
         var data = _storage.Load();
-        _selectedThemeId = !string.IsNullOrWhiteSpace(data.ThemeId) && ThemePalettes.ContainsKey(data.ThemeId)
-            ? data.ThemeId
-            : DefaultThemeId;
+        var storedThemeId = data.ThemeId;
+        var shouldUseNewDefault =
+            string.IsNullOrWhiteSpace(storedThemeId) ||
+            !ThemePalettes.ContainsKey(storedThemeId) ||
+            string.Equals(storedThemeId, "professional-light", StringComparison.OrdinalIgnoreCase);
+
+        _selectedThemeId = shouldUseNewDefault
+            ? DefaultThemeId
+            : storedThemeId!;
 
         foreach (var reminder in data.Reminders)
         {
@@ -98,6 +104,11 @@ public partial class MainWindow : Window
         foreach (var list in data.Lists)
         {
             CustomLists.Add(list);
+        }
+
+        if (shouldUseNewDefault)
+        {
+            SaveAll();
         }
     }
 
@@ -872,11 +883,11 @@ public partial class MainWindow : Window
     {
         CurrentThemeText.Text = _selectedThemeId switch
         {
-            "graphite-dark" => "Currently selected: Graphite Dark",
-            "rose-quartz" => "Currently selected: Rose Quartz",
-            "midnight-indigo" => "Currently selected: Midnight Indigo",
-            "warm-sand" => "Currently selected: Warm Sand",
-            _ => "Currently selected: Professional Light"
+            "graphite-dark" => "GRAPHITE DARK",
+            "rose-quartz" => "ROSE QUARTZ",
+            "midnight-indigo" => "MIDNIGHT INDIGO",
+            "warm-sand" => "WARM SAND",
+            _ => "PROFESSIONAL LIGHT"
         };
     }
 
@@ -914,12 +925,7 @@ public partial class MainWindow : Window
 
     private void SetSettingsButtonState(bool selected)
     {
-        SettingsButton.Background = selected
-            ? (Brush)FindResource("AccentSoftBrush")
-            : Brushes.Transparent;
-        SettingsButton.Foreground = selected
-            ? (Brush)FindResource("AccentBrush")
-            : (Brush)FindResource("MutedTextBrush");
+        SettingsButton.Tag = selected ? "Active" : null;
     }
 
     private static Color ParseThemeColor(string hex)
