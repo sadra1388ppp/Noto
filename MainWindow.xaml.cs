@@ -1928,6 +1928,16 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             : value;
     }
 
+    private void DirectionalLayoutElement_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is DependencyObject element)
+        {
+            ApplyDirectionalLayout(
+                element,
+                _language == "fa" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight);
+        }
+    }
+
     private void ApplyDirectionalLayout(DependencyObject root, FlowDirection direction)
     {
         var isRightToLeft = direction == FlowDirection.RightToLeft;
