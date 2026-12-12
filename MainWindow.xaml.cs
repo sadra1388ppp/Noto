@@ -2057,7 +2057,13 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             {
                 if (!_sourceTextBlockAlignments.TryGetValue(textBlock, out var sourceTextAlignment))
                 {
-                    sourceTextAlignment = textBlock.TextAlignment;
+                    // Ignore the language-triggered style value when capturing
+                    // the original alignment; otherwise the first RTL pass would
+                    // incorrectly remember "Right" as the English baseline.
+                    var localAlignment = textBlock.ReadLocalValue(TextBlock.TextAlignmentProperty);
+                    sourceTextAlignment = localAlignment == DependencyProperty.UnsetValue
+                        ? TextAlignment.Left
+                        : textBlock.TextAlignment;
                     _sourceTextBlockAlignments[textBlock] = sourceTextAlignment;
                 }
 
