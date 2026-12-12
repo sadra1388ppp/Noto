@@ -33,6 +33,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private readonly Dictionary<Control, HorizontalAlignment> _sourceHorizontalContentAlignments = new();
     private readonly Dictionary<TextBlock, TextAlignment> _sourceTextBlockAlignments = new();
     private readonly Dictionary<TextBox, TextAlignment> _sourceTextBoxAlignments = new();
+    private readonly Dictionary<FrameworkElement, Thickness> _sourceMargins = new();
+    private readonly Dictionary<Control, Thickness> _sourceControlPaddings = new();
+    private readonly Dictionary<Border, Thickness> _sourceBorderPaddings = new();
+    private readonly Dictionary<Border, Thickness> _sourceBorderThicknesses = new();
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -354,6 +358,14 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         NoListsText.Visibility = CustomLists.Count == 0
             ? Visibility.Visible
             : Visibility.Collapsed;
+
+        ApplyDirectionalLayout(RootLayout,
+            _language == "fa" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight);
+        if (DueDatePopup.Child is DependencyObject popupRoot)
+        {
+            ApplyDirectionalLayout(popupRoot,
+                _language == "fa" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight);
+        }
     }
 
     private void RefreshCalendar()
@@ -488,6 +500,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
 
         RefreshCalendarDayDetails();
+        ApplyDirectionalLayout(CalendarContentPanel,
+            _language == "fa" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight);
     }
 
     private void RefreshCalendarDayDetails()
@@ -822,6 +836,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
             dayButton.Click += (_, _) => SetDueDateCalendarDate(day, commitToInput: true);
             DueDateCalendarDaysGrid.Children.Add(dayButton);
+        }
+
+        if (DueDatePopup.Child is DependencyObject popupRoot)
+        {
+            ApplyDirectionalLayout(popupRoot,
+                _language == "fa" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight);
         }
     }
 
@@ -1840,10 +1860,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         Grid.SetColumn(DueDateEntryPanel, 1);
         Grid.SetColumn(AddReminderButton, 2);
 
-        SidebarBorder.BorderThickness = _language == "fa"
-            ? new Thickness(1, 0, 0, 0)
-            : new Thickness(0, 0, 1, 0);
-
         var settingsArrow = _language == "fa" ? "‹" : "›";
         ThemeSettingsArrow.Text = settingsArrow;
         CalendarSettingsArrow.Text = settingsArrow;
@@ -1903,6 +1919,13 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         };
     }
 
+    private static Thickness MirrorThickness(Thickness value, bool isRightToLeft)
+    {
+        return isRightToLeft
+            ? new Thickness(value.Right, value.Top, value.Left, value.Bottom)
+            : value;
+    }
+
     private void ApplyDirectionalLayout(DependencyObject root, FlowDirection direction)
     {
         var isRightToLeft = direction == FlowDirection.RightToLeft;
@@ -1923,8 +1946,15 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                     _sourceHorizontalAlignments[element] = sourceAlignment;
                 }
 
+                if (!_sourceMargins.TryGetValue(element, out var sourceMargin))
+                {
+                    sourceMargin = element.Margin;
+                    _sourceMargins[element] = sourceMargin;
+                }
+
                 element.FlowDirection = direction;
                 element.HorizontalAlignment = MirrorAlignment(sourceAlignment, isRightToLeft);
+                element.Margin = MirrorThickness(sourceMargin, isRightToLeft);
             }
 
             if (parent is Control control)
@@ -1936,6 +1966,32 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 }
 
                 control.HorizontalContentAlignment = MirrorAlignment(sourceContentAlignment, isRightToLeft);
+
+                if (!_sourceControlPaddings.TryGetValue(control, out var sourcePadding))
+                {
+                    sourcePadding = control.Padding;
+                    _sourceControlPaddings[control] = sourcePadding;
+                }
+
+                control.Padding = MirrorThickness(sourcePadding, isRightToLeft);
+            }
+
+            if (parent is Border border)
+            {
+                if (!_sourceBorderPaddings.TryGetValue(border, out var sourcePadding))
+                {
+                    sourcePadding = border.Padding;
+                    _sourceBorderPaddings[border] = sourcePadding;
+                }
+
+                if (!_sourceBorderThicknesses.TryGetValue(border, out var sourceBorderThickness))
+                {
+                    sourceBorderThickness = border.BorderThickness;
+                    _sourceBorderThicknesses[border] = sourceBorderThickness;
+                }
+
+                border.Padding = MirrorThickness(sourcePadding, isRightToLeft);
+                border.BorderThickness = MirrorThickness(sourceBorderThickness, isRightToLeft);
             }
 
             if (parent is TextBlock textBlock)
