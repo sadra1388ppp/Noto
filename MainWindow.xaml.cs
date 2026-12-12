@@ -35,6 +35,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private readonly Dictionary<TextBox, TextAlignment> _sourceTextBoxAlignments = new();
     private readonly Dictionary<FrameworkElement, Thickness> _sourceMargins = new();
     private readonly Dictionary<Control, Thickness> _sourceControlPaddings = new();
+    private readonly Dictionary<Control, Thickness> _sourceControlBorderThicknesses = new();
     private readonly Dictionary<Border, Thickness> _sourceBorderPaddings = new();
     private readonly Dictionary<Border, Thickness> _sourceBorderThicknesses = new();
 
@@ -1859,6 +1860,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         Grid.SetColumn(ReminderInput, 0);
         Grid.SetColumn(DueDateEntryPanel, 1);
         Grid.SetColumn(AddReminderButton, 2);
+        DueDatePopup.HorizontalOffset = _language == "fa" ? 12 : -12;
 
         var settingsArrow = _language == "fa" ? "‹" : "›";
         ThemeSettingsArrow.Text = settingsArrow;
@@ -1974,6 +1976,14 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 }
 
                 control.Padding = MirrorThickness(sourcePadding, isRightToLeft);
+
+                if (!_sourceControlBorderThicknesses.TryGetValue(control, out var sourceBorderThickness))
+                {
+                    sourceBorderThickness = control.BorderThickness;
+                    _sourceControlBorderThicknesses[control] = sourceBorderThickness;
+                }
+
+                control.BorderThickness = MirrorThickness(sourceBorderThickness, isRightToLeft);
             }
 
             if (parent is Border border)
