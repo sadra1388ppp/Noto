@@ -1117,7 +1117,8 @@
                             <DataTemplate>
 
                                 <Border Padding="0"
-                                        CornerRadius="8">
+                                        CornerRadius="8"
+                                        Loaded="DirectionalLayoutElement_Loaded">
 
                                     <Border.ContextMenu>
 
@@ -1462,7 +1463,8 @@
                                         BorderBrush="{DynamicResource BorderBrush}"
                                         BorderThickness="1"
                                         CornerRadius="10"
-                                        Padding="14">
+                                        Padding="14"
+                                        Loaded="DirectionalLayoutElement_Loaded">
 
                                     <Grid>
 
@@ -1727,7 +1729,8 @@
                                                     BorderThickness="1"
                                                     CornerRadius="10"
                                                     Padding="11"
-                                                    Margin="0,0,0,8">
+                                                    Margin="0,0,0,8"
+                                                    Loaded="DirectionalLayoutElement_Loaded">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="20"/>
