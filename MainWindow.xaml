@@ -1281,24 +1281,6 @@
                                Margin="0,6,0,0"/>
                 </StackPanel>
 
-                <Border x:Name="SearchPanelBorder" Width="255"
-                        Height="40"
-                        HorizontalAlignment="Right"
-                        Background="{DynamicResource SurfaceBrush}"
-                        BorderBrush="{DynamicResource BorderBrush}"
-                        BorderThickness="1"
-                        CornerRadius="9">
-
-                    <TextBox x:Name="SearchInput"
-                             BorderThickness="0"
-                             Background="Transparent"
-                             Padding="12,0"
-                             FontSize="14"
-                             VerticalContentAlignment="Center"
-                             ToolTip="Search reminders"
-                             TextChanged="SearchInput_TextChanged"/>
-                </Border>
-
             </Grid>
 
             <!-- Add Reminder -->
