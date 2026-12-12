@@ -2255,6 +2255,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 menuItem.FlowDirection = FlowDirection;
             }
         }
+
+        ApplyDirectionalLayout(
+            contextMenu,
+            _language == "fa" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight);
     }
 
     private void DeleteList_Click(object sender, RoutedEventArgs e)
