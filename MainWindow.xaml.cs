@@ -87,7 +87,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             ["Gregorian Calendar"] = "تقویم میلادی",
             ["Gregorian calendar"] = "تقویم میلادی",
             ["Solar Hijri Calendar"] = "تقویم شمسی",
-            ["Solar Hijri Calendar"] = "تقویم شمسی",
+            ["Jalali calendar"] = "تقویم شمسی",
             ["Language"] = "زبان",
             ["English"] = "انگلیسی",
             ["Persian"] = "فارسی",
