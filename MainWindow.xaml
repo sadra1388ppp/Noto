@@ -1328,6 +1328,7 @@
                         </Border>
 
                         <Popup x:Name="DueDatePopup"
+                               Opened="DueDatePopup_Opened"
                                Placement="Bottom"
                                PlacementTarget="{Binding ElementName=DueDateInput}"
                                HorizontalOffset="-12"
