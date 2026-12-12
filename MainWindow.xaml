@@ -1061,6 +1061,7 @@
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0"
@@ -1109,10 +1110,6 @@
                     </ListBoxItem>
                     </ListBox>
 
-                    <Button x:Name="NewListButton"
-                            Content="＋  New List"
-                            Style="{StaticResource SidebarCommandButtonStyle}"
-                            Click="NewListButton_Click"/>
 
                 </StackPanel>
 
@@ -1233,8 +1230,14 @@
 
                 </Border>
 
-                <Button x:Name="SettingsButton"
+                <Button x:Name="NewListButton"
                         Grid.Row="4"
+                        Content="＋  New List"
+                        Style="{StaticResource SidebarCommandButtonStyle}"
+                        Click="NewListButton_Click"/>
+
+                <Button x:Name="SettingsButton"
+                        Grid.Row="5"
                         Content="⚙  Settings"
                         Style="{StaticResource SidebarCommandButtonStyle}"
                         Click="SettingsButton_Click"/>
