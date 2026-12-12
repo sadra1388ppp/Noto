@@ -59,7 +59,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             ["Save"] = "ذخیره",
             ["⚙  Settings"] = "⚙  تنظیمات",
             ["Everything you want to remember, in one place."] = "همه چیزهایی که می‌خواهید به خاطر بسپارید، یک‌جا.",
-            ["Search reminders"] = "جست‌وجوی یادآورها",
             ["Reminder title"] = "عنوان یادآور",
             ["Choose date"] = "انتخاب تاریخ",
             ["Choose a date from the calendar"] = "یک تاریخ از تقویم انتخاب کنید",
@@ -332,15 +331,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             return false;
         }
 
-        var search = SearchInput.Text.Trim();
-
-        if (string.IsNullOrWhiteSpace(search))
-        {
-            return true;
-        }
-
-        return reminder.Title.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-               reminder.Notes.Contains(search, StringComparison.OrdinalIgnoreCase);
+        return true;
     }
 
     private void RefreshView()
@@ -1425,12 +1416,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         RefreshView();
     }
 
-    private void SearchInput_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        RefreshView();
-    }
-
-
     private void MinimizeButton_Click(object sender, RoutedEventArgs e)
     {
         WindowState = WindowState.Minimized;
@@ -1895,9 +1880,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         SidebarBorder.BorderThickness = _language == "fa"
             ? new Thickness(1, 0, 0, 0)
             : new Thickness(0, 0, 1, 0);
-        SearchPanelBorder.HorizontalAlignment = _language == "fa"
-            ? HorizontalAlignment.Left
-            : HorizontalAlignment.Right;
 
         CurrentThemeBadge.HorizontalAlignment = _language == "fa"
             ? HorizontalAlignment.Right
