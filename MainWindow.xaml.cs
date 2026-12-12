@@ -469,7 +469,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             var dayButton = new Button
             {
                 Content = content,
-                FlowDirection = _language == "fa" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
                 Tag = day,
                 Margin = new Thickness(3),
                 Padding = new Thickness(0),
@@ -770,7 +769,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             DueDateCalendarWeekdaysGrid.Children.Add(new TextBlock
             {
                 Text = weekday,
-                FlowDirection = _language == "fa" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
                 FontSize = 9,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = (Brush)FindResource("MutedTextBrush"),
@@ -810,7 +808,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             {
                 Content = new TextBlock
                 {
-                    FlowDirection = _language == "fa" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
                     Text = FormatCalendarNumber(
                         _calendarType == "jalali"
                             ? _persianCalendar.GetDayOfMonth(day)
@@ -1853,11 +1850,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             ? FlowDirection.RightToLeft
             : FlowDirection.LeftToRight;
 
-        // FlowDirection is applied to the complete window tree. Grid columns and
-        // explicit left/right alignments are mirrored from their original values.
+        // FlowDirection is inheritable in WPF. Set it only on the window root;
+        // setting it again on nested panels can create nested mirroring transforms.
         FlowDirection = direction;
-        RootLayout.FlowDirection = direction;
-        ReminderEntryGrid.FlowDirection = direction;
         Grid.SetColumn(ReminderInput, 0);
         Grid.SetColumn(DueDateEntryPanel, 1);
         Grid.SetColumn(AddReminderButton, 2);
@@ -1891,14 +1886,15 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             ? FlowDirection.RightToLeft
             : FlowDirection.LeftToRight;
 
+        // Main content inherits from the Window. A Popup is hosted in a
+        // separate visual tree, so give its root element the direction once.
         FlowDirection = direction;
-        RootLayout.FlowDirection = direction;
-        ReminderEntryGrid.FlowDirection = direction;
 
         ApplyDirectionalLayout(RootLayout, direction);
 
-        if (DueDatePopup.Child is DependencyObject popupRoot)
+        if (DueDatePopup.Child is FrameworkElement popupRoot)
         {
+            popupRoot.FlowDirection = direction;
             ApplyDirectionalLayout(popupRoot, direction);
         }
     }
@@ -2003,7 +1999,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                     _sourceMargins[element] = sourceMargin;
                 }
 
-                element.FlowDirection = direction;
+                // Keep FlowDirection inherited from the visual-tree root.
+                // This method only mirrors explicit alignment and spacing values.
                 element.HorizontalAlignment = MirrorAlignment(sourceAlignment, isRightToLeft);
                 element.Margin = MirrorThickness(sourceMargin, isRightToLeft);
             }
@@ -2075,7 +2072,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 // Text inputs must follow the selected language explicitly.
                 // FlowDirection controls typing order; TextAlignment controls where
                 // the entered text and caret begin within the available field.
-                textBox.FlowDirection = direction;
                 textBox.TextAlignment = isRightToLeft
                     ? TextAlignment.Right
                     : TextAlignment.Left;
@@ -2297,7 +2293,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 string.Equals(menuItem.Header?.ToString(), "حذف فهرست", StringComparison.Ordinal))
             {
                 menuItem.Header = TranslateText("Delete List");
-                menuItem.FlowDirection = FlowDirection;
             }
         }
 
