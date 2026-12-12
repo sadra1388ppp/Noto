@@ -29,6 +29,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private readonly Dictionary<ContentControl, string> _lastAppliedContentValues = new();
     private readonly Dictionary<FrameworkElement, string> _sourceToolTips = new();
     private readonly Dictionary<FrameworkElement, string> _lastAppliedToolTipValues = new();
+    private readonly Dictionary<FrameworkElement, HorizontalAlignment> _sourceHorizontalAlignments = new();
+    private readonly Dictionary<Control, HorizontalAlignment> _sourceHorizontalContentAlignments = new();
+    private readonly Dictionary<TextBlock, TextAlignment> _sourceTextBlockAlignments = new();
+    private readonly Dictionary<TextBox, TextAlignment> _sourceTextBoxAlignments = new();
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -653,11 +657,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             ? _persianCalendar.AddMonths(_dueDateCalendarMonth, 1)
             : _dueDateCalendarMonth.AddMonths(1);
         RefreshDueDateCalendar();
-    }
-
-    private void DueDateToday_Click(object sender, RoutedEventArgs e)
-    {
-        SetDueDateCalendarDate(DateTime.Today, commitToInput: true);
     }
 
     private void DueDateTomorrow_Click(object sender, RoutedEventArgs e)
@@ -1734,7 +1733,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         SetLanguageSource(PersianOptionTitleText, "Persian");
         SetLanguageSource(PersianOptionDescriptionText, "Persian interface");
         SetLanguageSource(DueDatePopupTitleText, "Choose a due date");
-        SetLanguageSource(DueDatePopupTodayButton, "Today");
+        SetLanguageSource(NewListButton, "＋  New List");
         SetLanguageSource(DueDatePopupTomorrowButton, "Tomorrow");
         SetLanguageSource(DueDatePopupClearButton, "Clear");
 
@@ -1832,80 +1831,23 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             ? FlowDirection.RightToLeft
             : FlowDirection.LeftToRight;
 
-        // Keep the reminder-entry controls in a deliberate physical order.
-        // The form grid stays LTR; only the text inside its inputs follows the
-        // selected language. This prevents inherited RTL from moving the input
-        // to an unintended column.
-        var isPersian = _language == "fa";
-        ReminderEntryGrid.FlowDirection = FlowDirection.LeftToRight;
-        ReminderEntryGrid.ColumnDefinitions[0].Width = isPersian
-            ? GridLength.Auto
-            : new GridLength(1, GridUnitType.Star);
-        ReminderEntryGrid.ColumnDefinitions[2].Width = isPersian
-            ? new GridLength(1, GridUnitType.Star)
-            : GridLength.Auto;
-
-        Grid.SetColumn(ReminderInput, isPersian ? 2 : 0);
-        Grid.SetColumn(DueDateEntryPanel, 1);
-        Grid.SetColumn(AddReminderButton, isPersian ? 0 : 2);
-
-        ReminderInput.FlowDirection = direction;
-        ReminderInput.TextAlignment = isPersian ? TextAlignment.Right : TextAlignment.Left;
-        DueDateInput.FlowDirection = direction;
-        DueDateInput.TextAlignment = isPersian ? TextAlignment.Right : TextAlignment.Left;
-        DueDatePlaceholderText.FlowDirection = direction;
-        DueDatePlaceholderText.TextAlignment = isPersian ? TextAlignment.Right : TextAlignment.Left;
-
-        // Mirror the application shell for Persian instead of changing only the
-        // text inside buttons. The title bar itself remains in Windows-style LTR.
+        // FlowDirection is applied to the complete window tree. Grid columns and
+        // explicit left/right alignments are mirrored from their original values.
         FlowDirection = direction;
         RootLayout.FlowDirection = direction;
+        ReminderEntryGrid.FlowDirection = direction;
+        Grid.SetColumn(ReminderInput, 0);
+        Grid.SetColumn(DueDateEntryPanel, 1);
+        Grid.SetColumn(AddReminderButton, 2);
 
-        // Borders and alignments use physical Left/Right values; FlowDirection
-        // does not change those values, so mirror these explicit layout details.
         SidebarBorder.BorderThickness = _language == "fa"
             ? new Thickness(1, 0, 0, 0)
             : new Thickness(0, 0, 1, 0);
-
-        CurrentThemeBadge.HorizontalAlignment = _language == "fa"
-            ? HorizontalAlignment.Right
-            : HorizontalAlignment.Left;
-        CurrentCalendarBadge.HorizontalAlignment = _language == "fa"
-            ? HorizontalAlignment.Right
-            : HorizontalAlignment.Left;
-        CurrentLanguageBadge.HorizontalAlignment = _language == "fa"
-            ? HorizontalAlignment.Right
-            : HorizontalAlignment.Left;
 
         var settingsArrow = _language == "fa" ? "‹" : "›";
         ThemeSettingsArrow.Text = settingsArrow;
         CalendarSettingsArrow.Text = settingsArrow;
         LanguageSettingsArrow.Text = settingsArrow;
-
-        // Explicit physical alignments need to follow the selected direction too.
-        var left = HorizontalAlignment.Left;
-        var right = HorizontalAlignment.Right;
-        // Keep the date-picker header in a stable physical layout. In Persian,
-        // the title belongs on the right and the Today action on the left.
-        DueDatePopupHeaderGrid.FlowDirection = FlowDirection.LeftToRight;
-        Grid.SetColumn(DueDatePopupTitlePanel, _language == "fa" ? 1 : 0);
-        Grid.SetColumn(DueDatePopupTodayButton, _language == "fa" ? 0 : 1);
-        DueDatePopupTitlePanel.FlowDirection = direction;
-        DueDatePopupTitleText.TextAlignment = _language == "fa"
-            ? TextAlignment.Right
-            : TextAlignment.Left;
-        DueDatePopupTodayButton.FlowDirection = direction;
-        DueDatePopupTomorrowButton.HorizontalAlignment = _language == "fa" ? right : left;
-        DueDatePopupClearButton.HorizontalAlignment = _language == "fa" ? left : right;
-        ReminderCountText.HorizontalAlignment = _language == "fa" ? left : right;
-        CalendarNavigationBorder.HorizontalAlignment = _language == "fa" ? left : right;
-        CalendarSelectedScheduledText.HorizontalAlignment = _language == "fa" ? left : right;
-        ConfirmationIconBorder.HorizontalAlignment = _language == "fa" ? right : left;
-
-        if (DueDatePopup.Child is FrameworkElement popupRoot)
-        {
-            popupRoot.FlowDirection = direction;
-        }
 
         // Previous/next controls are repositioned by FlowDirection; reverse their
         // glyphs as well so their visual meaning remains correct.
@@ -1919,7 +1861,124 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
         UpdateCalendarWeekdayLabels();
         RefreshDueDateCalendar();
+        ApplyDirectionalLayout(RootLayout, direction);
+        if (DueDatePopup.Child is DependencyObject popupRoot)
+        {
+            ApplyDirectionalLayout(popupRoot, direction);
+        }
         RefreshReminderDateLabels();
+    }
+
+    private static HorizontalAlignment MirrorAlignment(
+        HorizontalAlignment alignment,
+        bool isRightToLeft)
+    {
+        if (!isRightToLeft)
+        {
+            return alignment;
+        }
+
+        return alignment switch
+        {
+            HorizontalAlignment.Left => HorizontalAlignment.Right,
+            HorizontalAlignment.Right => HorizontalAlignment.Left,
+            _ => alignment
+        };
+    }
+
+    private static TextAlignment MirrorTextAlignment(
+        TextAlignment alignment,
+        bool isRightToLeft)
+    {
+        if (!isRightToLeft)
+        {
+            return alignment;
+        }
+
+        return alignment switch
+        {
+            TextAlignment.Left => TextAlignment.Right,
+            TextAlignment.Right => TextAlignment.Left,
+            _ => alignment
+        };
+    }
+
+    private void ApplyDirectionalLayout(DependencyObject root, FlowDirection direction)
+    {
+        var isRightToLeft = direction == FlowDirection.RightToLeft;
+        var visited = new HashSet<DependencyObject>();
+
+        void Visit(DependencyObject parent)
+        {
+            if (!visited.Add(parent))
+            {
+                return;
+            }
+
+            if (parent is FrameworkElement element)
+            {
+                if (!_sourceHorizontalAlignments.TryGetValue(element, out var sourceAlignment))
+                {
+                    sourceAlignment = element.HorizontalAlignment;
+                    _sourceHorizontalAlignments[element] = sourceAlignment;
+                }
+
+                element.FlowDirection = direction;
+                element.HorizontalAlignment = MirrorAlignment(sourceAlignment, isRightToLeft);
+            }
+
+            if (parent is Control control)
+            {
+                if (!_sourceHorizontalContentAlignments.TryGetValue(control, out var sourceContentAlignment))
+                {
+                    sourceContentAlignment = control.HorizontalContentAlignment;
+                    _sourceHorizontalContentAlignments[control] = sourceContentAlignment;
+                }
+
+                control.HorizontalContentAlignment = MirrorAlignment(sourceContentAlignment, isRightToLeft);
+            }
+
+            if (parent is TextBlock textBlock)
+            {
+                if (!_sourceTextBlockAlignments.TryGetValue(textBlock, out var sourceTextAlignment))
+                {
+                    sourceTextAlignment = textBlock.TextAlignment;
+                    _sourceTextBlockAlignments[textBlock] = sourceTextAlignment;
+                }
+
+                textBlock.TextAlignment = MirrorTextAlignment(sourceTextAlignment, isRightToLeft);
+            }
+
+            if (parent is TextBox textBox)
+            {
+                if (!_sourceTextBoxAlignments.TryGetValue(textBox, out var sourceTextAlignment))
+                {
+                    sourceTextAlignment = textBox.TextAlignment;
+                    _sourceTextBoxAlignments[textBox] = sourceTextAlignment;
+                }
+
+                textBox.TextAlignment = MirrorTextAlignment(sourceTextAlignment, isRightToLeft);
+            }
+
+            foreach (var logicalChild in LogicalTreeHelper.GetChildren(parent))
+            {
+                if (logicalChild is DependencyObject child)
+                {
+                    Visit(child);
+                }
+            }
+
+            if (parent is Visual || parent is System.Windows.Media.Media3D.Visual3D)
+            {
+                var childCount = VisualTreeHelper.GetChildrenCount(parent);
+                for (var index = 0; index < childCount; index++)
+                {
+                    Visit(VisualTreeHelper.GetChild(parent, index));
+                }
+            }
+        }
+
+        Visit(root);
     }
 
     private void RefreshReminderDateLabels()
