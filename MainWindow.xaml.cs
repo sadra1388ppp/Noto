@@ -146,6 +146,17 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             ["PROFESSIONAL LIGHT"] = "روشن حرفه‌ای"
         };
 
+    // Some controls may be materialized after Persian translation has already
+    // been applied. Keep a reverse lookup so those captured Persian labels can
+    // still be restored to English when the user switches the language.
+    private static readonly IReadOnlyDictionary<string, string> EnglishTranslations =
+        PersianTranslations
+            .GroupBy(entry => entry.Value, StringComparer.Ordinal)
+            .ToDictionary(
+                group => group.Key,
+                group => group.First().Key,
+                StringComparer.Ordinal);
+
     private static readonly IReadOnlyDictionary<string, ThemePalette> ThemePalettes =
         new Dictionary<string, ThemePalette>(StringComparer.OrdinalIgnoreCase)
         {
@@ -1484,6 +1495,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         CalendarContentPanel.Visibility = Visibility.Collapsed;
         SettingsContentPanel.Visibility = Visibility.Visible;
 
+        // Re-capture and localize controls that are materialized only when
+        // the settings view is first shown.
+        ApplyLanguage();
+        UpdateSettingsSelectionLabels();
         ShowSettingsHome();
         SetSettingsButtonState(true);
     }
@@ -1689,9 +1704,15 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private string TranslateText(string sourceText)
     {
-        return _language == "fa" &&
-               PersianTranslations.TryGetValue(sourceText, out var translated)
-            ? translated
+        if (_language == "fa")
+        {
+            return PersianTranslations.TryGetValue(sourceText, out var persianText)
+                ? persianText
+                : sourceText;
+        }
+
+        return EnglishTranslations.TryGetValue(sourceText, out var englishText)
+            ? englishText
             : sourceText;
     }
 
@@ -1753,6 +1774,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         SetLanguageSource(PersianOptionDescriptionText, "Persian interface");
         SetLanguageSource(DueDatePopupTitleText, "Choose a due date");
         SetLanguageSource(NewListButton, "＋  New List");
+        SetLanguageSource(SettingsButton, "⚙  Settings");
+        SetLanguageSource(AddReminderButton, "Add Reminder");
+        SetLanguageSource(DueDatePlaceholderText, "Choose date");
         SetLanguageSource(DueDatePopupTomorrowButton, "Tomorrow");
         SetLanguageSource(DueDatePopupClearButton, "Clear");
 
