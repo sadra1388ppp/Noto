@@ -2338,7 +2338,7 @@
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock x:Name="JalaliOptionTitleText" Text="Jalali calendar"
+                                        <TextBlock x:Name="JalaliOptionTitleText" Text="Solar Hijri Calendar"
                                                    FontSize="13" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource PrimaryTextBrush}"/>
                                         <TextBlock x:Name="JalaliOptionDescriptionText" Text="Farvardin to Esfand"
