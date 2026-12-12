@@ -51,8 +51,8 @@
             <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="12,0"/>
-            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
@@ -1377,24 +1377,28 @@
                                 </Border.Effect>
 
                                 <StackPanel>
-                                    <Grid Margin="0,0,0,14">
-                                        <StackPanel VerticalAlignment="Center">
+                                    <Grid x:Name="DueDatePopupHeaderGrid"
+                                          Margin="0,0,0,14"
+                                          FlowDirection="LeftToRight">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel x:Name="DueDatePopupTitlePanel"
+                                                    Grid.Column="0"
+                                                    VerticalAlignment="Center">
                                             <TextBlock x:Name="DueDatePopupTitleText" Text="Choose a due date"
                                                        FontSize="16"
                                                        FontWeight="SemiBold"
                                                        Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                            <TextBlock x:Name="DueDatePreviewText"
-                                                       Text="Today"
-                                                       FontSize="11"
-                                                       FontWeight="Medium"
-                                                       Foreground="{DynamicResource MutedTextBrush}"
-                                                       Margin="0,4,0,0"/>
                                         </StackPanel>
 
-                                        <Button x:Name="DueDatePopupTodayButton" Content="Today"
-                                                Height="32"
-                                                MinWidth="66"
-                                                HorizontalAlignment="Right"
+                                        <Button x:Name="DueDatePopupTodayButton"
+                                                Grid.Column="1"
+                                                Content="Today"
+                                                Height="34"
+                                                MinWidth="76"
                                                 VerticalAlignment="Center"
                                                 Style="{StaticResource DueDateTodayButtonStyle}"
                                                 Click="DueDateToday_Click"/>
