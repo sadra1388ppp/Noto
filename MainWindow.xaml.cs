@@ -1916,9 +1916,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
         ApplyDirectionalLayout(RootLayout, direction);
 
-        // The large page heading must occupy the available header width;
-        // otherwise TextAlignment has no visible effect on an auto-sized label.
-        PageTitleText.HorizontalAlignment = HorizontalAlignment.Stretch;
+        // Anchor the page heading itself to the right edge in Persian.
+        // TextAlignment alone only changes the text inside its current position.
+        PageTitleText.HorizontalAlignment = direction == FlowDirection.RightToLeft
+            ? HorizontalAlignment.Right
+            : HorizontalAlignment.Left;
         PageTitleText.TextAlignment = direction == FlowDirection.RightToLeft
             ? TextAlignment.Right
             : TextAlignment.Left;
