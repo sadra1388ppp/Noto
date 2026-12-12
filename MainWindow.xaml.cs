@@ -717,7 +717,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         _dueDateCalendarSelectedDate = selectedDate;
         _dueDateCalendarMonth = GetCalendarMonthStart(selectedDate);
         RefreshDueDateCalendar();
-        UpdateDueDatePreview(selectedDate);
 
         if (!commitToInput)
         {
@@ -867,21 +866,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             .Replace('9', '۹');
     }
 
-    private void UpdateDueDatePreview(DateTime date)
-    {
-        var formattedDate = FormatDueDate(date);
-        DueDatePreviewText.Text = date.Date == DateTime.Today
-            ? (_language == "fa" ? $"امروز · {formattedDate}" : $"Today · {formattedDate}")
-            : formattedDate;
-    }
-
     private void ClearDueDate_Click(object sender, RoutedEventArgs e)
     {
         _dueDateCalendarSelectedDate = null;
         _dueDateCalendarMonth = GetCalendarMonthStart(DateTime.Today);
         RefreshDueDateCalendar();
         DueDateInput.Clear();
-        UpdateDueDatePreview(DateTime.Today);
         DueDatePopup.IsOpen = false;
     }
 
@@ -1566,10 +1556,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         RefreshDueDateCalendar();
         RefreshReminderDateLabels();
 
-        if (dueDate.HasValue)
-        {
-            UpdateDueDatePreview(dueDate.Value);
-        }
     }
 
     private void LanguageOption_Click(object sender, RoutedEventArgs e)
@@ -1899,7 +1885,16 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         // Explicit physical alignments need to follow the selected direction too.
         var left = HorizontalAlignment.Left;
         var right = HorizontalAlignment.Right;
-        DueDatePopupTodayButton.HorizontalAlignment = _language == "fa" ? left : right;
+        // Keep the date-picker header in a stable physical layout. In Persian,
+        // the title belongs on the right and the Today action on the left.
+        DueDatePopupHeaderGrid.FlowDirection = FlowDirection.LeftToRight;
+        Grid.SetColumn(DueDatePopupTitlePanel, _language == "fa" ? 1 : 0);
+        Grid.SetColumn(DueDatePopupTodayButton, _language == "fa" ? 0 : 1);
+        DueDatePopupTitlePanel.FlowDirection = direction;
+        DueDatePopupTitleText.TextAlignment = _language == "fa"
+            ? TextAlignment.Right
+            : TextAlignment.Left;
+        DueDatePopupTodayButton.FlowDirection = direction;
         DueDatePopupTomorrowButton.HorizontalAlignment = _language == "fa" ? right : left;
         DueDatePopupClearButton.HorizontalAlignment = _language == "fa" ? left : right;
         ReminderCountText.HorizontalAlignment = _language == "fa" ? left : right;
@@ -1924,7 +1919,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
         UpdateCalendarWeekdayLabels();
         RefreshDueDateCalendar();
-        UpdateDueDatePreview(_dueDateCalendarSelectedDate ?? DateTime.Today);
         RefreshReminderDateLabels();
     }
 
