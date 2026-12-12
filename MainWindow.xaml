@@ -991,8 +991,7 @@
                 Background="{DynamicResource SurfaceBrush}"
                 BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="0,0,0,1">
-            <Grid Margin="18,0,8,0"
-                  FlowDirection="LeftToRight">
+            <Grid Margin="18,0,8,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
@@ -1016,8 +1015,7 @@
                 <StackPanel Grid.Column="1"
                             Orientation="Horizontal"
                             HorizontalAlignment="Right"
-                            VerticalAlignment="Center"
-                            FlowDirection="LeftToRight">
+                            VerticalAlignment="Center">
                     <Button x:Name="MinimizeButton"
                             shell:WindowChrome.IsHitTestVisibleInChrome="True"
                             Style="{StaticResource CaptionButtonStyle}"
@@ -1292,7 +1290,7 @@
                     Padding="12"
                     Margin="0,0,0,24">
 
-                <Grid x:Name="ReminderEntryGrid" FlowDirection="LeftToRight">
+                <Grid x:Name="ReminderEntryGrid">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="190"/>
@@ -1377,32 +1375,12 @@
                                 </Border.Effect>
 
                                 <StackPanel>
-                                    <Grid x:Name="DueDatePopupHeaderGrid"
-                                          Margin="0,0,0,14"
-                                          FlowDirection="LeftToRight">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-
-                                        <StackPanel x:Name="DueDatePopupTitlePanel"
-                                                    Grid.Column="0"
-                                                    VerticalAlignment="Center">
-                                            <TextBlock x:Name="DueDatePopupTitleText" Text="Choose a due date"
-                                                       FontSize="16"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                        </StackPanel>
-
-                                        <Button x:Name="DueDatePopupTodayButton"
-                                                Grid.Column="1"
-                                                Content="Today"
-                                                Height="34"
-                                                MinWidth="76"
-                                                VerticalAlignment="Center"
-                                                Style="{StaticResource DueDateTodayButtonStyle}"
-                                                Click="DueDateToday_Click"/>
-                                    </Grid>
+                                    <TextBlock x:Name="DueDatePopupTitleText"
+                                               Text="Choose a due date"
+                                               FontSize="16"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource PrimaryTextBrush}"
+                                               Margin="0,0,0,14"/>
 
                                     <StackPanel>
                                         <Grid Margin="0,0,0,10">
