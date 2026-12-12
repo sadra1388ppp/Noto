@@ -9,6 +9,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
+using System.Windows.Threading;
 using SimpleReminders.Data;
 using SimpleReminders.Models;
 
@@ -32,12 +33,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private readonly Dictionary<FrameworkElement, HorizontalAlignment> _sourceHorizontalAlignments = new();
     private readonly Dictionary<Control, HorizontalAlignment> _sourceHorizontalContentAlignments = new();
     private readonly Dictionary<TextBlock, TextAlignment> _sourceTextBlockAlignments = new();
-    private readonly Dictionary<TextBox, TextAlignment> _sourceTextBoxAlignments = new();
     private readonly Dictionary<FrameworkElement, Thickness> _sourceMargins = new();
     private readonly Dictionary<Control, Thickness> _sourceControlPaddings = new();
     private readonly Dictionary<Control, Thickness> _sourceControlBorderThicknesses = new();
     private readonly Dictionary<Border, Thickness> _sourceBorderPaddings = new();
     private readonly Dictionary<Border, Thickness> _sourceBorderThicknesses = new();
+    private bool _languageDirectionRefreshQueued;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -1879,12 +1880,48 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
         UpdateCalendarWeekdayLabels();
         RefreshDueDateCalendar();
+        ApplyCurrentLanguageDirection();
+        QueueLanguageDirectionRefresh();
+        RefreshReminderDateLabels();
+    }
+
+    private void ApplyCurrentLanguageDirection()
+    {
+        var direction = _language == "fa"
+            ? FlowDirection.RightToLeft
+            : FlowDirection.LeftToRight;
+
+        FlowDirection = direction;
+        RootLayout.FlowDirection = direction;
+        ReminderEntryGrid.FlowDirection = direction;
+
         ApplyDirectionalLayout(RootLayout, direction);
+
         if (DueDatePopup.Child is DependencyObject popupRoot)
         {
             ApplyDirectionalLayout(popupRoot, direction);
         }
-        RefreshReminderDateLabels();
+    }
+
+    private void QueueLanguageDirectionRefresh()
+    {
+        if (!IsLoaded || _languageDirectionRefreshQueued)
+        {
+            return;
+        }
+
+        _languageDirectionRefreshQueued = true;
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            _languageDirectionRefreshQueued = false;
+            ApplyCurrentLanguageDirection();
+        }), DispatcherPriority.ContextIdle);
+    }
+
+    private void DueDatePopup_Opened(object? sender, EventArgs e)
+    {
+        ApplyCurrentLanguageDirection();
+        QueueLanguageDirectionRefresh();
     }
 
     private static HorizontalAlignment MirrorAlignment(
@@ -1936,6 +1973,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 element,
                 _language == "fa" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight);
         }
+
+        QueueLanguageDirectionRefresh();
     }
 
     private void ApplyDirectionalLayout(DependencyObject root, FlowDirection direction)
@@ -2027,13 +2066,13 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
             if (parent is TextBox textBox)
             {
-                if (!_sourceTextBoxAlignments.TryGetValue(textBox, out var sourceTextAlignment))
-                {
-                    sourceTextAlignment = textBox.TextAlignment;
-                    _sourceTextBoxAlignments[textBox] = sourceTextAlignment;
-                }
-
-                textBox.TextAlignment = MirrorTextAlignment(sourceTextAlignment, isRightToLeft);
+                // Text inputs must follow the selected language explicitly.
+                // FlowDirection controls typing order; TextAlignment controls where
+                // the entered text and caret begin within the available field.
+                textBox.FlowDirection = direction;
+                textBox.TextAlignment = isRightToLeft
+                    ? TextAlignment.Right
+                    : TextAlignment.Left;
             }
 
             foreach (var logicalChild in LogicalTreeHelper.GetChildren(parent))
