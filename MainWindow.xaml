@@ -45,6 +45,25 @@
             <Setter Property="Foreground" Value="{DynamicResource BodyTextBrush}"/>
             <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="SelectionBrush" Value="{DynamicResource AccentBrush}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding FlowDirection, RelativeSource={RelativeSource Self}}" Value="RightToLeft">
+                    <Setter Property="TextAlignment" Value="Right"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding FlowDirection, RelativeSource={RelativeSource Self}}" Value="LeftToRight">
+                    <Setter Property="TextAlignment" Value="Left"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="TextBlock">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding FlowDirection, RelativeSource={RelativeSource Self}}" Value="RightToLeft">
+                    <Setter Property="TextAlignment" Value="Right"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding FlowDirection, RelativeSource={RelativeSource Self}}" Value="LeftToRight">
+                    <Setter Property="TextAlignment" Value="Left"/>
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
 
         <Style x:Key="DueDateFooterButtonStyle" TargetType="Button">
