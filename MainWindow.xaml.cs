@@ -2032,8 +2032,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                     _sourceMargins[element] = sourceMargin;
                 }
 
-                // Keep FlowDirection inherited from the visual-tree root.
-                // This method only mirrors explicit alignment and spacing values.
+                // Preserve spatial mirroring for the layout itself.
                 element.HorizontalAlignment = MirrorAlignment(sourceAlignment, isRightToLeft);
                 element.Margin = MirrorThickness(sourceMargin, isRightToLeft);
             }
@@ -2046,7 +2045,21 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                     _sourceHorizontalContentAlignments[control] = sourceContentAlignment;
                 }
 
-                control.HorizontalContentAlignment = MirrorAlignment(sourceContentAlignment, isRightToLeft);
+                var hasTextContent =
+                    parent is ContentControl contentControl &&
+                    contentControl.Content is string content &&
+                    !string.IsNullOrWhiteSpace(content);
+
+                var hasTextHeader =
+                    parent is HeaderedItemsControl headeredItemsControl &&
+                    headeredItemsControl.Header is string header &&
+                    !string.IsNullOrWhiteSpace(header);
+
+                // In Persian, textual button/control content must align to the
+                // right edge, not merely inherit a mirrored left/center default.
+                control.HorizontalContentAlignment = isRightToLeft && (hasTextContent || hasTextHeader)
+                    ? HorizontalAlignment.Right
+                    : MirrorAlignment(sourceContentAlignment, isRightToLeft);
 
                 if (!_sourceControlPaddings.TryGetValue(control, out var sourcePadding))
                 {
@@ -2088,7 +2101,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 if (!_sourceTextBlockAlignments.TryGetValue(textBlock, out var sourceTextAlignment))
                 {
                     // Ignore the language-triggered style value when capturing
-                    // the original alignment; otherwise the first RTL pass would
+                    // the original alignment, otherwise the first RTL pass would
                     // incorrectly remember "Right" as the English baseline.
                     var localAlignment = textBlock.ReadLocalValue(TextBlock.TextAlignmentProperty);
                     sourceTextAlignment = localAlignment == DependencyProperty.UnsetValue
@@ -2097,14 +2110,19 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                     _sourceTextBlockAlignments[textBlock] = sourceTextAlignment;
                 }
 
-                textBlock.TextAlignment = MirrorTextAlignment(sourceTextAlignment, isRightToLeft);
+                // Make each label use the available width so right alignment is
+                // visible even when the original label was auto-sized or centered.
+                textBlock.HorizontalAlignment = isRightToLeft
+                    ? HorizontalAlignment.Stretch
+                    : MirrorAlignment(_sourceHorizontalAlignments[textBlock], false);
+                textBlock.TextAlignment = isRightToLeft
+                    ? TextAlignment.Right
+                    : sourceTextAlignment;
             }
 
             if (parent is TextBox textBox)
             {
                 // Text inputs must follow the selected language explicitly.
-                // FlowDirection controls typing order; TextAlignment controls where
-                // the entered text and caret begin within the available field.
                 textBox.TextAlignment = isRightToLeft
                     ? TextAlignment.Right
                     : TextAlignment.Left;
