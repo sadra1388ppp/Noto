@@ -86,8 +86,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             ["Choose the colors and mood of Noto."] = "رنگ و ظاهر نوتو را انتخاب کنید.",
             ["Gregorian Calendar"] = "تقویم میلادی",
             ["Gregorian calendar"] = "تقویم میلادی",
-            ["Jalali Calendar"] = "تقویم شمسی",
-            ["Jalali calendar"] = "تقویم شمسی",
+            ["Solar Hijri Calendar"] = "تقویم شمسی",
+            ["Solar Hijri Calendar"] = "تقویم شمسی",
             ["Language"] = "زبان",
             ["English"] = "انگلیسی",
             ["Persian"] = "فارسی",
@@ -1754,7 +1754,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         SetLanguageSource(CalendarPickerDescriptionText, "Choose the calendar system used in Noto.");
         SetLanguageSource(GregorianOptionTitleText, "Gregorian calendar");
         SetLanguageSource(GregorianOptionDescriptionText, "January to December");
-        SetLanguageSource(JalaliOptionTitleText, "Jalali calendar");
+        SetLanguageSource(JalaliOptionTitleText, "Solar Hijri Calendar");
         SetLanguageSource(JalaliOptionDescriptionText, "Farvardin to Esfand");
         SetLanguageSource(LanguagePickerTitleText, "Language");
         SetLanguageSource(LanguagePickerDescriptionText, "Choose the language used across Noto.");
@@ -1960,7 +1960,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         CurrentCalendarText.Text = _language == "fa"
             ? (_calendarType == "jalali" ? "شمسی" : "میلادی")
-            : (_calendarType == "jalali" ? "Jalali Calendar" : "Gregorian Calendar");
+            : (_calendarType == "jalali" ? "Solar Hijri Calendar" : "Gregorian Calendar");
 
         CurrentLanguageText.Text = _language == "fa" ? "فارسی" : "English";
         UpdateCurrentThemeLabel();
