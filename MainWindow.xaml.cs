@@ -140,6 +140,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             ["What happened? Got tired already and gave up so quickly?"] = "چه اتفاقی افتاد؟ این‌قدر زود منصرف شدی؟",
             ["A list with this name already exists."] = "فهرستی با این نام از قبل وجود دارد.",
             ["GRAPHITE DARK"] = "ذغالی تیره",
+            ["About"] = "درباره",
+            ["About Noto"] = "درباره نوتو",
+            ["Learn more about Noto."] = "اطلاعات بیشتر درباره نوتو.",
+            ["Noto helps you keep everyday tasks in one place."] = "نوتو کمک می‌کند کارهای روزمره‌تان را در یک مکان نگه دارید.",
             ["ROSE QUARTZ"] = "رز کوارتز",
             ["MIDNIGHT INDIGO"] = "نیلی نیمه‌شب",
             ["WARM SAND"] = "شن گرم",
@@ -160,14 +164,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private static readonly IReadOnlyDictionary<string, ThemePalette> ThemePalettes =
         new Dictionary<string, ThemePalette>(StringComparer.OrdinalIgnoreCase)
         {
-            ["professional-light"] = new(
-                "#356AE6", "#2856C4", "#EAF0FF",
-                "#F4F6FA", "#FFFFFF", "#FAFBFD", "#F6F8FB",
-                "#E0E5ED", "#CBD3DF", "#EEF1F6",
-                "#141C2E", "#202A3C", "#344054", "#667085", "#8792A2", "#98A2B3"),
-
             ["graphite-dark"] = new(
-                "#88A9F5", "#6F91E0", "#263653",
+                "#E879A9", "#D95E91", "#48283A",
                 "#0D1218", "#151C25", "#1B2531", "#111922",
                 "#2A3746", "#3B4A5C", "#202C39",
                 "#F4F7FB", "#E3EAF3", "#C6D0DD", "#A1AFBF", "#8494A6", "#718195"),
@@ -177,12 +175,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 "#FBF5F8", "#FFFFFF", "#FFF9FC", "#FCF2F6",
                 "#EBD9E2", "#DEC6D2", "#F7EAF0",
                 "#30212A", "#44313B", "#57414D", "#765F6A", "#947F89", "#A28E98"),
-
-            ["midnight-indigo"] = new(
-                "#A6A1FF", "#8982F0", "#343154",
-                "#101020", "#19192C", "#202039", "#151528",
-                "#343452", "#48486B", "#282844",
-                "#F5F4FF", "#E6E4FA", "#CDCBEA", "#A9A7CB", "#8A88AC", "#777595"),
 
             ["warm-sand"] = new(
                 "#B47B45", "#996438", "#F2E4D0",
@@ -1526,6 +1518,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private void OpenCalendarSettings_Click(object sender, RoutedEventArgs e)
     {
         SettingsHomePanel.Visibility = Visibility.Collapsed;
+        AboutPickerPanel.Visibility = Visibility.Collapsed;
         ThemePickerPanel.Visibility = Visibility.Collapsed;
         LanguagePickerPanel.Visibility = Visibility.Collapsed;
         CalendarPickerPanel.Visibility = Visibility.Visible;
@@ -1535,6 +1528,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private void OpenLanguageSettings_Click(object sender, RoutedEventArgs e)
     {
         SettingsHomePanel.Visibility = Visibility.Collapsed;
+        AboutPickerPanel.Visibility = Visibility.Collapsed;
         ThemePickerPanel.Visibility = Visibility.Collapsed;
         CalendarPickerPanel.Visibility = Visibility.Collapsed;
         LanguagePickerPanel.Visibility = Visibility.Visible;
@@ -1748,6 +1742,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         // These controls are set from code, so give them stable source strings.
         SetLanguageSource(SettingsHeaderText, "Settings");
+        SetLanguageSource(AboutSettingsTitleText, "About");
+        SetLanguageSource(AboutSettingsDescriptionText, "Learn more about Noto.");
+        SetLanguageSource(AboutPickerTitleText, "About Noto");
+        SetLanguageSource(AboutDescriptionText, "Noto helps you keep everyday tasks in one place.");
         SetLanguageSource(CalendarPageTitleText, "Calendar");
         SetLanguageSource(CalendarPageDescriptionText, "Plan ahead, see your workload, and jump between dates with ease.");
         SetLanguageSource(CalendarTodayButton, "Today");
@@ -2169,9 +2167,19 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         UpdateCurrentThemeLabel();
     }
 
+    private void OpenAbout_Click(object sender, RoutedEventArgs e)
+    {
+        SettingsHomePanel.Visibility = Visibility.Collapsed;
+        ThemePickerPanel.Visibility = Visibility.Collapsed;
+        CalendarPickerPanel.Visibility = Visibility.Collapsed;
+        LanguagePickerPanel.Visibility = Visibility.Collapsed;
+        AboutPickerPanel.Visibility = Visibility.Visible;
+    }
+
     private void OpenThemes_Click(object sender, RoutedEventArgs e)
     {
         SettingsHomePanel.Visibility = Visibility.Collapsed;
+        AboutPickerPanel.Visibility = Visibility.Collapsed;
         CalendarPickerPanel.Visibility = Visibility.Collapsed;
         LanguagePickerPanel.Visibility = Visibility.Collapsed;
         ThemePickerPanel.Visibility = Visibility.Visible;
@@ -2186,6 +2194,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private void ShowSettingsHome()
     {
         SettingsHomePanel.Visibility = Visibility.Visible;
+        AboutPickerPanel.Visibility = Visibility.Collapsed;
         ThemePickerPanel.Visibility = Visibility.Collapsed;
         CalendarPickerPanel.Visibility = Visibility.Collapsed;
         LanguagePickerPanel.Visibility = Visibility.Collapsed;
@@ -2198,9 +2207,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         {
             "graphite-dark" => "GRAPHITE DARK",
             "rose-quartz" => "ROSE QUARTZ",
-            "midnight-indigo" => "MIDNIGHT INDIGO",
             "warm-sand" => "WARM SAND",
-            _ => "PROFESSIONAL LIGHT"
+            _ => "WARM SAND"
         };
 
         CurrentThemeText.Text = _language == "fa"
@@ -2225,10 +2233,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void RefreshThemeCardSelection()
     {
-        SetThemeCardState(ThemeCardProfessional, "professional-light");
         SetThemeCardState(ThemeCardGraphite, "graphite-dark");
         SetThemeCardState(ThemeCardRose, "rose-quartz");
-        SetThemeCardState(ThemeCardIndigo, "midnight-indigo");
         SetThemeCardState(ThemeCardSand, "warm-sand");
     }
 
