@@ -187,7 +187,6 @@ public static class LanguageService
         }
         else if (node is FrameworkContentElement contentElement)
         {
-            contentElement.FlowDirection = direction;
             contentElement.Language = language;
         }
 
