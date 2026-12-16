@@ -256,12 +256,20 @@ public partial class MainWindow : Window
 
         if (IsPersianLanguage)
         {
+            CalendarMonthNavigationBorder.HorizontalAlignment = HorizontalAlignment.Left;
             CalendarMonthNavigationBorder.VerticalAlignment = VerticalAlignment.Top;
-            CalendarMonthDetailsPanel.Margin = new Thickness(0, 58, 0, 0);
+
+            CalendarMonthDetailsPanel.HorizontalAlignment = HorizontalAlignment.Right;
+            CalendarMonthDetailsPanel.VerticalAlignment = VerticalAlignment.Top;
+            CalendarMonthDetailsPanel.Margin = new Thickness(0);
         }
         else
         {
+            CalendarMonthNavigationBorder.HorizontalAlignment = HorizontalAlignment.Right;
             CalendarMonthNavigationBorder.VerticalAlignment = VerticalAlignment.Center;
+
+            CalendarMonthDetailsPanel.ClearValue(FrameworkElement.HorizontalAlignmentProperty);
+            CalendarMonthDetailsPanel.ClearValue(FrameworkElement.VerticalAlignmentProperty);
             CalendarMonthDetailsPanel.Margin = new Thickness(0);
         }
     }
