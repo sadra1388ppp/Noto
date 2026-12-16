@@ -161,7 +161,6 @@ public static class LanguageService
         }
         else if (root is FrameworkContentElement rootContentElement)
         {
-            rootContentElement.FlowDirection = direction;
             rootContentElement.Language = language;
         }
 
@@ -207,7 +206,6 @@ public static class LanguageService
         {
             if (!ReferenceEquals(node, root))
             {
-                contentElement.ClearValue(FrameworkContentElement.FlowDirectionProperty);
                 contentElement.ClearValue(FrameworkContentElement.LanguageProperty);
             }
         }
