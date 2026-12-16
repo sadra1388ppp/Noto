@@ -1581,7 +1581,8 @@
                         </Grid.RowDefinitions>
 
                         <Grid Grid.Row="0"
-                              Margin="2,0,2,20">
+                              Margin="2,0,2,20"
+                              FlowDirection="LeftToRight">
                             <StackPanel x:Name="CalendarMonthDetailsPanel">
                                 <TextBlock Text="MONTH VIEW"
                                            FontSize="9"
