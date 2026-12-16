@@ -667,7 +667,7 @@ public partial class MainWindow : Window
                 ShowLocalizedMessageBox(
                     IsPersianLanguage
                         ? "فرمت تاریخ را متوجه نشدم. مثلاً «فردا»، «۱۲ آبان ۱۴۰۵» یا «۱۴۰۵/۰۸/۱۲» وارد کنید."
-                        : "I couldn't understand that date. Try something like \"tomorrow\", \"12 of November\", \"Oct 12\", or \"12/10/2026.",
+                        : "I couldn't understand that date. Try something like \"tomorrow\", \"12 of November\", \"Oct 12\", or \"12/10/2026\".",
                     T("Invalid Due Date"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
