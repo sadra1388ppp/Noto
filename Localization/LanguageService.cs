@@ -114,6 +114,11 @@ public static class LanguageService
             ["Simple Reminders"] = "یادآور"
         };
 
+    private static readonly IReadOnlyDictionary<string, string> EnglishTranslations =
+        PersianTranslations
+            .GroupBy(pair => pair.Value, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.First().Key, StringComparer.Ordinal);
+
     private sealed class OriginalText
     {
         public bool TextCaptured;
@@ -143,6 +148,9 @@ public static class LanguageService
 
         return PersianTranslations.TryGetValue(value, out var persian) ? persian : value;
     }
+
+    private static string GetSourceText(string value) =>
+        EnglishTranslations.TryGetValue(value, out var english) ? english : value;
 
     public static void Apply(DependencyObject root, string? languageId)
     {
@@ -193,7 +201,7 @@ public static class LanguageService
             {
                 if (!state.ToolTipCaptured)
                 {
-                    state.ToolTip = element.ToolTip as string;
+                    state.ToolTip = element.ToolTip is string toolTip ? GetSourceText(toolTip) : null;
                     state.ToolTipCaptured = true;
                 }
                 if (state.ToolTip is not null)
@@ -217,7 +225,7 @@ public static class LanguageService
             {
                 if (!state.TextCaptured)
                 {
-                    state.Text = textBlock.Text;
+                    state.Text = GetSourceText(textBlock.Text);
                     state.TextCaptured = true;
                 }
                 textBlock.Text = Translate(state.Text ?? string.Empty, persian ? "fa" : "en");
@@ -231,7 +239,7 @@ public static class LanguageService
         {
             if (!state.TextCaptured)
             {
-                state.Text = accessText.Text;
+                state.Text = GetSourceText(accessText.Text);
                 state.TextCaptured = true;
             }
             accessText.Text = Translate(state.Text ?? string.Empty, persian ? "fa" : "en");
@@ -240,7 +248,7 @@ public static class LanguageService
         {
             if (!state.TextCaptured)
             {
-                state.Text = run.Text;
+                state.Text = GetSourceText(run.Text);
                 state.TextCaptured = true;
             }
             run.Text = Translate(state.Text ?? string.Empty, persian ? "fa" : "en");
@@ -262,7 +270,7 @@ public static class LanguageService
         {
             if (!state.ContentCaptured)
             {
-                state.Content = content;
+                state.Content = GetSourceText(content);
                 state.ContentCaptured = true;
             }
             contentControl.Content = Translate(state.Content ?? string.Empty, persian ? "fa" : "en");
@@ -274,7 +282,7 @@ public static class LanguageService
         {
             if (!state.HeaderCaptured)
             {
-                state.Header = header;
+                state.Header = GetSourceText(header);
                 state.HeaderCaptured = true;
             }
             headeredContent.Header = Translate(state.Header ?? string.Empty, persian ? "fa" : "en");
@@ -285,7 +293,7 @@ public static class LanguageService
         {
             if (!state.HeaderCaptured)
             {
-                state.Header = itemsHeader;
+                state.Header = GetSourceText(itemsHeader);
                 state.HeaderCaptured = true;
             }
             headeredItems.Header = Translate(state.Header ?? string.Empty, persian ? "fa" : "en");
