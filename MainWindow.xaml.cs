@@ -234,6 +234,7 @@ public partial class MainWindow : Window
         _selectedLanguageId = LanguageService.NormalizeLanguageId(languageId);
         LanguageService.Apply(this, _selectedLanguageId);
         LanguageService.Apply(DueDatePopup, _selectedLanguageId);
+        UpdateCalendarNavigationLayout();
 
         var selectedList = _selectedListId.HasValue
             ? CustomLists.FirstOrDefault(list => list.Id == _selectedListId.Value)
@@ -244,6 +245,25 @@ public partial class MainWindow : Window
         UpdateCurrentCalendarLabel();
         UpdateCurrentLanguageLabel();
         RefreshLanguageCardSelection();
+    }
+
+    private void UpdateCalendarNavigationLayout()
+    {
+        if (CalendarMonthNavigationBorder is null || CalendarMonthDetailsPanel is null)
+        {
+            return;
+        }
+
+        if (IsPersianLanguage)
+        {
+            CalendarMonthNavigationBorder.VerticalAlignment = VerticalAlignment.Top;
+            CalendarMonthDetailsPanel.Margin = new Thickness(0, 58, 0, 0);
+        }
+        else
+        {
+            CalendarMonthNavigationBorder.VerticalAlignment = VerticalAlignment.Center;
+            CalendarMonthDetailsPanel.Margin = new Thickness(0);
+        }
     }
 
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
