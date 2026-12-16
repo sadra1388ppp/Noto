@@ -197,15 +197,7 @@ public partial class MainWindow : Window
             return false;
         }
 
-        var search = SearchInput.Text.Trim();
-
-        if (string.IsNullOrWhiteSpace(search))
-        {
-            return true;
-        }
-
-        return reminder.Title.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-               reminder.Notes.Contains(search, StringComparison.OrdinalIgnoreCase);
+        return true;
     }
 
     private void RefreshView()
@@ -1216,12 +1208,6 @@ public partial class MainWindow : Window
 
         return MessageBox.Show(this, message, caption, buttons, image, MessageBoxResult.None, options);
     }
-
-    private void SearchInput_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        RefreshView();
-    }
-
 
     private void MinimizeButton_Click(object sender, RoutedEventArgs e)
     {
