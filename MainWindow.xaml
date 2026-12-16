@@ -42,10 +42,29 @@
         <SolidColorBrush x:Key="MutedTextBrush" Color="#7B818A"/>
         <SolidColorBrush x:Key="SubtleTextBrush" Color="#8A9098"/>
 
+        <Style TargetType="TextBlock">
+            <Style.Triggers>
+                <Trigger Property="FlowDirection" Value="RightToLeft">
+                    <Setter Property="TextAlignment" Value="Right"/>
+                </Trigger>
+                <Trigger Property="FlowDirection" Value="LeftToRight">
+                    <Setter Property="TextAlignment" Value="Left"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
         <Style TargetType="TextBox">
             <Setter Property="Foreground" Value="{DynamicResource BodyTextBrush}"/>
             <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="SelectionBrush" Value="{DynamicResource AccentBrush}"/>
+            <Style.Triggers>
+                <Trigger Property="FlowDirection" Value="RightToLeft">
+                    <Setter Property="TextAlignment" Value="Right"/>
+                </Trigger>
+                <Trigger Property="FlowDirection" Value="LeftToRight">
+                    <Setter Property="TextAlignment" Value="Left"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
         <Style x:Key="SidebarItemStyle" TargetType="ListBoxItem">
