@@ -1074,6 +1074,7 @@
 
                             <TextBlock Text="All Reminders"
                                        FontSize="15"
+                                       HorizontalAlignment="Stretch"
                                        VerticalAlignment="Center"/>
 
                             <TextBlock x:Name="SidebarAllCountText"
@@ -1090,6 +1091,7 @@
                         <Grid>
                             <TextBlock Text="Calendar"
                                        FontSize="15"
+                                       HorizontalAlignment="Stretch"
                                        VerticalAlignment="Center"/>
                         </Grid>
                     </ListBoxItem>
