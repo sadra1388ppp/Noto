@@ -11,6 +11,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using SimpleReminders.Data;
 using SimpleReminders.Models;
+using SimpleReminders.Localization;
 
 namespace SimpleReminders;
 
@@ -20,8 +21,10 @@ public partial class MainWindow : Window
     private readonly ICollectionView _reminderView;
     private const string DefaultThemeId = "warm-sand";
     private const string DefaultCalendarSystemId = "gregorian";
+    private const string DefaultLanguageId = "en";
     private string _selectedThemeId = DefaultThemeId;
     private string _selectedCalendarSystemId = DefaultCalendarSystemId;
+    private string _selectedLanguageId = DefaultLanguageId;
     private static readonly PersianCalendar PersianCalendarInstance = new();
     private static readonly string[] PersianMonthNames =
     [
@@ -29,6 +32,22 @@ public partial class MainWindow : Window
         "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"
     ];
     private static readonly string[] PersianWeekdayHeaders = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
+    private static readonly string[] EnglishPersianMonthNames =
+    [
+        "Farvardin", "Ordibehesht", "Khordad", "Tir", "Mordad", "Shahrivar",
+        "Mehr", "Aban", "Azar", "Dey", "Bahman", "Esfand"
+    ];
+    private static readonly string[] PersianGregorianMonthNames =
+    [
+        "ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن",
+        "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر"
+    ];
+    private static readonly string[] EnglishWeekdayHeaders = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+    private static readonly string[] PersianWeekdayHeadersSundayFirst = ["ی", "د", "س", "چ", "پ", "ج", "ش"];
+    private static readonly string[] EnglishWeekdayNames =
+    [
+        "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
+    ];
     private static readonly string[] PersianWeekdayNames =
     [
         "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"
@@ -84,11 +103,14 @@ public partial class MainWindow : Window
         _reminderView.Filter = FilterReminder;
 
         LoadData();
+        ApplyLanguage(_selectedLanguageId);
         _calendarMonth = GetCalendarMonthStart(DateTime.Today);
         ApplyTheme(_selectedThemeId);
         RefreshThemeCardSelection();
         RefreshCalendarCardSelection();
         UpdateCurrentCalendarLabel();
+        RefreshLanguageCardSelection();
+        UpdateCurrentLanguageLabel();
 
         ReminderList.ItemsSource = _reminderView;
         CustomListsList.ItemsSource = CustomLists;
@@ -118,6 +140,12 @@ public partial class MainWindow : Window
             ? DefaultCalendarSystemId
             : storedCalendarSystem!;
 
+        var storedLanguageId = data.LanguageId;
+        var shouldUseDefaultLanguage = !IsSupportedLanguage(storedLanguageId);
+        _selectedLanguageId = shouldUseDefaultLanguage
+            ? DefaultLanguageId
+            : storedLanguageId!;
+
         foreach (var reminder in data.Reminders)
         {
             AddReminderToCollection(reminder);
@@ -128,7 +156,7 @@ public partial class MainWindow : Window
             CustomLists.Add(list);
         }
 
-        if (shouldUseNewDefault || shouldUseDefaultCalendar)
+        if (shouldUseNewDefault || shouldUseDefaultCalendar || shouldUseDefaultLanguage)
         {
             SaveAll();
         }
@@ -142,7 +170,7 @@ public partial class MainWindow : Window
 
     private void Reminder_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        _storage.Save(Reminders, CustomLists, _selectedThemeId, _selectedCalendarSystemId);
+        _storage.Save(Reminders, CustomLists, _selectedThemeId, _selectedCalendarSystemId, _selectedLanguageId);
 
         if (e.PropertyName == nameof(Reminder.IsCompleted) ||
             e.PropertyName == nameof(Reminder.DueDate))
@@ -201,6 +229,65 @@ public partial class MainWindow : Window
     private bool IsPersianCalendarSelected =>
         string.Equals(_selectedCalendarSystemId, "persian", StringComparison.OrdinalIgnoreCase);
 
+    private bool IsPersianLanguage => LanguageService.IsPersian(_selectedLanguageId);
+
+    private string T(string value) => LanguageService.Translate(value, _selectedLanguageId);
+
+    private static bool IsSupportedLanguage(string? languageId) =>
+        string.Equals(languageId, "en", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(languageId, "fa", StringComparison.OrdinalIgnoreCase);
+
+    private void ApplyLanguage(string languageId)
+    {
+        _selectedLanguageId = LanguageService.NormalizeLanguageId(languageId);
+        LanguageService.Apply(this, _selectedLanguageId);
+        LanguageService.Apply(DueDatePopup, _selectedLanguageId);
+        UpdateCurrentThemeLabel();
+        UpdateCurrentCalendarLabel();
+        UpdateCurrentLanguageLabel();
+        RefreshLanguageCardSelection();
+    }
+
+    private void MainWindow_Loaded(object sender, RoutedEventArgs e)
+    {
+        ApplyLanguage(_selectedLanguageId);
+        RefreshView();
+        RefreshCalendar();
+    }
+
+    private void LanguageOption_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || button.Tag is not string languageId ||
+            !IsSupportedLanguage(languageId))
+        {
+            return;
+        }
+
+        ApplyLanguage(languageId);
+        RefreshView();
+        RefreshCalendar();
+        SaveAll();
+    }
+
+    private void RefreshLanguageCardSelection()
+    {
+        SetLanguageCardState(LanguageCardEnglish, "en");
+        SetLanguageCardState(LanguageCardPersian, "fa");
+    }
+
+    private void SetLanguageCardState(Button button, string languageId)
+    {
+        var selected = _selectedLanguageId.Equals(languageId, StringComparison.OrdinalIgnoreCase);
+        button.BorderBrush = (Brush)FindResource(selected ? "AccentBrush" : "BorderBrush");
+        button.BorderThickness = new Thickness(selected ? 2 : 1);
+        button.Background = (Brush)FindResource(selected ? "AccentSoftBrush" : "SurfaceSoftBrush");
+    }
+
+    private void UpdateCurrentLanguageLabel()
+    {
+        CurrentLanguageText.Text = T(IsPersianLanguage ? "Persian" : "English");
+    }
+
     private static bool IsSupportedCalendarSystem(string? calendarSystemId) =>
         string.Equals(calendarSystemId, "gregorian", StringComparison.OrdinalIgnoreCase) ||
         string.Equals(calendarSystemId, "persian", StringComparison.OrdinalIgnoreCase);
@@ -240,9 +327,14 @@ public partial class MainWindow : Window
     {
         if (IsPersianCalendarSelected)
         {
-            var monthName = PersianMonthNames[PersianCalendarInstance.GetMonth(date) - 1];
-            var year = ToPersianDigits(PersianCalendarInstance.GetYear(date).ToString(CultureInfo.InvariantCulture));
-            return $"{monthName} {year}";
+            var monthIndex = PersianCalendarInstance.GetMonth(date) - 1;
+            var monthName = IsPersianLanguage ? PersianMonthNames[monthIndex] : EnglishPersianMonthNames[monthIndex];
+            return $"{monthName} {FormatNumber(PersianCalendarInstance.GetYear(date))}";
+        }
+
+        if (IsPersianLanguage)
+        {
+            return $"{PersianGregorianMonthNames[date.Month - 1]} {FormatNumber(date.Year)}";
         }
 
         return date.ToString("MMMM yyyy", CultureInfo.GetCultureInfo("en-US"));
@@ -253,24 +345,30 @@ public partial class MainWindow : Window
         var day = IsPersianCalendarSelected
             ? PersianCalendarInstance.GetDayOfMonth(date)
             : date.Day;
-        var value = day.ToString(CultureInfo.InvariantCulture);
-        return IsPersianCalendarSelected ? ToPersianDigits(value) : value;
+        return FormatNumber(day);
     }
 
     private string FormatCalendarSelectedDate(DateTime date)
     {
         if (date.Date == DateTime.Today)
         {
-            return "Today";
+            return T("Today");
         }
+
+        var weekday = IsPersianLanguage ? PersianWeekdayNames[(int)date.DayOfWeek] : EnglishWeekdayNames[(int)date.DayOfWeek];
 
         if (IsPersianCalendarSelected)
         {
-            var weekday = PersianWeekdayNames[(int)date.DayOfWeek];
-            var day = ToPersianDigits(PersianCalendarInstance.GetDayOfMonth(date).ToString(CultureInfo.InvariantCulture));
-            var month = PersianMonthNames[PersianCalendarInstance.GetMonth(date) - 1];
-            var year = ToPersianDigits(PersianCalendarInstance.GetYear(date).ToString(CultureInfo.InvariantCulture));
-            return $"{weekday}، {day} {month} {year}";
+            var monthIndex = PersianCalendarInstance.GetMonth(date) - 1;
+            var month = IsPersianLanguage ? PersianMonthNames[monthIndex] : EnglishPersianMonthNames[monthIndex];
+            var day = FormatNumber(PersianCalendarInstance.GetDayOfMonth(date));
+            var year = FormatNumber(PersianCalendarInstance.GetYear(date));
+            return IsPersianLanguage ? $"{weekday}، {day} {month} {year}" : $"{weekday}, {day} {month} {year}";
+        }
+
+        if (IsPersianLanguage)
+        {
+            return $"{weekday}، {FormatNumber(date.Day)} {PersianGregorianMonthNames[date.Month - 1]} {FormatNumber(date.Year)}";
         }
 
         return date.ToString("dddd, MMM d", CultureInfo.GetCultureInfo("en-US"));
@@ -278,16 +376,50 @@ public partial class MainWindow : Window
 
     private string FormatCalendarTooltip(DateTime date)
     {
+        var weekday = IsPersianLanguage ? PersianWeekdayNames[(int)date.DayOfWeek] : EnglishWeekdayNames[(int)date.DayOfWeek];
+
         if (IsPersianCalendarSelected)
         {
-            var weekday = PersianWeekdayNames[(int)date.DayOfWeek];
-            var day = ToPersianDigits(PersianCalendarInstance.GetDayOfMonth(date).ToString(CultureInfo.InvariantCulture));
-            var month = PersianMonthNames[PersianCalendarInstance.GetMonth(date) - 1];
-            var year = ToPersianDigits(PersianCalendarInstance.GetYear(date).ToString(CultureInfo.InvariantCulture));
-            return $"{weekday}، {day} {month} {year}";
+            var monthIndex = PersianCalendarInstance.GetMonth(date) - 1;
+            var month = IsPersianLanguage ? PersianMonthNames[monthIndex] : EnglishPersianMonthNames[monthIndex];
+            return IsPersianLanguage
+                ? $"{weekday}، {FormatNumber(PersianCalendarInstance.GetDayOfMonth(date))} {month} {FormatNumber(PersianCalendarInstance.GetYear(date))}"
+                : $"{weekday}, {FormatNumber(PersianCalendarInstance.GetDayOfMonth(date))} {month} {FormatNumber(PersianCalendarInstance.GetYear(date))}";
+        }
+
+        if (IsPersianLanguage)
+        {
+            return $"{weekday}، {FormatNumber(date.Day)} {PersianGregorianMonthNames[date.Month - 1]} {FormatNumber(date.Year)}";
         }
 
         return date.ToString("dddd, MMMM d, yyyy", CultureInfo.GetCultureInfo("en-US"));
+    }
+
+    private string FormatNumber(int value)
+    {
+        var text = value.ToString(CultureInfo.InvariantCulture);
+        return IsPersianLanguage ? ToPersianDigits(text) : text;
+    }
+
+    private string FormatTwoDigits(int value)
+    {
+        var text = value.ToString("D2", CultureInfo.InvariantCulture);
+        return IsPersianLanguage ? ToPersianDigits(text) : text;
+    }
+
+    private string FormatDateForInput(DateTime date)
+    {
+        if (IsPersianCalendarSelected)
+        {
+            var year = PersianCalendarInstance.GetYear(date);
+            var month = PersianCalendarInstance.GetMonth(date);
+            var day = PersianCalendarInstance.GetDayOfMonth(date);
+            return $"{FormatNumber(year)}/{FormatTwoDigits(month)}/{FormatTwoDigits(day)}";
+        }
+
+        return IsPersianLanguage
+            ? $"{FormatNumber(date.Year)}/{FormatTwoDigits(date.Month)}/{FormatTwoDigits(date.Day)}"
+            : date.ToString("MMM d, yyyy", CultureInfo.InvariantCulture);
     }
 
     private static string ToPersianDigits(string value)
@@ -309,23 +441,25 @@ public partial class MainWindow : Window
     {
         if (IsPersianCalendarSelected)
         {
-            CalendarWeekdaySaturday.Text = PersianWeekdayHeaders[0];
-            CalendarWeekdaySunday.Text = PersianWeekdayHeaders[1];
-            CalendarWeekdayMonday.Text = PersianWeekdayHeaders[2];
-            CalendarWeekdayTuesday.Text = PersianWeekdayHeaders[3];
-            CalendarWeekdayWednesday.Text = PersianWeekdayHeaders[4];
-            CalendarWeekdayThursday.Text = PersianWeekdayHeaders[5];
-            CalendarWeekdayFriday.Text = PersianWeekdayHeaders[6];
+            var headers = IsPersianLanguage ? PersianWeekdayHeaders : new[] { "SAT", "SUN", "MON", "TUE", "WED", "THU", "FRI" };
+            CalendarWeekdaySaturday.Text = headers[0];
+            CalendarWeekdaySunday.Text = headers[1];
+            CalendarWeekdayMonday.Text = headers[2];
+            CalendarWeekdayTuesday.Text = headers[3];
+            CalendarWeekdayWednesday.Text = headers[4];
+            CalendarWeekdayThursday.Text = headers[5];
+            CalendarWeekdayFriday.Text = headers[6];
         }
         else
         {
-            CalendarWeekdaySunday.Text = "SUN";
-            CalendarWeekdayMonday.Text = "MON";
-            CalendarWeekdayTuesday.Text = "TUE";
-            CalendarWeekdayWednesday.Text = "WED";
-            CalendarWeekdayThursday.Text = "THU";
-            CalendarWeekdayFriday.Text = "FRI";
-            CalendarWeekdaySaturday.Text = "SAT";
+            var headers = IsPersianLanguage ? PersianWeekdayHeadersSundayFirst : EnglishWeekdayHeaders;
+            CalendarWeekdaySunday.Text = headers[0];
+            CalendarWeekdayMonday.Text = headers[1];
+            CalendarWeekdayTuesday.Text = headers[2];
+            CalendarWeekdayWednesday.Text = headers[3];
+            CalendarWeekdayThursday.Text = headers[4];
+            CalendarWeekdayFriday.Text = headers[5];
+            CalendarWeekdaySaturday.Text = headers[6];
         }
 
         UIElement[] weekdayOrder = IsPersianCalendarSelected
@@ -354,8 +488,9 @@ public partial class MainWindow : Window
             r.DueDate.HasValue &&
             r.DueDate.Value >= monthStart &&
             r.DueDate.Value < nextMonthStart);
-        CalendarMonthSummaryText.Text =
-            $"{monthReminderCount} reminder{(monthReminderCount == 1 ? "" : "s")} scheduled";
+        CalendarMonthSummaryText.Text = IsPersianLanguage
+            ? $"{FormatNumber(monthReminderCount)} یادآوری زمان‌بندی‌شده"
+            : $"{monthReminderCount} reminder{(monthReminderCount == 1 ? "" : "s")} scheduled";
         RefreshCalendarWeekdayHeaders();
         CalendarDaysGrid.Children.Clear();
 
@@ -479,8 +614,10 @@ public partial class MainWindow : Window
         var completedCount = reminders.Count(r => r.IsCompleted);
         var pendingCount = reminders.Count - completedCount;
         CalendarSelectedMetaText.Text = reminders.Count == 0
-            ? "No reminders scheduled"
-            : $"{completedCount} completed · {pendingCount} pending";
+            ? T("No reminders scheduled")
+            : IsPersianLanguage
+                ? $"{FormatNumber(completedCount)} انجام‌شده · {FormatNumber(pendingCount)} در انتظار"
+                : $"{completedCount} completed · {pendingCount} pending";
         CalendarDayReminders.Clear();
         foreach (var reminder in reminders)
         {
@@ -527,9 +664,11 @@ public partial class MainWindow : Window
         {
             if (!TryParseDueDate(DueDateInput.Text, out dueDate))
             {
-                MessageBox.Show(
-                    "I couldn't understand that date. Try something like \"tomorrow\", \"12 of November\", \"Oct 12\", or \"12/10/2026\".",
-                    "Invalid Due Date",
+                ShowLocalizedMessageBox(
+                    IsPersianLanguage
+                        ? "فرمت تاریخ را متوجه نشدم. مثلاً «فردا»، «۱۲ آبان ۱۴۰۵» یا «۱۴۰۵/۰۸/۱۲» وارد کنید."
+                        : "I couldn't understand that date. Try something like \\"tomorrow\\", \\"12 of November\\", \\"Oct 12\\", or \\"12/10/2026\\.",
+                    T("Invalid Due Date"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
 
@@ -569,7 +708,7 @@ public partial class MainWindow : Window
     {
         if (TryParseDueDate(DueDateInput.Text, out var parsedDate) && parsedDate.HasValue)
         {
-            DueDateInput.Text = parsedDate.Value.ToString("MMM d, yyyy", CultureInfo.InvariantCulture);
+            DueDateInput.Text = FormatDateForInput(parsedDate.Value);
         }
     }
     private void DueDateInput_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
@@ -605,7 +744,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        DueDateInput.Text = selectedDate.ToString("MMM d, yyyy", CultureInfo.InvariantCulture);
+        DueDateInput.Text = FormatDateForInput(selectedDate);
         DueDateInput.CaretIndex = DueDateInput.Text.Length;
         DueDatePopup.IsOpen = false;
     }
@@ -630,7 +769,7 @@ public partial class MainWindow : Window
         DueDatePopup.IsOpen = false;
     }
 
-    private static bool TryParseDueDate(string input, out DateTime? date)
+    private bool TryParseDueDate(string input, out DateTime? date)
     {
         date = null;
 
@@ -643,14 +782,17 @@ public partial class MainWindow : Window
         switch (value)
         {
             case "today":
+            case "امروز":
                 date = DateTime.Today;
                 return true;
 
             case "tomorrow":
+            case "فردا":
                 date = DateTime.Today.AddDays(1);
                 return true;
 
             case "yesterday":
+            case "دیروز":
                 date = DateTime.Today.AddDays(-1);
                 return true;
         }
@@ -692,6 +834,26 @@ public partial class MainWindow : Window
             return true;
         }
 
+        var persianWeekdayIndex = Array.FindIndex(PersianWeekdayNames,
+            name => string.Equals(name, value, StringComparison.Ordinal));
+        if (persianWeekdayIndex >= 0)
+        {
+            date = NextOccurrence((DayOfWeek)persianWeekdayIndex);
+            return true;
+        }
+
+        if (IsPersianCalendarSelected && TryParsePersianNumericDate(value, out var solarDate))
+        {
+            date = solarDate;
+            return true;
+        }
+
+        if (TryParsePersianMonthNameDate(value, out var persianNamedDate))
+        {
+            date = persianNamedDate;
+            return true;
+        }
+
         if (TryParseMonthNameDate(value, out var namedDate))
         {
             date = namedDate;
@@ -701,6 +863,8 @@ public partial class MainWindow : Window
         var formats = new[]
         {
             "yyyy-MM-dd",
+            "yyyy/MM/dd",
+            "yyyy.MM.dd",
             "dd.MM.yyyy",
             "MM.dd.yyyy",
             "dd/MM/yyyy",
@@ -744,6 +908,77 @@ public partial class MainWindow : Window
         }
 
         return false;
+    }
+
+    private bool TryParsePersianNumericDate(string value, out DateTime? date)
+    {
+        date = null;
+        var parts = value.Split(new[] { '/', '-', '.' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (parts.Length != 3 || !parts.All(part => int.TryParse(part, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)))
+        {
+            return false;
+        }
+
+        var numbers = parts.Select(part => int.Parse(part, CultureInfo.InvariantCulture)).ToArray();
+        var year = parts[0].Length == 4 ? numbers[0] : numbers[2];
+        var month = numbers[1];
+        var day = parts[0].Length == 4 ? numbers[2] : numbers[0];
+        try
+        {
+            date = PersianCalendarInstance.ToDateTime(year, month, day, 0, 0, 0, 0).Date;
+            return true;
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return false;
+        }
+    }
+
+    private static bool TryParsePersianMonthNameDate(string value, out DateTime? date)
+    {
+        date = null;
+        var parts = value.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (parts.Length < 2 || parts.Length > 3)
+        {
+            return false;
+        }
+
+        var firstIsDay = int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var firstNumber);
+        var secondIsDay = int.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var secondNumber);
+        if (!firstIsDay && !secondIsDay)
+        {
+            return false;
+        }
+
+        var day = firstIsDay ? firstNumber : secondNumber;
+        var monthName = firstIsDay ? parts[1] : parts[0];
+        var month = Array.FindIndex(PersianMonthNames, name => string.Equals(name, monthName, StringComparison.Ordinal));
+        if (month < 0)
+        {
+            return false;
+        }
+
+        var year = PersianCalendarInstance.GetYear(DateTime.Today);
+        if (parts.Length == 3 && !int.TryParse(parts[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out year))
+        {
+            return false;
+        }
+
+        try
+        {
+            var parsedDate = PersianCalendarInstance.ToDateTime(year, month + 1, day, 0, 0, 0, 0).Date;
+            if (parts.Length == 2 && parsedDate < DateTime.Today)
+            {
+                parsedDate = PersianCalendarInstance.AddYears(parsedDate, 1).Date;
+            }
+
+            date = parsedDate;
+            return true;
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return false;
+        }
     }
 
     private static bool TryParseMonthNameDate(string value, out DateTime? date)
@@ -942,12 +1177,12 @@ public partial class MainWindow : Window
         }
 
         var deleteMessage = reminder.IsCompleted
-            ? "Delete this completed reminder?"
-            : "What happened? Got tired already and gave up so quickly?";
+            ? T("Delete this completed reminder?")
+            : T("What happened? Got tired already and gave up so quickly?");
 
-        var result = MessageBox.Show(
+        var result = ShowLocalizedMessageBox(
             deleteMessage,
-            "Delete Reminder",
+            T("Delete Reminder"),
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
 
@@ -961,6 +1196,19 @@ public partial class MainWindow : Window
 
         SaveAll();
         RefreshView();
+    }
+
+    private MessageBoxResult ShowLocalizedMessageBox(
+        string message,
+        string caption,
+        MessageBoxButton buttons,
+        MessageBoxImage image)
+    {
+        var options = IsPersianLanguage
+            ? MessageBoxOptions.RightAlign | MessageBoxOptions.RtlReading
+            : MessageBoxOptions.None;
+
+        return MessageBox.Show(this, message, caption, buttons, image, MessageBoxResult.None, options);
     }
 
     private void SearchInput_TextChanged(object sender, TextChangedEventArgs e)
@@ -1003,7 +1251,7 @@ public partial class MainWindow : Window
         MaximizeIcon.Data = Geometry.Parse(isMaximized
             ? "M 6,3 H 13 V 10 H 6 Z M 3,6 H 10 V 13 H 3 Z"
             : "M 3,3 H 13 V 13 H 3 Z");
-        MaximizeButton.ToolTip = isMaximized ? "Restore Down" : "Maximize";
+        MaximizeButton.ToolTip = T(isMaximized ? "Restore Down" : "Maximize");
     }
 
     private void NewListButton_Click(object sender, RoutedEventArgs e)
@@ -1011,7 +1259,7 @@ public partial class MainWindow : Window
         ListsList.SelectedIndex = 0;
         CustomListsList.SelectedItem = null;
         _selectedListId = null;
-        PageTitleText.Text = "All Reminders";
+        PageTitleText.Text = T("All Reminders");
         ShowRemindersView();
 
         NewListPanel.Visibility = Visibility.Visible;
@@ -1037,6 +1285,7 @@ public partial class MainWindow : Window
     {
         SettingsHomePanel.Visibility = Visibility.Collapsed;
         CalendarPickerPanel.Visibility = Visibility.Collapsed;
+        LanguagePickerPanel.Visibility = Visibility.Collapsed;
         ThemePickerPanel.Visibility = Visibility.Visible;
         RefreshThemeCardSelection();
     }
@@ -1045,8 +1294,18 @@ public partial class MainWindow : Window
     {
         SettingsHomePanel.Visibility = Visibility.Collapsed;
         ThemePickerPanel.Visibility = Visibility.Collapsed;
+        LanguagePickerPanel.Visibility = Visibility.Collapsed;
         CalendarPickerPanel.Visibility = Visibility.Visible;
         RefreshCalendarCardSelection();
+    }
+
+    private void OpenLanguage_Click(object sender, RoutedEventArgs e)
+    {
+        SettingsHomePanel.Visibility = Visibility.Collapsed;
+        ThemePickerPanel.Visibility = Visibility.Collapsed;
+        CalendarPickerPanel.Visibility = Visibility.Collapsed;
+        LanguagePickerPanel.Visibility = Visibility.Visible;
+        RefreshLanguageCardSelection();
     }
 
     private void BackToSettings_Click(object sender, RoutedEventArgs e)
@@ -1059,25 +1318,27 @@ public partial class MainWindow : Window
         SettingsHomePanel.Visibility = Visibility.Visible;
         ThemePickerPanel.Visibility = Visibility.Collapsed;
         CalendarPickerPanel.Visibility = Visibility.Collapsed;
+        LanguagePickerPanel.Visibility = Visibility.Collapsed;
         UpdateCurrentThemeLabel();
         UpdateCurrentCalendarLabel();
     }
 
     private void UpdateCurrentThemeLabel()
     {
-        CurrentThemeText.Text = _selectedThemeId switch
+        var themeName = _selectedThemeId switch
         {
-            "graphite-dark" => "GRAPHITE DARK",
-            "rose-quartz" => "ROSE QUARTZ",
-            "midnight-indigo" => "MIDNIGHT INDIGO",
-            "warm-sand" => "WARM SAND",
-            _ => "PROFESSIONAL LIGHT"
+            "graphite-dark" => "Graphite Dark",
+            "rose-quartz" => "Rose Quartz",
+            "midnight-indigo" => "Midnight Indigo",
+            "warm-sand" => "Warm Sand",
+            _ => "Professional Light"
         };
+        CurrentThemeText.Text = IsPersianLanguage ? T(themeName) : themeName.ToUpperInvariant();
     }
 
     private void UpdateCurrentCalendarLabel()
     {
-        CurrentCalendarText.Text = _selectedCalendarSystemId == "persian" ? "Persian" : "Gregorian";
+        CurrentCalendarText.Text = T(_selectedCalendarSystemId == "persian" ? "Persian calendar" : "Gregorian");
     }
 
     private void CalendarOption_Click(object sender, RoutedEventArgs e)
@@ -1202,9 +1463,9 @@ public partial class MainWindow : Window
         if (CustomLists.Any(x =>
                 x.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
         {
-            MessageBox.Show(
-                "A list with this name already exists.",
-                "Simple Reminders",
+            ShowLocalizedMessageBox(
+                T("A list with this name already exists."),
+                T("Simple Reminders"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
 
@@ -1241,9 +1502,13 @@ public partial class MainWindow : Window
             return;
         }
 
-        var result = MessageBox.Show(
-            $"Delete the list \"{list.Name}\"? Reminders inside it will be kept in All Reminders.",
-            "Delete List",
+        var deleteListMessage = IsPersianLanguage
+            ? $"فهرست «{list.Name}» حذف شود؟ یادآورهای داخل آن به «همهٔ یادآورها» منتقل می‌شوند."
+            : $"Delete the list \\"{list.Name}\\"? Reminders inside it will be kept in All Reminders.";
+
+        var result = ShowLocalizedMessageBox(
+            deleteListMessage,
+            T("Delete List"),
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
 
@@ -1267,7 +1532,7 @@ public partial class MainWindow : Window
         {
             _selectedListId = null;
             ListsList.SelectedIndex = 0;
-            PageTitleText.Text = "All Reminders";
+            PageTitleText.Text = T("All Reminders");
         }
 
         RefreshView();
@@ -1278,7 +1543,7 @@ public partial class MainWindow : Window
         if (ListsList.SelectedIndex == 0)
         {
             _selectedListId = null;
-            PageTitleText.Text = "All Reminders";
+            PageTitleText.Text = T("All Reminders");
             CustomListsList.SelectedItem = null;
             ShowRemindersView();
             RefreshView();
@@ -1328,7 +1593,7 @@ public partial class MainWindow : Window
     }
     private void SaveAll()
     {
-        _storage.Save(Reminders, CustomLists, _selectedThemeId, _selectedCalendarSystemId);
+        _storage.Save(Reminders, CustomLists, _selectedThemeId, _selectedCalendarSystemId, _selectedLanguageId);
     }
 
     private sealed record ThemePalette(
