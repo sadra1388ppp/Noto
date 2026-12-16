@@ -2346,11 +2346,6 @@
                         </ScrollViewer>
                     </Grid>
 
-                </Grid>
-            </Border>
-        </Grid>
-
-
                     <!-- Language picker -->
                     <Grid x:Name="LanguagePickerPanel" Visibility="Collapsed">
                         <Grid.RowDefinitions>
@@ -2429,6 +2424,10 @@
                             </Grid>
                         </ScrollViewer>
                     </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
         <!-- Completion Confirmation -->
         <Grid x:Name="CompletionConfirmationOverlay"
               Grid.Row="1"
