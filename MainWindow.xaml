@@ -1985,7 +1985,59 @@
                             </Grid>
                         </Button>
 
+                        <Button x:Name="AboutSettingsEntryButton"
+                                Click="OpenAbout_Click"
+                                Style="{StaticResource SettingsEntryButtonStyle}"
+                                ToolTip="About Noto">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="54"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="18"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="44" Height="44"
+                                        Background="{DynamicResource AccentSoftBrush}"
+                                        CornerRadius="12"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="i" FontSize="20" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock x:Name="AboutSettingsTitleText" Text="About"
+                                               FontSize="15" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                    <TextBlock x:Name="AboutSettingsDescriptionText" Text="Learn more about Noto."
+                                               FontSize="12" Foreground="{DynamicResource MutedTextBrush}"
+                                               Margin="0,3,0,0"/>
+                                </StackPanel>
+                                <TextBlock Grid.Column="2" Text="›" FontSize="25"
+                                           Foreground="{DynamicResource MutedTextBrush}"
+                                           VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                            </Grid>
+                        </Button>
                     </StackPanel>
+
+                    <!-- About -->
+                    <Grid x:Name="AboutPickerPanel" Visibility="Collapsed">
+                        <StackPanel>
+                            <Button Content="‹  Settings"
+                                    Click="BackToSettings_Click"
+                                    Style="{StaticResource SidebarCommandButtonStyle}"
+                                    Padding="9,6"
+                                    HorizontalAlignment="Left"
+                                    Margin="0,0,0,18"/>
+                            <TextBlock x:Name="AboutPickerTitleText" Text="About Noto"
+                                       FontSize="22" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock x:Name="AboutDescriptionText"
+                                       Text="Noto helps you keep everyday tasks in one place."
+                                       FontSize="13" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource MutedTextBrush}"
+                                       Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Grid>
+
                     <!-- Theme picker -->
                     <Grid x:Name="ThemePickerPanel" Visibility="Collapsed">
                         <Grid.RowDefinitions>
@@ -2030,7 +2082,7 @@
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
 
-                                <Button x:Name="ThemeCardProfessional"
+                                <Button x:Name="ThemeCardGraphite"
                                         Grid.Row="0" Grid.Column="0"
                                         Margin="0,0,7,7"
                                         Tag="professional-light"
@@ -2068,8 +2120,8 @@
                                 </Button>
 
                                 <Button x:Name="ThemeCardGraphite"
-                                        Grid.Row="0" Grid.Column="1"
-                                        Margin="4,0"
+                                        Grid.Row="0" Grid.Column="0"
+                                        Margin="0,0,7,7"
                                         Tag="graphite-dark"
                                         Click="ThemeOption_Click"
                                         Style="{StaticResource ThemeOptionButtonStyle}">
@@ -2085,7 +2137,7 @@
                                                 CornerRadius="8"
                                                 VerticalAlignment="Center">
                                             <Border Width="9" Height="20"
-                                                    Background="#88A9F5"
+                                                    Background="#E879A9"
                                                     CornerRadius="3"
                                                     HorizontalAlignment="Left"
                                                     VerticalAlignment="Center"
@@ -2105,8 +2157,8 @@
                                 </Button>
 
                                 <Button x:Name="ThemeCardRose"
-                                        Grid.Row="0" Grid.Column="2"
-                                        Margin="7,0,0,7"
+                                        Grid.Row="0" Grid.Column="1"
+                                        Margin="4,0"
                                         Tag="rose-quartz"
                                         Click="ThemeOption_Click"
                                         Style="{StaticResource ThemeOptionButtonStyle}">
@@ -2141,46 +2193,9 @@
                                     </Grid>
                                 </Button>
 
-                                <Button x:Name="ThemeCardIndigo"
-                                        Grid.Row="1" Grid.Column="0"
-                                        Margin="0,7,7,0"
-                                        Tag="midnight-indigo"
-                                        Click="ThemeOption_Click"
-                                        Style="{StaticResource ThemeOptionButtonStyle}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="39"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Border Width="31" Height="31"
-                                                Background="#17172D"
-                                                BorderBrush="#3A3A62"
-                                                BorderThickness="1"
-                                                CornerRadius="8"
-                                                VerticalAlignment="Center">
-                                            <Border Width="9" Height="20"
-                                                    Background="#A6A1FF"
-                                                    CornerRadius="3"
-                                                    HorizontalAlignment="Left"
-                                                    VerticalAlignment="Center"
-                                                    Margin="5,0,0,0"/>
-                                        </Border>
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock Text="Midnight Indigo"
-                                                       FontSize="13"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                            <TextBlock Text="Deep indigo tones"
-                                                       FontSize="11"
-                                                       Foreground="{DynamicResource MutedTextBrush}"
-                                                       Margin="0,3,0,0"/>
-                                        </StackPanel>
-                                    </Grid>
-                                </Button>
-
                                 <Button x:Name="ThemeCardSand"
-                                        Grid.Row="1" Grid.Column="1"
-                                        Margin="4,7"
+                                        Grid.Row="0" Grid.Column="2"
+                                        Margin="7,0,0,7"
                                         Tag="warm-sand"
                                         Click="ThemeOption_Click"
                                         Style="{StaticResource ThemeOptionButtonStyle}">
