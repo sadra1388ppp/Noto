@@ -150,11 +150,27 @@ public static class LanguageService
         var culture = CultureInfo.GetCultureInfo(persian ? "fa-IR" : "en-US");
         Thread.CurrentThread.CurrentCulture = culture;
         Thread.CurrentThread.CurrentUICulture = culture;
-        ApplyNode(root, persian, culture, new HashSet<DependencyObject>());
+
+        var direction = persian ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        var language = XmlLanguage.GetLanguage(culture.IetfLanguageTag);
+
+        if (root is FrameworkElement rootElement)
+        {
+            rootElement.FlowDirection = direction;
+            rootElement.Language = language;
+        }
+        else if (root is FrameworkContentElement rootContentElement)
+        {
+            rootContentElement.FlowDirection = direction;
+            rootContentElement.Language = language;
+        }
+
+        ApplyNode(root, root, persian, culture, new HashSet<DependencyObject>());
     }
 
     private static void ApplyNode(
         DependencyObject node,
+        DependencyObject root,
         bool persian,
         CultureInfo culture,
         HashSet<DependencyObject> visited)
@@ -164,14 +180,16 @@ public static class LanguageService
             return;
         }
 
-        var direction = persian ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
-        var language = XmlLanguage.GetLanguage(culture.IetfLanguageTag);
         var state = OriginalTexts.GetValue(node, _ => new OriginalText());
 
         if (node is FrameworkElement element)
         {
-            element.FlowDirection = direction;
-            element.Language = language;
+            if (!ReferenceEquals(node, root))
+            {
+                element.ClearValue(FrameworkElement.FlowDirectionProperty);
+                element.ClearValue(FrameworkElement.LanguageProperty);
+            }
+
             if (!BindingOperations.IsDataBound(element, FrameworkElement.ToolTipProperty))
             {
                 if (!state.ToolTipCaptured)
@@ -187,7 +205,11 @@ public static class LanguageService
         }
         else if (node is FrameworkContentElement contentElement)
         {
-            contentElement.Language = language;
+            if (!ReferenceEquals(node, root))
+            {
+                contentElement.ClearValue(FrameworkContentElement.FlowDirectionProperty);
+                contentElement.ClearValue(FrameworkContentElement.LanguageProperty);
+            }
         }
 
         if (node is TextBlock textBlock)
@@ -230,10 +252,10 @@ public static class LanguageService
             textBox.TextAlignment = persian ? TextAlignment.Right : TextAlignment.Left;
         }
 
-        if (node is Control control &&
-            control.HorizontalContentAlignment is HorizontalAlignment.Left or HorizontalAlignment.Right)
+        if (node is ButtonBase button &&
+            button.HorizontalContentAlignment is HorizontalAlignment.Left or HorizontalAlignment.Right)
         {
-            control.HorizontalContentAlignment = persian ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+            button.HorizontalContentAlignment = persian ? HorizontalAlignment.Right : HorizontalAlignment.Left;
         }
 
         if (node is ContentControl contentControl &&
@@ -273,7 +295,7 @@ public static class LanguageService
 
         if (node is Popup popup && popup.Child is DependencyObject popupChild)
         {
-            ApplyNode(popupChild, persian, culture, visited);
+            ApplyNode(popupChild, root, persian, culture, visited);
         }
 
         if (node is Visual or Visual3D)
@@ -281,7 +303,7 @@ public static class LanguageService
             var childCount = VisualTreeHelper.GetChildrenCount(node);
             for (var index = 0; index < childCount; index++)
             {
-                ApplyNode(VisualTreeHelper.GetChild(node, index), persian, culture, visited);
+                ApplyNode(VisualTreeHelper.GetChild(node, index), root, persian, culture, visited);
             }
         }
 
@@ -289,7 +311,7 @@ public static class LanguageService
         {
             foreach (var child in LogicalTreeHelper.GetChildren(node).OfType<DependencyObject>())
             {
-                ApplyNode(child, persian, culture, visited);
+                ApplyNode(child, root, persian, culture, visited);
             }
         }
         catch (InvalidOperationException)
