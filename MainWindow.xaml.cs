@@ -19,7 +19,20 @@ public partial class MainWindow : Window
     private readonly ReminderStorage _storage = new();
     private readonly ICollectionView _reminderView;
     private const string DefaultThemeId = "warm-sand";
+    private const string DefaultCalendarSystemId = "gregorian";
     private string _selectedThemeId = DefaultThemeId;
+    private string _selectedCalendarSystemId = DefaultCalendarSystemId;
+    private static readonly PersianCalendar PersianCalendarInstance = new();
+    private static readonly string[] PersianMonthNames =
+    [
+        "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+        "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"
+    ];
+    private static readonly string[] PersianWeekdayHeaders = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
+    private static readonly string[] PersianWeekdayNames =
+    [
+        "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"
+    ];
 
     public ObservableCollection<Reminder> Reminders { get; } = [];
     public ObservableCollection<ReminderList> CustomLists { get; } = [];
@@ -71,8 +84,11 @@ public partial class MainWindow : Window
         _reminderView.Filter = FilterReminder;
 
         LoadData();
+        _calendarMonth = GetCalendarMonthStart(DateTime.Today);
         ApplyTheme(_selectedThemeId);
         RefreshThemeCardSelection();
+        RefreshCalendarCardSelection();
+        UpdateCurrentCalendarLabel();
 
         ReminderList.ItemsSource = _reminderView;
         CustomListsList.ItemsSource = CustomLists;
@@ -96,6 +112,12 @@ public partial class MainWindow : Window
             ? DefaultThemeId
             : storedThemeId!;
 
+        var storedCalendarSystem = data.CalendarSystem;
+        var shouldUseDefaultCalendar = !IsSupportedCalendarSystem(storedCalendarSystem);
+        _selectedCalendarSystemId = shouldUseDefaultCalendar
+            ? DefaultCalendarSystemId
+            : storedCalendarSystem!;
+
         foreach (var reminder in data.Reminders)
         {
             AddReminderToCollection(reminder);
@@ -106,7 +128,7 @@ public partial class MainWindow : Window
             CustomLists.Add(list);
         }
 
-        if (shouldUseNewDefault)
+        if (shouldUseNewDefault || shouldUseDefaultCalendar)
         {
             SaveAll();
         }
@@ -120,7 +142,7 @@ public partial class MainWindow : Window
 
     private void Reminder_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        _storage.Save(Reminders, CustomLists, _selectedThemeId);
+        _storage.Save(Reminders, CustomLists, _selectedThemeId, _selectedCalendarSystemId);
 
         if (e.PropertyName == nameof(Reminder.IsCompleted) ||
             e.PropertyName == nameof(Reminder.DueDate))
@@ -176,18 +198,171 @@ public partial class MainWindow : Window
             : Visibility.Collapsed;
     }
 
+    private bool IsPersianCalendarSelected =>
+        string.Equals(_selectedCalendarSystemId, "persian", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsSupportedCalendarSystem(string? calendarSystemId) =>
+        string.Equals(calendarSystemId, "gregorian", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(calendarSystemId, "persian", StringComparison.OrdinalIgnoreCase);
+
+    private DateTime GetCalendarMonthStart(DateTime date)
+    {
+        if (!IsPersianCalendarSelected)
+        {
+            return new DateTime(date.Year, date.Month, 1);
+        }
+
+        return PersianCalendarInstance.ToDateTime(
+            PersianCalendarInstance.GetYear(date),
+            PersianCalendarInstance.GetMonth(date),
+            1, 0, 0, 0, 0).Date;
+    }
+
+    private DateTime AddCalendarMonths(DateTime monthStart, int amount)
+    {
+        return IsPersianCalendarSelected
+            ? PersianCalendarInstance.AddMonths(monthStart, amount).Date
+            : monthStart.AddMonths(amount);
+    }
+
+    private bool IsInDisplayedCalendarMonth(DateTime date, DateTime monthStart)
+    {
+        if (IsPersianCalendarSelected)
+        {
+            return PersianCalendarInstance.GetYear(date) == PersianCalendarInstance.GetYear(monthStart) &&
+                   PersianCalendarInstance.GetMonth(date) == PersianCalendarInstance.GetMonth(monthStart);
+        }
+
+        return date.Year == monthStart.Year && date.Month == monthStart.Month;
+    }
+
+    private string FormatCalendarMonth(DateTime date)
+    {
+        if (IsPersianCalendarSelected)
+        {
+            var monthName = PersianMonthNames[PersianCalendarInstance.GetMonth(date) - 1];
+            var year = ToPersianDigits(PersianCalendarInstance.GetYear(date).ToString(CultureInfo.InvariantCulture));
+            return $"{monthName} {year}";
+        }
+
+        return date.ToString("MMMM yyyy", CultureInfo.GetCultureInfo("en-US"));
+    }
+
+    private string FormatCalendarDayNumber(DateTime date)
+    {
+        var day = IsPersianCalendarSelected
+            ? PersianCalendarInstance.GetDayOfMonth(date)
+            : date.Day;
+        var value = day.ToString(CultureInfo.InvariantCulture);
+        return IsPersianCalendarSelected ? ToPersianDigits(value) : value;
+    }
+
+    private string FormatCalendarSelectedDate(DateTime date)
+    {
+        if (date.Date == DateTime.Today)
+        {
+            return "Today";
+        }
+
+        if (IsPersianCalendarSelected)
+        {
+            var weekday = PersianWeekdayNames[(int)date.DayOfWeek];
+            var day = ToPersianDigits(PersianCalendarInstance.GetDayOfMonth(date).ToString(CultureInfo.InvariantCulture));
+            var month = PersianMonthNames[PersianCalendarInstance.GetMonth(date) - 1];
+            var year = ToPersianDigits(PersianCalendarInstance.GetYear(date).ToString(CultureInfo.InvariantCulture));
+            return $"{weekday}، {day} {month} {year}";
+        }
+
+        return date.ToString("dddd, MMM d", CultureInfo.GetCultureInfo("en-US"));
+    }
+
+    private string FormatCalendarTooltip(DateTime date)
+    {
+        if (IsPersianCalendarSelected)
+        {
+            var weekday = PersianWeekdayNames[(int)date.DayOfWeek];
+            var day = ToPersianDigits(PersianCalendarInstance.GetDayOfMonth(date).ToString(CultureInfo.InvariantCulture));
+            var month = PersianMonthNames[PersianCalendarInstance.GetMonth(date) - 1];
+            var year = ToPersianDigits(PersianCalendarInstance.GetYear(date).ToString(CultureInfo.InvariantCulture));
+            return $"{weekday}، {day} {month} {year}";
+        }
+
+        return date.ToString("dddd, MMMM d, yyyy", CultureInfo.GetCultureInfo("en-US"));
+    }
+
+    private static string ToPersianDigits(string value)
+    {
+        return value
+            .Replace('0', '۰')
+            .Replace('1', '۱')
+            .Replace('2', '۲')
+            .Replace('3', '۳')
+            .Replace('4', '۴')
+            .Replace('5', '۵')
+            .Replace('6', '۶')
+            .Replace('7', '۷')
+            .Replace('8', '۸')
+            .Replace('9', '۹');
+    }
+
+    private void RefreshCalendarWeekdayHeaders()
+    {
+        if (IsPersianCalendarSelected)
+        {
+            CalendarWeekdaySaturday.Text = PersianWeekdayHeaders[0];
+            CalendarWeekdaySunday.Text = PersianWeekdayHeaders[1];
+            CalendarWeekdayMonday.Text = PersianWeekdayHeaders[2];
+            CalendarWeekdayTuesday.Text = PersianWeekdayHeaders[3];
+            CalendarWeekdayWednesday.Text = PersianWeekdayHeaders[4];
+            CalendarWeekdayThursday.Text = PersianWeekdayHeaders[5];
+            CalendarWeekdayFriday.Text = PersianWeekdayHeaders[6];
+        }
+        else
+        {
+            CalendarWeekdaySunday.Text = "SUN";
+            CalendarWeekdayMonday.Text = "MON";
+            CalendarWeekdayTuesday.Text = "TUE";
+            CalendarWeekdayWednesday.Text = "WED";
+            CalendarWeekdayThursday.Text = "THU";
+            CalendarWeekdayFriday.Text = "FRI";
+            CalendarWeekdaySaturday.Text = "SAT";
+        }
+
+        UIElement[] weekdayOrder = IsPersianCalendarSelected
+            ? [CalendarWeekdaySaturday, CalendarWeekdaySunday, CalendarWeekdayMonday,
+               CalendarWeekdayTuesday, CalendarWeekdayWednesday, CalendarWeekdayThursday,
+               CalendarWeekdayFriday]
+            : [CalendarWeekdaySunday, CalendarWeekdayMonday, CalendarWeekdayTuesday,
+               CalendarWeekdayWednesday, CalendarWeekdayThursday, CalendarWeekdayFriday,
+               CalendarWeekdaySaturday];
+
+        CalendarWeekdayHeadersGrid.Children.Clear();
+        foreach (var weekday in weekdayOrder)
+        {
+            CalendarWeekdayHeadersGrid.Children.Add(weekday);
+        }
+    }
+
     private void RefreshCalendar()
     {
-        CalendarMonthText.Text = _calendarMonth.ToString("MMMM yyyy");
+        var monthStart = GetCalendarMonthStart(_calendarMonth);
+        _calendarMonth = monthStart;
+        var nextMonthStart = AddCalendarMonths(monthStart, 1);
+
+        CalendarMonthText.Text = FormatCalendarMonth(monthStart);
         var monthReminderCount = Reminders.Count(r =>
             r.DueDate.HasValue &&
-            r.DueDate.Value.Year == _calendarMonth.Year &&
-            r.DueDate.Value.Month == _calendarMonth.Month);
+            r.DueDate.Value >= monthStart &&
+            r.DueDate.Value < nextMonthStart);
         CalendarMonthSummaryText.Text =
             $"{monthReminderCount} reminder{(monthReminderCount == 1 ? "" : "s")} scheduled";
+        RefreshCalendarWeekdayHeaders();
         CalendarDaysGrid.Children.Clear();
 
-        var firstVisibleDay = _calendarMonth.AddDays(-(int)_calendarMonth.DayOfWeek);
+        var firstDayOffset = IsPersianCalendarSelected
+            ? ((int)monthStart.DayOfWeek + 1) % 7
+            : (int)monthStart.DayOfWeek;
+        var firstVisibleDay = monthStart.AddDays(-firstDayOffset);
 
         var remindersByDate = Reminders
             .Where(r => r.DueDate.HasValue)
@@ -206,7 +381,7 @@ public partial class MainWindow : Window
             var reminders = remindersByDate.TryGetValue(day.Date, out var dayReminders)
                 ? dayReminders
                 : [];
-            var isCurrentMonth = day.Month == _calendarMonth.Month;
+            var isCurrentMonth = IsInDisplayedCalendarMonth(day, monthStart);
             var isToday = day.Date == DateTime.Today;
             var isSelected = day.Date == _selectedCalendarDate.Date;
 
@@ -229,7 +404,7 @@ public partial class MainWindow : Window
 
             content.Children.Add(new TextBlock
             {
-                Text = day.Day.ToString(),
+                Text = FormatCalendarDayNumber(day),
                 FontSize = 13,
                 FontWeight = isToday || isSelected
                     ? FontWeights.SemiBold
@@ -275,8 +450,8 @@ public partial class MainWindow : Window
                 Focusable = false,
                 Style = (Style)FindResource("CalendarDayButtonStyle"),
                 ToolTip = reminders.Count == 0
-                    ? $"{day:dddd, MMM d}"
-                    : $"{day:dddd, MMM d} • {reminders.Count} reminder{(reminders.Count == 1 ? "" : "s")}"
+                    ? FormatCalendarTooltip(day)
+                    : $"{FormatCalendarTooltip(day)} • {reminders.Count} reminder{(reminders.Count == 1 ? "" : "s")}"
             };
 
             dayButton.Click += (_, _) =>
@@ -299,9 +474,7 @@ public partial class MainWindow : Window
             .ThenBy(r => r.CreatedAt)
             .ToList();
 
-        CalendarSelectedDateText.Text = _selectedCalendarDate.Date == DateTime.Today
-            ? "Today"
-            : _selectedCalendarDate.ToString("dddd, MMM d");
+        CalendarSelectedDateText.Text = FormatCalendarSelectedDate(_selectedCalendarDate);
         CalendarSelectedCountText.Text = reminders.Count.ToString();
         var completedCount = reminders.Count(r => r.IsCompleted);
         var pendingCount = reminders.Count - completedCount;
@@ -321,20 +494,20 @@ public partial class MainWindow : Window
 
     private void CalendarToday_Click(object sender, RoutedEventArgs e)
     {
-        _calendarMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        _calendarMonth = GetCalendarMonthStart(DateTime.Today);
         _selectedCalendarDate = DateTime.Today;
         RefreshCalendar();
     }
 
     private void PreviousMonth_Click(object sender, RoutedEventArgs e)
     {
-        _calendarMonth = _calendarMonth.AddMonths(-1);
+        _calendarMonth = AddCalendarMonths(_calendarMonth, -1);
         RefreshCalendar();
     }
 
     private void NextMonth_Click(object sender, RoutedEventArgs e)
     {
-        _calendarMonth = _calendarMonth.AddMonths(1);
+        _calendarMonth = AddCalendarMonths(_calendarMonth, 1);
         RefreshCalendar();
     }
 
@@ -863,8 +1036,17 @@ public partial class MainWindow : Window
     private void OpenThemes_Click(object sender, RoutedEventArgs e)
     {
         SettingsHomePanel.Visibility = Visibility.Collapsed;
+        CalendarPickerPanel.Visibility = Visibility.Collapsed;
         ThemePickerPanel.Visibility = Visibility.Visible;
         RefreshThemeCardSelection();
+    }
+
+    private void OpenCalendar_Click(object sender, RoutedEventArgs e)
+    {
+        SettingsHomePanel.Visibility = Visibility.Collapsed;
+        ThemePickerPanel.Visibility = Visibility.Collapsed;
+        CalendarPickerPanel.Visibility = Visibility.Visible;
+        RefreshCalendarCardSelection();
     }
 
     private void BackToSettings_Click(object sender, RoutedEventArgs e)
@@ -876,7 +1058,9 @@ public partial class MainWindow : Window
     {
         SettingsHomePanel.Visibility = Visibility.Visible;
         ThemePickerPanel.Visibility = Visibility.Collapsed;
+        CalendarPickerPanel.Visibility = Visibility.Collapsed;
         UpdateCurrentThemeLabel();
+        UpdateCurrentCalendarLabel();
     }
 
     private void UpdateCurrentThemeLabel()
@@ -889,6 +1073,42 @@ public partial class MainWindow : Window
             "warm-sand" => "WARM SAND",
             _ => "PROFESSIONAL LIGHT"
         };
+    }
+
+    private void UpdateCurrentCalendarLabel()
+    {
+        CurrentCalendarText.Text = _selectedCalendarSystemId == "persian" ? "شمسی" : "میلادی";
+    }
+
+    private void CalendarOption_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || button.Tag is not string calendarSystemId ||
+            !IsSupportedCalendarSystem(calendarSystemId))
+        {
+            return;
+        }
+
+        _selectedCalendarSystemId = calendarSystemId;
+        _calendarMonth = GetCalendarMonthStart(DateTime.Today);
+        _selectedCalendarDate = DateTime.Today;
+        RefreshCalendarCardSelection();
+        UpdateCurrentCalendarLabel();
+        RefreshCalendar();
+        SaveAll();
+    }
+
+    private void RefreshCalendarCardSelection()
+    {
+        SetCalendarCardState(CalendarCardGregorian, "gregorian");
+        SetCalendarCardState(CalendarCardPersian, "persian");
+    }
+
+    private void SetCalendarCardState(Button button, string calendarSystemId)
+    {
+        var selected = _selectedCalendarSystemId.Equals(calendarSystemId, StringComparison.OrdinalIgnoreCase);
+        button.BorderBrush = (Brush)FindResource(selected ? "AccentBrush" : "BorderBrush");
+        button.BorderThickness = new Thickness(selected ? 2 : 1);
+        button.Background = (Brush)FindResource(selected ? "AccentSoftBrush" : "SurfaceSoftBrush");
     }
 
     private void ThemeOption_Click(object sender, RoutedEventArgs e)
@@ -1101,14 +1321,14 @@ public partial class MainWindow : Window
         SettingsContentPanel.Visibility = Visibility.Collapsed;
         SetSettingsButtonState(false);
 
-        _calendarMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        _calendarMonth = GetCalendarMonthStart(DateTime.Today);
         _selectedCalendarDate = DateTime.Today;
 
         RefreshCalendar();
     }
     private void SaveAll()
     {
-        _storage.Save(Reminders, CustomLists, _selectedThemeId);
+        _storage.Save(Reminders, CustomLists, _selectedThemeId, _selectedCalendarSystemId);
     }
 
     private sealed record ThemePalette(
