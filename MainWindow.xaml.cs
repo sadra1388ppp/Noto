@@ -242,6 +242,12 @@ public partial class MainWindow : Window
         _selectedLanguageId = LanguageService.NormalizeLanguageId(languageId);
         LanguageService.Apply(this, _selectedLanguageId);
         LanguageService.Apply(DueDatePopup, _selectedLanguageId);
+
+        var selectedList = _selectedListId.HasValue
+            ? CustomLists.FirstOrDefault(list => list.Id == _selectedListId.Value)
+            : null;
+        PageTitleText.Text = selectedList?.Name ?? T("All Reminders");
+
         UpdateCurrentThemeLabel();
         UpdateCurrentCalendarLabel();
         UpdateCurrentLanguageLabel();
