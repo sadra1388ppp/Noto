@@ -259,6 +259,7 @@ public partial class MainWindow : Window
             CalendarMonthNavigationBorder.HorizontalAlignment = HorizontalAlignment.Left;
             CalendarMonthNavigationBorder.VerticalAlignment = VerticalAlignment.Top;
 
+            CalendarMonthDetailsPanel.FlowDirection = FlowDirection.RightToLeft;
             CalendarMonthDetailsPanel.HorizontalAlignment = HorizontalAlignment.Right;
             CalendarMonthDetailsPanel.VerticalAlignment = VerticalAlignment.Top;
             CalendarMonthDetailsPanel.Margin = new Thickness(0);
@@ -268,6 +269,7 @@ public partial class MainWindow : Window
             CalendarMonthNavigationBorder.HorizontalAlignment = HorizontalAlignment.Right;
             CalendarMonthNavigationBorder.VerticalAlignment = VerticalAlignment.Center;
 
+            CalendarMonthDetailsPanel.ClearValue(FrameworkElement.FlowDirectionProperty);
             CalendarMonthDetailsPanel.ClearValue(FrameworkElement.HorizontalAlignmentProperty);
             CalendarMonthDetailsPanel.ClearValue(FrameworkElement.VerticalAlignmentProperty);
             CalendarMonthDetailsPanel.Margin = new Thickness(0);
