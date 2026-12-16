@@ -1077,7 +1077,7 @@ public partial class MainWindow : Window
 
     private void UpdateCurrentCalendarLabel()
     {
-        CurrentCalendarText.Text = _selectedCalendarSystemId == "persian" ? "شمسی" : "میلادی";
+        CurrentCalendarText.Text = _selectedCalendarSystemId == "persian" ? "Persian" : "Gregorian";
     }
 
     private void CalendarOption_Click(object sender, RoutedEventArgs e)

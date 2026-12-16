@@ -1942,7 +1942,7 @@
                                             <Ellipse Width="6" Height="6"
                                                      Fill="{DynamicResource AccentBrush}"
                                                      VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <TextBlock x:Name="CurrentCalendarText" Text="میلادی"
+                                            <TextBlock x:Name="CurrentCalendarText" Text="Gregorian"
                                                        FontSize="10" FontWeight="Bold"
                                                        Foreground="{DynamicResource AccentBrush}"/>
                                         </StackPanel>
@@ -2256,7 +2256,7 @@
                                                        VerticalAlignment="Center"/>
                                         </Border>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock Text="میلادی" FontSize="13" FontWeight="SemiBold"
+                                            <TextBlock Text="Gregorian" FontSize="13" FontWeight="SemiBold"
                                                        Foreground="{DynamicResource PrimaryTextBrush}"/>
                                             <TextBlock Text="Gregorian calendar" FontSize="11"
                                                        Foreground="{DynamicResource MutedTextBrush}"
@@ -2284,7 +2284,7 @@
                                                        VerticalAlignment="Center"/>
                                         </Border>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock Text="شمسی" FontSize="13" FontWeight="SemiBold"
+                                            <TextBlock Text="Persian" FontSize="13" FontWeight="SemiBold"
                                                        Foreground="{DynamicResource PrimaryTextBrush}"/>
                                             <TextBlock Text="Persian (Solar Hijri) calendar" FontSize="11"
                                                        Foreground="{DynamicResource MutedTextBrush}"
