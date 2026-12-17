@@ -1256,11 +1256,7 @@
                                Foreground="{DynamicResource PrimaryTextBrush}"
                                HorizontalAlignment="Stretch"/>
 
-                    <TextBlock Text="Everything you want to remember, in one place."
-                               FontSize="14"
-                               Foreground="{DynamicResource MutedTextBrush}"
-                               HorizontalAlignment="Stretch"
-                               Margin="0,6,0,0"/>
+
                 </StackPanel>
 
             </Grid>
