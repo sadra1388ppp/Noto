@@ -319,7 +319,7 @@ public partial class MainWindow : Window
             DueDatePlaceholderText.FlowDirection = FlowDirection.RightToLeft;
             DueDatePlaceholderText.TextAlignment = TextAlignment.Left;
             DueDatePlaceholderText.HorizontalAlignment = HorizontalAlignment.Left;
-            AddReminderButton.HorizontalContentAlignment = HorizontalAlignment.Left;
+            AddReminderButton.HorizontalContentAlignment = HorizontalAlignment.Center;
             return;
         }
 
