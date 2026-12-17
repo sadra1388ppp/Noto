@@ -1271,7 +1271,8 @@
                     Padding="12"
                     Margin="0,0,0,24">
 
-                <Grid>
+                <Grid x:Name="ReminderEntryGrid"
+                      FlowDirection="LeftToRight">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="190"/>
@@ -1288,7 +1289,8 @@
                              VerticalContentAlignment="Center"
                              ToolTip="Reminder title"/>
 
-                    <Grid Grid.Column="1"
+                    <Grid x:Name="DueDateEntryPanel"
+                          Grid.Column="1"
                           Margin="10,0,10,0">
 
                         <Border Height="46"
