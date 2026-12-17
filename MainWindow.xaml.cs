@@ -301,19 +301,45 @@ public partial class MainWindow : Window
     {
         if (IsPersianLanguage)
         {
+            ReminderEntryGrid.ColumnDefinitions[0].Width = GridLength.Auto;
+            ReminderEntryGrid.ColumnDefinitions[1].Width = new GridLength(190);
+            ReminderEntryGrid.ColumnDefinitions[2].Width = new GridLength(1, GridUnitType.Star);
+
+            Grid.SetColumn(AddReminderButton, 0);
+            Grid.SetColumn(DueDateEntryPanel, 1);
+            Grid.SetColumn(ReminderInput, 2);
+
             ReminderSectionHeadingText.TextAlignment = TextAlignment.Left;
             ReminderSectionHeadingText.HorizontalAlignment = HorizontalAlignment.Left;
+
+            ReminderInput.FlowDirection = FlowDirection.RightToLeft;
+            ReminderInput.TextAlignment = TextAlignment.Right;
+            DueDateInput.FlowDirection = FlowDirection.LeftToRight;
             DueDateInput.TextAlignment = TextAlignment.Left;
+            DueDatePlaceholderText.FlowDirection = FlowDirection.RightToLeft;
             DueDatePlaceholderText.TextAlignment = TextAlignment.Left;
             DueDatePlaceholderText.HorizontalAlignment = HorizontalAlignment.Left;
             AddReminderButton.HorizontalContentAlignment = HorizontalAlignment.Left;
             return;
         }
 
+        ReminderEntryGrid.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
+        ReminderEntryGrid.ColumnDefinitions[1].Width = new GridLength(190);
+        ReminderEntryGrid.ColumnDefinitions[2].Width = GridLength.Auto;
+
+        Grid.SetColumn(ReminderInput, 0);
+        Grid.SetColumn(DueDateEntryPanel, 1);
+        Grid.SetColumn(AddReminderButton, 2);
+
         ReminderSectionHeadingText.ClearValue(TextBlock.TextAlignmentProperty);
         ReminderSectionHeadingText.ClearValue(FrameworkElement.HorizontalAlignmentProperty);
-        DueDateInput.ClearValue(TextBox.TextAlignmentProperty);
-        DueDatePlaceholderText.ClearValue(TextBlock.TextAlignmentProperty);
+
+        ReminderInput.FlowDirection = FlowDirection.LeftToRight;
+        ReminderInput.TextAlignment = TextAlignment.Left;
+        DueDateInput.FlowDirection = FlowDirection.LeftToRight;
+        DueDateInput.TextAlignment = TextAlignment.Left;
+        DueDatePlaceholderText.FlowDirection = FlowDirection.LeftToRight;
+        DueDatePlaceholderText.TextAlignment = TextAlignment.Left;
         DueDatePlaceholderText.ClearValue(FrameworkElement.HorizontalAlignmentProperty);
         AddReminderButton.ClearValue(Control.HorizontalContentAlignmentProperty);
     }
