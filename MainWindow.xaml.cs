@@ -234,6 +234,7 @@ public partial class MainWindow : Window
         _selectedLanguageId = LanguageService.NormalizeLanguageId(languageId);
         LanguageService.Apply(this, _selectedLanguageId);
         LanguageService.Apply(DueDatePopup, _selectedLanguageId);
+        UpdateSidebarLayout();
         UpdateCalendarNavigationLayout();
 
         var selectedList = _selectedListId.HasValue
@@ -254,6 +255,45 @@ public partial class MainWindow : Window
             ? HorizontalAlignment.Left
             : HorizontalAlignment.Stretch;
         PageTitleText.TextAlignment = TextAlignment.Left;
+    }
+
+    private void UpdateSidebarLayout()
+    {
+        if (!IsPersianLanguage)
+        {
+            return;
+        }
+
+        foreach (var textBlock in FindVisualChildren<TextBlock>(SidebarPanel))
+        {
+            textBlock.TextAlignment = TextAlignment.Left;
+        }
+
+        foreach (var button in FindVisualChildren<Button>(SidebarPanel))
+        {
+            button.HorizontalContentAlignment = HorizontalAlignment.Left;
+        }
+    }
+
+    private static IEnumerable<T> FindVisualChildren<T>(DependencyObject parent)
+        where T : DependencyObject
+    {
+        var childCount = VisualTreeHelper.GetChildrenCount(parent);
+
+        for (var index = 0; index < childCount; index++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, index);
+
+            if (child is T typedChild)
+            {
+                yield return typedChild;
+            }
+
+            foreach (var descendant in FindVisualChildren<T>(child))
+            {
+                yield return descendant;
+            }
+        }
     }
 
     private void UpdateCalendarNavigationLayout()
