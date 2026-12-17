@@ -233,6 +233,7 @@ public partial class MainWindow : Window
     {
         _selectedLanguageId = LanguageService.NormalizeLanguageId(languageId);
         LanguageService.Apply(this, _selectedLanguageId);
+        UpdateSettingsLayout();
         LanguageService.Apply(DueDatePopup, _selectedLanguageId);
         UpdateSidebarLayout();
         UpdateReminderEntryLayout();
@@ -248,6 +249,11 @@ public partial class MainWindow : Window
         UpdateCurrentCalendarLabel();
         UpdateCurrentLanguageLabel();
         RefreshLanguageCardSelection();
+    }
+
+    private void UpdateSettingsLayout()
+    {
+        SettingsContentPanel.FlowDirection = FlowDirection.LeftToRight;
     }
 
     private void UpdatePageTitleLayout()
