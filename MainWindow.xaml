@@ -2361,7 +2361,8 @@
                     </Grid>
 
                     <!-- Language picker -->
-                    <Grid x:Name="LanguagePickerPanel" Visibility="Collapsed">
+                    <Grid x:Name="LanguagePickerPanel" Visibility="Collapsed"
+                          FlowDirection="LeftToRight">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
@@ -2384,8 +2385,8 @@
                             </StackPanel>
                         </Grid>
                         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                            <WrapPanel Orientation="Horizontal" HorizontalAlignment="Stretch">
-                                <Button x:Name="LanguageCardEnglish" Width="250" Margin="0,0,10,10"
+                            <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch">
+                                <Button x:Name="LanguageCardEnglish" HorizontalAlignment="Stretch" Margin="0,0,0,10"
                                         Tag="en" Click="LanguageOption_Click"
                                         Style="{StaticResource ThemeOptionButtonStyle}">
                                     <Grid>
@@ -2431,7 +2432,7 @@
                                         </StackPanel>
                                     </Grid>
                                 </Button>
-                            </WrapPanel>
+                            </StackPanel>
                         </ScrollViewer>
                     </Grid>
                 </Grid>
