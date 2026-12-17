@@ -432,7 +432,7 @@
                     <ControlTemplate TargetType="Button">
                         <Border Background="{TemplateBinding Background}"
                                 CornerRadius="9">
-                            <ContentPresenter HorizontalAlignment="Center"
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalAlignment="Center"/>
                         </Border>
                     </ControlTemplate>
@@ -1410,7 +1410,8 @@
                         </Popup>
                     </Grid>
 
-                    <Button Grid.Column="2"
+                    <Button x:Name="AddReminderButton"
+                            Grid.Column="2"
                             Content="Add Reminder"
                             Width="125"
                             Height="46"
@@ -1432,7 +1433,8 @@
                 <Grid Grid.Row="0"
                       Margin="2,0,2,10">
 
-                    <TextBlock Text="Reminders"
+                    <TextBlock x:Name="ReminderSectionHeadingText"
+                               Text="Reminders"
                                FontSize="18"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource PrimaryTextBrush}"/>
