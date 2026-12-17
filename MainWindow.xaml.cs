@@ -240,11 +240,20 @@ public partial class MainWindow : Window
             ? CustomLists.FirstOrDefault(list => list.Id == _selectedListId.Value)
             : null;
         PageTitleText.Text = selectedList?.Name ?? T("All Reminders");
+        UpdatePageTitleLayout();
 
         UpdateCurrentThemeLabel();
         UpdateCurrentCalendarLabel();
         UpdateCurrentLanguageLabel();
         RefreshLanguageCardSelection();
+    }
+
+    private void UpdatePageTitleLayout()
+    {
+        PageTitleText.HorizontalAlignment = IsPersianLanguage
+            ? HorizontalAlignment.Left
+            : HorizontalAlignment.Stretch;
+        PageTitleText.TextAlignment = TextAlignment.Left;
     }
 
     private void UpdateCalendarNavigationLayout()
