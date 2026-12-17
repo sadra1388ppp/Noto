@@ -235,6 +235,7 @@ public partial class MainWindow : Window
         LanguageService.Apply(this, _selectedLanguageId);
         LanguageService.Apply(DueDatePopup, _selectedLanguageId);
         UpdateSidebarLayout();
+        UpdateReminderEntryLayout();
         UpdateCalendarNavigationLayout();
 
         var selectedList = _selectedListId.HasValue
@@ -294,6 +295,27 @@ public partial class MainWindow : Window
                 yield return descendant;
             }
         }
+    }
+
+    private void UpdateReminderEntryLayout()
+    {
+        if (IsPersianLanguage)
+        {
+            ReminderSectionHeadingText.TextAlignment = TextAlignment.Left;
+            ReminderSectionHeadingText.HorizontalAlignment = HorizontalAlignment.Left;
+            DueDateInput.TextAlignment = TextAlignment.Left;
+            DueDatePlaceholderText.TextAlignment = TextAlignment.Left;
+            DueDatePlaceholderText.HorizontalAlignment = HorizontalAlignment.Left;
+            AddReminderButton.HorizontalContentAlignment = HorizontalAlignment.Left;
+            return;
+        }
+
+        ReminderSectionHeadingText.ClearValue(TextBlock.TextAlignmentProperty);
+        ReminderSectionHeadingText.ClearValue(FrameworkElement.HorizontalAlignmentProperty);
+        DueDateInput.ClearValue(TextBox.TextAlignmentProperty);
+        DueDatePlaceholderText.ClearValue(TextBlock.TextAlignmentProperty);
+        DueDatePlaceholderText.ClearValue(FrameworkElement.HorizontalAlignmentProperty);
+        AddReminderButton.ClearValue(Control.HorizontalContentAlignmentProperty);
     }
 
     private void UpdateCalendarNavigationLayout()
