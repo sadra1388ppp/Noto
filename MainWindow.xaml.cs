@@ -27,8 +27,10 @@ public partial class MainWindow : Window
     private string _selectedThemeId = DefaultThemeId;
     private string _selectedCalendarSystemId = DefaultCalendarSystemId;
     private string _selectedLanguageId = DefaultLanguageId;
-    private string _selectedAlarmSoundId = "aurora";
-    private static readonly string[] AlarmSoundIds = ["aurora", "pulse", "digital", "bloom", "orbit", "signal"];
+    private string _selectedNotificationSoundId = "aurora";
+    private string _selectedAlarmSoundId = "grand";
+    private static readonly string[] NotificationSoundIds = ["aurora", "pulse", "digital", "bloom", "orbit", "signal"];
+    private static readonly string[] AlarmSoundIds = ["grand", "classic", "serene", "crescendo", "celeste", "deep"];
     private readonly AlarmSoundLibrary _alarmSoundLibrary = new();
     private static readonly PersianCalendar PersianCalendarInstance = new();
     private static readonly string[] PersianMonthNames =
@@ -72,7 +74,7 @@ public partial class MainWindow : Window
     };
     private readonly DispatcherTimer _alarmSoundTimer = new()
     {
-        Interval = TimeSpan.FromMilliseconds(1900)
+        Interval = TimeSpan.FromMilliseconds(7600)
     };
     private readonly HashSet<Guid> _ringingAlarmIds = [];
     private Window? _alarmWindow;
@@ -181,9 +183,16 @@ public partial class MainWindow : Window
             ? DefaultLanguageId
             : storedLanguageId!;
 
+        _selectedNotificationSoundId =
+            NotificationSoundIds.Contains(data.NotificationSoundId, StringComparer.OrdinalIgnoreCase)
+                ? data.NotificationSoundId!
+                : NotificationSoundIds.Contains(data.AlarmSoundId, StringComparer.OrdinalIgnoreCase)
+                    ? data.AlarmSoundId
+                    : "aurora";
+
         _selectedAlarmSoundId = AlarmSoundIds.Contains(data.AlarmSoundId, StringComparer.OrdinalIgnoreCase)
             ? data.AlarmSoundId
-            : "aurora";
+            : "grand";
 
         foreach (var reminder in data.Reminders)
         {
@@ -196,6 +205,7 @@ public partial class MainWindow : Window
         }
 
         if (shouldUseNewDefault || shouldUseDefaultCalendar || shouldUseDefaultLanguage ||
+            !NotificationSoundIds.Contains(data.NotificationSoundId, StringComparer.OrdinalIgnoreCase) ||
             !AlarmSoundIds.Contains(data.AlarmSoundId, StringComparer.OrdinalIgnoreCase))
         {
             SaveAll();
@@ -251,7 +261,8 @@ public partial class MainWindow : Window
             }
         }
 
-        _storage.Save(Reminders, CustomLists, _selectedThemeId, _selectedCalendarSystemId, _selectedLanguageId, _selectedAlarmSoundId);
+        _storage.Save(Reminders, CustomLists, _selectedThemeId, _selectedCalendarSystemId, _selectedLanguageId,
+            _selectedNotificationSoundId, _selectedAlarmSoundId);
 
         if (e.PropertyName == nameof(Reminder.IsCompleted) ||
             e.PropertyName == nameof(Reminder.DueDate) ||
@@ -337,6 +348,7 @@ public partial class MainWindow : Window
         UpdateCurrentThemeLabel();
         UpdateCurrentCalendarLabel();
         UpdateCurrentLanguageLabel();
+        UpdateCurrentNotificationSoundLabel();
         UpdateCurrentAlarmSoundLabel();
         RefreshLanguageCardSelection();
     }
@@ -641,12 +653,12 @@ public partial class MainWindow : Window
             return;
         }
 
-        _alarmSoundLibrary.Play(_selectedAlarmSoundId);
+        _alarmSoundLibrary.PlayAlarm(_selectedAlarmSoundId);
     }
 
     private void PlaySelectedAlarmSound()
     {
-        _alarmSoundLibrary.Play(_selectedAlarmSoundId);
+        _alarmSoundLibrary.PlayAlarm(_selectedAlarmSoundId);
     }
 
     private void RefreshAlarmWindow()
@@ -961,6 +973,8 @@ public partial class MainWindow : Window
 
     private void ShowDesktopNotification(Reminder reminder, int minutesBefore)
     {
+        _alarmSoundLibrary.PlayNotification(_selectedNotificationSoundId);
+
         var message = minutesBefore == 0
             ? T("Your reminder is due now.")
             : IsPersianLanguage
@@ -2431,6 +2445,7 @@ public partial class MainWindow : Window
         CalendarPickerPanel.Visibility = Visibility.Collapsed;
         LanguagePickerPanel.Visibility = Visibility.Collapsed;
         AlarmPickerPanel.Visibility = Visibility.Collapsed;
+        NotificationPickerPanel.Visibility = Visibility.Collapsed;
         ThemePickerPanel.Visibility = Visibility.Visible;
         RefreshThemeCardSelection();
     }
@@ -2441,6 +2456,7 @@ public partial class MainWindow : Window
         ThemePickerPanel.Visibility = Visibility.Collapsed;
         LanguagePickerPanel.Visibility = Visibility.Collapsed;
         AlarmPickerPanel.Visibility = Visibility.Collapsed;
+        NotificationPickerPanel.Visibility = Visibility.Collapsed;
         CalendarPickerPanel.Visibility = Visibility.Visible;
         RefreshCalendarCardSelection();
     }
@@ -2451,9 +2467,46 @@ public partial class MainWindow : Window
         ThemePickerPanel.Visibility = Visibility.Collapsed;
         CalendarPickerPanel.Visibility = Visibility.Collapsed;
         AlarmPickerPanel.Visibility = Visibility.Collapsed;
+        NotificationPickerPanel.Visibility = Visibility.Collapsed;
         LanguagePickerPanel.Visibility = Visibility.Visible;
         UpdateLanguagePickerLayout();
         RefreshLanguageCardSelection();
+    }
+
+    private void OpenNotificationSettings_Click(object sender, RoutedEventArgs e)
+    {
+        SettingsHomePanel.Visibility = Visibility.Collapsed;
+        ThemePickerPanel.Visibility = Visibility.Collapsed;
+        CalendarPickerPanel.Visibility = Visibility.Collapsed;
+        LanguagePickerPanel.Visibility = Visibility.Collapsed;
+        AlarmPickerPanel.Visibility = Visibility.Collapsed;
+        NotificationPickerPanel.Visibility = Visibility.Visible;
+        RefreshNotificationSoundSelection();
+    }
+
+    private void NotificationSoundOption_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || button.Tag is not string soundId ||
+            !NotificationSoundIds.Contains(soundId, StringComparer.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _selectedNotificationSoundId = soundId;
+        RefreshNotificationSoundSelection();
+        UpdateCurrentNotificationSoundLabel();
+        SaveAll();
+        _alarmSoundLibrary.PlayNotification(_selectedNotificationSoundId);
+    }
+
+    private void RefreshNotificationSoundSelection()
+    {
+        SetSoundCardState(NotificationSoundAuroraCard, _selectedNotificationSoundId, "aurora");
+        SetSoundCardState(NotificationSoundPulseCard, _selectedNotificationSoundId, "pulse");
+        SetSoundCardState(NotificationSoundDigitalCard, _selectedNotificationSoundId, "digital");
+        SetSoundCardState(NotificationSoundBloomCard, _selectedNotificationSoundId, "bloom");
+        SetSoundCardState(NotificationSoundOrbitCard, _selectedNotificationSoundId, "orbit");
+        SetSoundCardState(NotificationSoundSignalCard, _selectedNotificationSoundId, "signal");
     }
 
     private void OpenAlarmSettings_Click(object sender, RoutedEventArgs e)
@@ -2462,6 +2515,7 @@ public partial class MainWindow : Window
         ThemePickerPanel.Visibility = Visibility.Collapsed;
         CalendarPickerPanel.Visibility = Visibility.Collapsed;
         LanguagePickerPanel.Visibility = Visibility.Collapsed;
+        NotificationPickerPanel.Visibility = Visibility.Collapsed;
         AlarmPickerPanel.Visibility = Visibility.Visible;
         RefreshAlarmSoundSelection();
     }
@@ -2483,25 +2537,25 @@ public partial class MainWindow : Window
 
     private void RefreshAlarmSoundSelection()
     {
-        SetAlarmSoundCardState(AlarmSoundAuroraCard, "aurora");
-        SetAlarmSoundCardState(AlarmSoundPulseCard, "pulse");
-        SetAlarmSoundCardState(AlarmSoundDigitalCard, "digital");
-        SetAlarmSoundCardState(AlarmSoundBloomCard, "bloom");
-        SetAlarmSoundCardState(AlarmSoundOrbitCard, "orbit");
-        SetAlarmSoundCardState(AlarmSoundSignalCard, "signal");
+        SetSoundCardState(AlarmSoundGrandCard, _selectedAlarmSoundId, "grand");
+        SetSoundCardState(AlarmSoundClassicCard, _selectedAlarmSoundId, "classic");
+        SetSoundCardState(AlarmSoundSereneCard, _selectedAlarmSoundId, "serene");
+        SetSoundCardState(AlarmSoundCrescendoCard, _selectedAlarmSoundId, "crescendo");
+        SetSoundCardState(AlarmSoundCelesteCard, _selectedAlarmSoundId, "celeste");
+        SetSoundCardState(AlarmSoundDeepCard, _selectedAlarmSoundId, "deep");
     }
 
-    private void SetAlarmSoundCardState(Button button, string soundId)
+    private void SetSoundCardState(Button button, string selectedSoundId, string soundId)
     {
-        var selected = _selectedAlarmSoundId.Equals(soundId, StringComparison.OrdinalIgnoreCase);
+        var selected = selectedSoundId.Equals(soundId, StringComparison.OrdinalIgnoreCase);
         button.BorderBrush = (Brush)FindResource(selected ? "AccentBrush" : "BorderBrush");
         button.BorderThickness = new Thickness(selected ? 2 : 1);
         button.Background = (Brush)FindResource(selected ? "AccentSoftBrush" : "SurfaceSoftBrush");
     }
 
-    private void UpdateCurrentAlarmSoundLabel()
+    private void UpdateCurrentNotificationSoundLabel()
     {
-        var name = _selectedAlarmSoundId switch
+        var name = _selectedNotificationSoundId switch
         {
             "pulse" => "Pulse",
             "digital" => "Digital",
@@ -2509,6 +2563,20 @@ public partial class MainWindow : Window
             "orbit" => "Orbit",
             "signal" => "Signal",
             _ => "Aurora"
+        };
+        CurrentNotificationSoundText.Text = T(name);
+    }
+
+    private void UpdateCurrentAlarmSoundLabel()
+    {
+        var name = _selectedAlarmSoundId switch
+        {
+            "classic" => "Classic",
+            "serene" => "Serenity",
+            "crescendo" => "Crescendo",
+            "celeste" => "Celeste",
+            "deep" => "Deep Resonance",
+            _ => "Grand Bell"
         };
         CurrentAlarmSoundText.Text = T(name);
     }
@@ -2525,8 +2593,10 @@ public partial class MainWindow : Window
         CalendarPickerPanel.Visibility = Visibility.Collapsed;
         LanguagePickerPanel.Visibility = Visibility.Collapsed;
         AlarmPickerPanel.Visibility = Visibility.Collapsed;
+        NotificationPickerPanel.Visibility = Visibility.Collapsed;
         UpdateCurrentThemeLabel();
         UpdateCurrentCalendarLabel();
+        UpdateCurrentNotificationSoundLabel();
         UpdateCurrentAlarmSoundLabel();
     }
 
