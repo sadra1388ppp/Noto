@@ -649,7 +649,7 @@ public partial class MainWindow : Window
         if (_ringingAlarmIds.Count == 0)
         {
             _alarmSoundTimer.Stop();
-            _alarmSoundLibrary.Stop();
+            _alarmSoundLibrary.StopAlarm();
             return;
         }
 
@@ -673,7 +673,7 @@ public partial class MainWindow : Window
         {
             _ringingAlarmIds.Clear();
             _alarmSoundTimer.Stop();
-            _alarmSoundLibrary.Stop();
+            _alarmSoundLibrary.StopAlarm();
             CloseAlarmWindowProgrammatically();
             return;
         }
@@ -848,7 +848,7 @@ public partial class MainWindow : Window
 
             _ringingAlarmIds.Clear();
             _alarmSoundTimer.Stop();
-            _alarmSoundLibrary.Stop();
+            _alarmSoundLibrary.StopAlarm();
             _alarmWindow = null;
             _alarmItemsPanel = null;
         };
@@ -2871,7 +2871,8 @@ public partial class MainWindow : Window
     }
     private void SaveAll()
     {
-        _storage.Save(Reminders, CustomLists, _selectedThemeId, _selectedCalendarSystemId, _selectedLanguageId, _selectedAlarmSoundId);
+        _storage.Save(Reminders, CustomLists, _selectedThemeId, _selectedCalendarSystemId, _selectedLanguageId,
+            _selectedNotificationSoundId, _selectedAlarmSoundId);
     }
 
     private sealed record ThemePalette(
