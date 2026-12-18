@@ -1931,7 +1931,6 @@
                                                                     <TextBlock Text="SELECTED TIME"
                                                                                FontSize="8"
                                                                                FontWeight="Bold"
-                                                                               CharacterSpacing="120"
                                                                                Foreground="{DynamicResource MutedTextBrush}"
                                                                                HorizontalAlignment="Center"
                                                                                Margin="0,2,0,0"/>
