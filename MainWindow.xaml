@@ -3200,7 +3200,7 @@
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="Alarm" FontSize="20" FontWeight="SemiBold"
                                            Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                <TextBlock Text="Choose a longer melody for due-time alarms. Each preview plays its full tone." FontSize="12"
+                                <TextBlock Text="Choose a one-minute alarm melody. It repeats until you stop the alarm." FontSize="12"
                                            Foreground="{DynamicResource MutedTextBrush}" Margin="0,3,0,0"/>
                             </StackPanel>
                         </Grid>
