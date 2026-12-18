@@ -937,6 +937,106 @@
             </Style.Triggers>
         </Style>
 
+
+        <Style x:Key="ScheduleHoverButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource BodyTextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonSurface"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="9"
+                                Padding="{TemplateBinding Padding}">
+                            <Border.RenderTransform><TranslateTransform Y="0"/></Border.RenderTransform>
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonSurface" Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                                <Setter TargetName="ButtonSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="ButtonSurface"
+                                                             Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                                                             To="-1.5" Duration="0:0:0.12"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="ButtonSurface"
+                                                             Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                                                             To="0" Duration="0:0:0.14"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonSurface" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="ButtonSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="ButtonSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonSurface" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ScheduleNumericInputStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSoftBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource BodyTextBrush}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="InputSurface"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="9"
+                                Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Focusable="False"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="InputSurface" Property="Background" Value="{DynamicResource HoverSurfaceBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="InputSurface" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                                <Setter TargetName="InputSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="InputSurface" Property="BorderThickness" Value="1.5"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="InputSurface" Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
     </Window.Resources>
 
     <Grid x:Name="RootLayout" ClipToBounds="True">
@@ -1459,7 +1559,7 @@
                                                     Foreground="{DynamicResource MutedTextBrush}"
                                                     BorderThickness="0"
                                                     FontSize="11"
-                                                    Click="ClearDueDate_Click"/>
+                                                    Click="ClearDueDate_Click" Style="{StaticResource ScheduleHoverButtonStyle}"/>
                                         </StackPanel>
                                     </Grid>
                                 </StackPanel>
@@ -1528,7 +1628,7 @@
                                     </Grid.ColumnDefinitions>
 
                                     <Border Grid.Column="0"
-                                            MinHeight="64"
+                                            MinHeight="112"
                                             Background="{DynamicResource SurfaceBrush}"
                                             BorderBrush="{DynamicResource InputBorderBrush}"
                                             BorderThickness="1"
@@ -1539,6 +1639,7 @@
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto"/>
                                                 <RowDefinition Height="*"/>
+                                                <RowDefinition Height="Auto"/>
                                             </Grid.RowDefinitions>
                                             <TextBlock x:Name="ReminderTimeLabel"
                                                        Text="TIME"
@@ -1555,6 +1656,7 @@
                                                         VerticalContentAlignment="Center"
                                                         Cursor="Hand"
                                                         FlowDirection="LeftToRight"
+                                                        Style="{StaticResource ScheduleHoverButtonStyle}"
                                                         Click="ReminderTimePickerButton_Click">
                                                     <Grid FlowDirection="LeftToRight">
                                                         <Grid.ColumnDefinitions>
@@ -1708,7 +1810,7 @@
                                                                         Foreground="{DynamicResource TextBrush}"
                                                                         BorderBrush="{DynamicResource BorderBrush}"
                                                                         BorderThickness="1"
-                                                                        Click="ReminderTimePickerNow_Click"/>
+                                                                        Click="ReminderTimePickerNow_Click" Style="{StaticResource ScheduleHoverButtonStyle}"/>
                                                                 <StackPanel Grid.Column="1"
                                                                             Orientation="Horizontal"
                                                                             HorizontalAlignment="Right">
@@ -1728,53 +1830,100 @@
                                                                             Foreground="White"
                                                                             BorderBrush="{DynamicResource AccentBrush}"
                                                                             BorderThickness="1"
-                                                                            Click="ReminderTimePickerDone_Click"/>
+                                                                            Click="ReminderTimePickerDone_Click" Style="{StaticResource ScheduleHoverButtonStyle}"/>
                                                                 </StackPanel>
                                                             </Grid>
                                                         </Grid>
                                                     </Border>
                                                 </Popup>
                                             </Grid>
+                                            <TextBlock Grid.Row="2" Text="24-hour format"
+                                                       FontSize="9"
+                                                       Foreground="{DynamicResource MutedTextBrush}"
+                                                       Margin="2,6,0,0"
+                                                       FlowDirection="LeftToRight"
+                                                       TextAlignment="Left"/>
                                         </Grid>
                                     </Border>
 
                                     <Border Grid.Column="1"
-                                            MinHeight="64"
+                                            MinHeight="112"
                                             Background="{DynamicResource SurfaceBrush}"
                                             BorderBrush="{DynamicResource InputBorderBrush}"
                                             BorderThickness="1"
                                             CornerRadius="11"
                                             Padding="12,8"
                                             Margin="6,0,0,0">
-                                        <Grid>
+                                        <Grid FlowDirection="LeftToRight">
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="*"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
                                             </Grid.RowDefinitions>
                                             <TextBlock x:Name="ReminderNotificationLabel"
                                                        Text="NOTIFY BEFORE"
                                                        FontSize="8.5"
                                                        FontWeight="Bold"
-                                                       Foreground="{DynamicResource MutedTextBrush}"/>
-                                            <ComboBox x:Name="ReminderLeadTimePicker"
-                                                      Grid.Row="1"
-                                                      Height="36"
-                                                      Margin="0,4,0,0"
-                                                      FontSize="11.5"
-                                                      Padding="8,3"
-                                                      FlowDirection="LeftToRight"
-                                                      HorizontalContentAlignment="Left"
-                                                      SelectedValuePath="Tag"
-                                                      SelectedIndex="3">
-                                                <ComboBoxItem Content="At reminder time" Tag="0"/>
-                                                <ComboBoxItem Content="1 minute before" Tag="1"/>
-                                                <ComboBoxItem Content="5 minutes before" Tag="5"/>
-                                                <ComboBoxItem Content="10 minutes before" Tag="10"/>
-                                                <ComboBoxItem Content="15 minutes before" Tag="15"/>
-                                                <ComboBoxItem Content="30 minutes before" Tag="30"/>
-                                                <ComboBoxItem Content="1 hour before" Tag="60"/>
-                                                <ComboBoxItem Content="1 day before" Tag="1440"/>
-                                            </ComboBox>
+                                                       Foreground="{DynamicResource MutedTextBrush}"
+                                                       FlowDirection="LeftToRight"
+                                                       TextAlignment="Left"/>
+                                            <Grid Grid.Row="1" Margin="0,5,0,0" FlowDirection="LeftToRight">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="72"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox x:Name="ReminderLeadTimeInput"
+                                                         Grid.Column="0"
+                                                         Height="36"
+                                                         MaxLength="5"
+                                                         Text="10"
+                                                         FontSize="15"
+                                                         FontWeight="SemiBold"
+                                                         TextAlignment="Center"
+                                                         FlowDirection="LeftToRight"
+                                                         Style="{StaticResource ScheduleNumericInputStyle}"
+                                                         PreviewTextInput="ReminderLeadTimeInput_PreviewTextInput"
+                                                         TextChanged="ReminderLeadTimeInput_TextChanged"/>
+                                                <TextBlock x:Name="ReminderMinutesLabel"
+                                                           Grid.Column="1"
+                                                           Text="minutes before"
+                                                           FontSize="10"
+                                                           Foreground="{DynamicResource MutedTextBrush}"
+                                                           VerticalAlignment="Center"
+                                                           Margin="8,0,0,0"
+                                                           FlowDirection="LeftToRight"
+                                                           TextAlignment="Left"/>
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal"
+                                                            HorizontalAlignment="Right"
+                                                            VerticalAlignment="Center"
+                                                            Margin="5,0,0,0">
+                                                    <Button Content="−" Width="30" Height="30" Margin="0,0,5,0"
+                                                            Tag="-1" FontSize="16"
+                                                            Style="{StaticResource ScheduleHoverButtonStyle}"
+                                                            Click="ReminderLeadTimeStep_Click"/>
+                                                    <Button Content="+" Width="30" Height="30" Tag="1" FontSize="16"
+                                                            Style="{StaticResource ScheduleHoverButtonStyle}"
+                                                            Click="ReminderLeadTimeStep_Click"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid x:Name="NotificationLeadPresetsPanel" Grid.Row="2"
+                                                  Margin="0,8,0,0" FlowDirection="LeftToRight">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Button Grid.Column="0" Content="5m" Tag="5" Margin="1,0" Height="25" Padding="2,0" FontSize="9" Style="{StaticResource ScheduleHoverButtonStyle}" Click="ReminderLeadPreset_Click"/>
+                                                <Button Grid.Column="1" Content="10m" Tag="10" Margin="1,0" Height="25" Padding="2,0" FontSize="9" Style="{StaticResource ScheduleHoverButtonStyle}" Click="ReminderLeadPreset_Click"/>
+                                                <Button Grid.Column="2" Content="15m" Tag="15" Margin="1,0" Height="25" Padding="2,0" FontSize="9" Style="{StaticResource ScheduleHoverButtonStyle}" Click="ReminderLeadPreset_Click"/>
+                                                <Button Grid.Column="3" Content="30m" Tag="30" Margin="1,0" Height="25" Padding="2,0" FontSize="9" Style="{StaticResource ScheduleHoverButtonStyle}" Click="ReminderLeadPreset_Click"/>
+                                                <Button Grid.Column="4" Content="1h" Tag="60" Margin="1,0" Height="25" Padding="2,0" FontSize="9" Style="{StaticResource ScheduleHoverButtonStyle}" Click="ReminderLeadPreset_Click"/>
+                                                <Button Grid.Column="5" Content="1d" Tag="1440" Margin="1,0" Height="25" Padding="2,0" FontSize="9" Style="{StaticResource ScheduleHoverButtonStyle}" Click="ReminderLeadPreset_Click"/>
+                                            </Grid>
                                         </Grid>
                                     </Border>
                                 </Grid>
