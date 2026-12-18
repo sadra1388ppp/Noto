@@ -20,7 +20,7 @@ public sealed class AlarmSoundLibrary : IDisposable
         var folder = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "SimpleReminders",
-            "SoundLibraryV3");
+            "SoundLibraryV4");
 
         Directory.CreateDirectory(folder);
 
@@ -51,9 +51,27 @@ public sealed class AlarmSoundLibrary : IDisposable
 
     public void PlayNotification(string soundId) => PlayFrom(_notificationPlayers, soundId);
 
-    public void PlayAlarm(string soundId) => PlayFrom(_alarmPlayers, soundId);
+    public bool IsAlarmLooping { get; private set; }
 
-    // Backward-compatible aliases while older builds are replaced.
+    public void PlayAlarm(string soundId)
+    {
+        IsAlarmLooping = false;
+        PlayFrom(_alarmPlayers, soundId);
+    }
+
+    public void PlayAlarmLooping(string soundId)
+    {
+        StopPlayers(_alarmPlayers);
+        IsAlarmLooping = false;
+
+        if (_alarmPlayers.TryGetValue(soundId, out var player))
+        {
+            player.PlayLooping();
+            IsAlarmLooping = true;
+        }
+    }
+
+    // Backward-compatible alias.
     public void Play(string soundId) => PlayAlarm(soundId);
 
     private static void PlayFrom(IDictionary<string, SoundPlayer> players, string soundId)
@@ -66,7 +84,11 @@ public sealed class AlarmSoundLibrary : IDisposable
         }
     }
 
-    public void StopAlarm() => StopPlayers(_alarmPlayers);
+    public void StopAlarm()
+    {
+        StopPlayers(_alarmPlayers);
+        IsAlarmLooping = false;
+    }
 
     public void Stop()
     {
@@ -148,7 +170,7 @@ public sealed class AlarmSoundLibrary : IDisposable
     private static IReadOnlyList<SoundDefinition> CreateAlarmDefinitions() =>
     [
         // Grand Bell: five measured strikes with warm, resonant overtones.
-        new("grand", 7.4,
+        ExtendAlarmDefinition(new("grand", 7.4,
         [
             new(0.05, 2.1, 523.25, 0.18, 0.22, 0.10, 0.025, 0.85, 0.72),
             new(0.08, 2.0, 659.25, 0.12, 0.12, 0.05, 0.025, 0.82, 0.78),
@@ -158,10 +180,10 @@ public sealed class AlarmSoundLibrary : IDisposable
             new(2.85, 1.8, 987.77, 0.10, 0.12, 0.05, 0.025, 0.78, 0.75),
             new(4.22, 2.4, 659.25, 0.16, 0.20, 0.08, 0.025, 1.10, 0.65),
             new(4.25, 2.5, 783.99, 0.12, 0.12, 0.06, 0.025, 1.15, 0.63)
-        ]),
+        ]), 60.0, 7.5),
 
         // Classic: an original clock-style phrase, not a Windows system sound.
-        new("classic", 7.4,
+        ExtendAlarmDefinition(new("classic", 7.4,
         [
             new(0.10, 1.25, 784.00, 0.17, 0.16, 0.06, 0.012, 0.48, 1.00),
             new(0.56, 1.25, 659.25, 0.17, 0.16, 0.06, 0.012, 0.48, 1.00),
@@ -171,10 +193,10 @@ public sealed class AlarmSoundLibrary : IDisposable
             new(4.05, 1.45, 523.25, 0.17, 0.15, 0.06, 0.012, 0.55, 0.88),
             new(5.36, 1.65, 587.33, 0.16, 0.15, 0.06, 0.015, 0.70, 0.82),
             new(5.90, 1.50, 783.99, 0.12, 0.13, 0.05, 0.015, 0.68, 0.82)
-        ]),
+        ]), 60.0, 7.5),
 
         // Serenity: sustained, overlapping harmony with a slow melodic top line.
-        new("serene", 7.4,
+        ExtendAlarmDefinition(new("serene", 7.4,
         [
             new(0.00, 3.2, 261.63, 0.13, 0.10, 0.04, 0.55, 1.25, 0.35),
             new(0.10, 3.0, 329.63, 0.11, 0.08, 0.04, 0.60, 1.15, 0.36),
@@ -182,10 +204,10 @@ public sealed class AlarmSoundLibrary : IDisposable
             new(2.15, 2.8, 493.88, 0.12, 0.12, 0.05, 0.45, 1.15, 0.38),
             new(3.35, 3.0, 587.33, 0.11, 0.10, 0.04, 0.55, 1.20, 0.34),
             new(4.35, 2.8, 392.00, 0.10, 0.08, 0.03, 0.50, 1.10, 0.34)
-        ]),
+        ]), 60.0, 7.5),
 
         // Crescendo: deliberate rising notes leading into a confident chord.
-        new("crescendo", 7.4,
+        ExtendAlarmDefinition(new("crescendo", 7.4,
         [
             new(0.15, 1.3, 392.00, 0.10, 0.10, 0.04, 0.08, 0.55, 0.82),
             new(1.20, 1.4, 440.00, 0.13, 0.12, 0.05, 0.08, 0.58, 0.78),
@@ -194,10 +216,10 @@ public sealed class AlarmSoundLibrary : IDisposable
             new(4.50, 2.5, 783.99, 0.18, 0.18, 0.08, 0.10, 1.20, 0.66),
             new(4.55, 2.4, 987.77, 0.12, 0.12, 0.05, 0.10, 1.15, 0.66),
             new(4.60, 2.3, 1174.66, 0.08, 0.10, 0.04, 0.12, 1.10, 0.65)
-        ]),
+        ]), 60.0, 7.5),
 
         // Celeste: a spacious, bell-like arpeggio with long overlapping tails.
-        new("celeste", 7.4,
+        ExtendAlarmDefinition(new("celeste", 7.4,
         [
             new(0.10, 2.0, 659.25, 0.16, 0.30, 0.15, 0.015, 0.95, 0.60),
             new(0.82, 2.0, 783.99, 0.15, 0.28, 0.14, 0.015, 0.95, 0.60),
@@ -206,10 +228,10 @@ public sealed class AlarmSoundLibrary : IDisposable
             new(3.20, 2.4, 987.77, 0.14, 0.24, 0.12, 0.015, 1.15, 0.54),
             new(4.12, 2.6, 783.99, 0.14, 0.26, 0.13, 0.015, 1.25, 0.52),
             new(5.10, 2.2, 659.25, 0.13, 0.22, 0.10, 0.015, 1.20, 0.52)
-        ]),
+        ]), 60.0, 7.5),
 
         // Deep Resonance: lower, fuller notes with a ceremonial cadence.
-        new("deep", 7.4,
+        ExtendAlarmDefinition(new("deep", 7.4,
         [
             new(0.05, 2.4, 196.00, 0.23, 0.32, 0.15, 0.025, 1.10, 0.60),
             new(0.08, 2.3, 293.66, 0.13, 0.22, 0.10, 0.025, 1.00, 0.62),
@@ -219,8 +241,37 @@ public sealed class AlarmSoundLibrary : IDisposable
             new(3.66, 2.4, 392.00, 0.14, 0.20, 0.09, 0.025, 1.10, 0.58),
             new(5.12, 2.2, 196.00, 0.18, 0.28, 0.12, 0.025, 1.25, 0.55),
             new(5.15, 2.2, 261.63, 0.13, 0.18, 0.08, 0.025, 1.20, 0.55)
-        ])
+        ]), 60.0, 7.5)
     ];
+
+    private static SoundDefinition ExtendAlarmDefinition(
+        SoundDefinition source,
+        double totalDurationSeconds,
+        double repeatIntervalSeconds)
+    {
+        var tones = new List<Tone>();
+
+        for (var offset = 0.0; offset < totalDurationSeconds; offset += repeatIntervalSeconds)
+        {
+            foreach (var tone in source.Tones)
+            {
+                var start = offset + tone.StartSeconds;
+                if (start >= totalDurationSeconds)
+                {
+                    continue;
+                }
+
+                var duration = Math.Min(tone.DurationSeconds, totalDurationSeconds - start);
+                tones.Add(tone with
+                {
+                    StartSeconds = start,
+                    DurationSeconds = duration
+                });
+            }
+        }
+
+        return new SoundDefinition(source.Id, totalDurationSeconds, [.. tones]);
+    }
 
     private static void WriteWaveFile(string path, SoundDefinition definition)
     {
