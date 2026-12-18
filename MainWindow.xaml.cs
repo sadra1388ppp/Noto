@@ -286,6 +286,14 @@ public partial class MainWindow : Window
         }
 
         LanguagePickerPanel.FlowDirection = FlowDirection.LeftToRight;
+        LanguageSettingsTitleText.Text = T("Language");
+        LanguageSettingsDescriptionText.Text = T("Choose how Noto appears across the app.");
+        LanguageCardEnglish.FlowDirection = FlowDirection.LeftToRight;
+        LanguageCardPersian.FlowDirection = FlowDirection.LeftToRight;
+        LanguageEnglishNameText.Text = T("English");
+        LanguageEnglishDescriptionText.Text = T("Use Noto in English.");
+        LanguagePersianNameText.Text = T("Persian");
+        LanguagePersianDescriptionText.Text = T("Use Noto in Persian.");
 
         foreach (var element in FindVisualChildren<FrameworkElement>(LanguagePickerPanel))
         {
@@ -294,6 +302,7 @@ public partial class MainWindow : Window
 
         foreach (var textBlock in FindVisualChildren<TextBlock>(LanguagePickerPanel))
         {
+            textBlock.FlowDirection = FlowDirection.LeftToRight;
             textBlock.TextAlignment = textBlock.HorizontalAlignment == HorizontalAlignment.Center
                 ? TextAlignment.Center
                 : TextAlignment.Left;
