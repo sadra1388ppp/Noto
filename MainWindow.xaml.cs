@@ -104,6 +104,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        InitializeReminderTimePicker();
 
         _reminderView = CollectionViewSource.GetDefaultView(Reminders);
         _reminderView.Filter = FilterReminder;
@@ -370,10 +371,21 @@ public partial class MainWindow : Window
         ReminderEntryGrid.FlowDirection = FlowDirection.LeftToRight;
         DueDateEntryPanel.FlowDirection = FlowDirection.LeftToRight;
         ReminderScheduleOptionsGrid.FlowDirection = FlowDirection.LeftToRight;
+        DueDateInput.FlowDirection = FlowDirection.LeftToRight;
+        DueDateInput.TextAlignment = TextAlignment.Left;
+        DueDatePlaceholderText.FlowDirection = FlowDirection.LeftToRight;
+        DueDatePlaceholderText.TextAlignment = TextAlignment.Left;
+        DueDatePlaceholderText.HorizontalAlignment = HorizontalAlignment.Left;
         ReminderTimeInput.FlowDirection = FlowDirection.LeftToRight;
         ReminderTimeInput.TextAlignment = TextAlignment.Left;
-        ReminderLeadTimeInput.FlowDirection = FlowDirection.LeftToRight;
-        ReminderLeadTimeInput.TextAlignment = TextAlignment.Left;
+        ReminderTimePickerButton.FlowDirection = FlowDirection.LeftToRight;
+        ReminderLeadTimePicker.FlowDirection = FlowDirection.LeftToRight;
+        ReminderTimePopup.FlowDirection = FlowDirection.LeftToRight;
+
+        foreach (var element in FindVisualChildren<FrameworkElement>(ReminderScheduleOptionsGrid))
+        {
+            element.FlowDirection = FlowDirection.LeftToRight;
+        }
 
         foreach (var textBlock in FindVisualChildren<TextBlock>(ReminderScheduleOptionsGrid))
         {
@@ -383,6 +395,17 @@ public partial class MainWindow : Window
                 textBlock.TextAlignment = TextAlignment.Left;
             }
         }
+
+        if (ReminderTimePopup.Child is FrameworkElement timePickerRoot)
+        {
+            timePickerRoot.FlowDirection = FlowDirection.LeftToRight;
+            foreach (var element in FindVisualChildren<FrameworkElement>(timePickerRoot))
+            {
+                element.FlowDirection = FlowDirection.LeftToRight;
+            }
+        }
+
+        UpdateReminderTimePickerDisplay();
 
         ReminderTitlePlaceholderText.FlowDirection = IsPersianLanguage
             ? FlowDirection.RightToLeft
@@ -409,7 +432,7 @@ public partial class MainWindow : Window
             ReminderTitlePlaceholderText.HorizontalAlignment = HorizontalAlignment.Stretch;
             DueDateInput.FlowDirection = FlowDirection.LeftToRight;
             DueDateInput.TextAlignment = TextAlignment.Left;
-            DueDatePlaceholderText.FlowDirection = FlowDirection.RightToLeft;
+            DueDatePlaceholderText.FlowDirection = FlowDirection.LeftToRight;
             DueDatePlaceholderText.TextAlignment = TextAlignment.Left;
             DueDatePlaceholderText.HorizontalAlignment = HorizontalAlignment.Left;
             AddReminderButton.HorizontalContentAlignment = HorizontalAlignment.Center;
@@ -1031,7 +1054,7 @@ public partial class MainWindow : Window
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
 
-                ReminderTimeInput.Focus();
+                ReminderTimePickerButton.Focus();
                 return;
             }
 
@@ -1051,23 +1074,14 @@ public partial class MainWindow : Window
         }
 
         var notificationLeadMinutes = 10;
-        if (dueTime.HasValue)
+        if (dueTime.HasValue &&
+            !int.TryParse(
+                ReminderLeadTimePicker.SelectedValue?.ToString(),
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out notificationLeadMinutes))
         {
-            var leadText = NormalizeDateInput(ReminderLeadTimeInput.Text);
-            if (!string.IsNullOrWhiteSpace(leadText) &&
-                (!int.TryParse(leadText, NumberStyles.None, CultureInfo.InvariantCulture, out notificationLeadMinutes) ||
-                 notificationLeadMinutes < 0 ||
-                 notificationLeadMinutes > 10080))
-            {
-                ShowLocalizedMessageBox(
-                    T("Enter a number between 0 and 10080."),
-                    T("Invalid Notification Lead"),
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-
-                ReminderLeadTimeInput.Focus();
-                return;
-            }
+            notificationLeadMinutes = 10;
         }
 
         var reminder = new Reminder
@@ -1085,7 +1099,7 @@ public partial class MainWindow : Window
         ReminderInput.Clear();
         DueDateInput.Clear();
         ReminderTimeInput.Clear();
-        ReminderLeadTimeInput.Text = "10";
+        ReminderLeadTimePicker.SelectedValue = "10";
         DueDatePopup.IsOpen = false;
         ReminderInput.Focus();
 
@@ -1119,12 +1133,105 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
+    private void InitializeReminderTimePicker()
+    {
+        ReminderHourPicker.ItemsSource = Enumerable.Range(0, 24)
+            .Select(hour => hour.ToString("00", CultureInfo.InvariantCulture))
+            .ToArray();
+        ReminderMinutePicker.ItemsSource = Enumerable.Range(0, 60)
+            .Select(minute => minute.ToString("00", CultureInfo.InvariantCulture))
+            .ToArray();
+
+        ReminderLeadTimePicker.SelectedValue = "10";
+        SetReminderTimePickerSelection(DateTime.Now.TimeOfDay);
+        UpdateReminderTimePickerDisplay();
+    }
+
+    private void ReminderTimePickerButton_Click(object sender, RoutedEventArgs e)
+    {
+        var initialTime = DateTime.Now.TimeOfDay;
+        if (TimeSpan.TryParseExact(
+                ReminderTimeInput.Text,
+                new[] { @"h\:mm", @"hh\:mm" },
+                CultureInfo.InvariantCulture,
+                TimeSpanStyles.None,
+                out var savedTime))
+        {
+            initialTime = savedTime;
+        }
+
+        SetReminderTimePickerSelection(initialTime);
+        ReminderTimePopup.IsOpen = true;
+    }
+
+    private void ReminderTimePart_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ReminderHourPicker.SelectedItem is string hour &&
+            ReminderMinutePicker.SelectedItem is string minute)
+        {
+            TimePickerPreviewText.Text = $"{hour}:{minute}";
+        }
+    }
+
+    private void SetReminderTimePickerSelection(TimeSpan time)
+    {
+        ReminderHourPicker.SelectedItem = time.Hours.ToString("00", CultureInfo.InvariantCulture);
+        ReminderMinutePicker.SelectedItem = time.Minutes.ToString("00", CultureInfo.InvariantCulture);
+        TimePickerPreviewText.Text = time.ToString(@"hh\:mm", CultureInfo.InvariantCulture);
+    }
+
+    private void ReminderTimePickerNow_Click(object sender, RoutedEventArgs e)
+    {
+        SetReminderTimePickerSelection(DateTime.Now.TimeOfDay);
+    }
+
+    private void ReminderTimePickerClear_Click(object sender, RoutedEventArgs e)
+    {
+        ReminderTimeInput.Clear();
+        ReminderTimePopup.IsOpen = false;
+    }
+
+    private void ReminderTimePickerDone_Click(object sender, RoutedEventArgs e)
+    {
+        if (ReminderHourPicker.SelectedItem is not string hour ||
+            ReminderMinutePicker.SelectedItem is not string minute)
+        {
+            return;
+        }
+
+        ReminderTimeInput.Text = $"{hour}:{minute}";
+        ReminderTimePopup.IsOpen = false;
+    }
+
+    private void UpdateReminderTimePickerDisplay()
+    {
+        if (ReminderTimeInput is null || ReminderTimeDisplayText is null)
+        {
+            return;
+        }
+
+        if (TimeSpan.TryParseExact(
+                ReminderTimeInput.Text,
+                new[] { @"h\:mm", @"hh\:mm" },
+                CultureInfo.InvariantCulture,
+                TimeSpanStyles.None,
+                out var selectedTime) &&
+            selectedTime >= TimeSpan.Zero &&
+            selectedTime < TimeSpan.FromDays(1))
+        {
+            ReminderTimeDisplayText.Text = selectedTime.ToString(@"hh\:mm", CultureInfo.InvariantCulture);
+            ReminderTimeDisplayText.Foreground = (Brush)FindResource("BodyTextBrush");
+        }
+        else
+        {
+            ReminderTimeDisplayText.Text = T("Select time");
+            ReminderTimeDisplayText.Foreground = (Brush)FindResource("SubtleTextBrush");
+        }
+    }
+
     private void ReminderTimeInput_TextChanged(object sender, TextChangedEventArgs e)
     {
-        ReminderTimePlaceholderText.Visibility =
-            string.IsNullOrWhiteSpace(ReminderTimeInput.Text)
-                ? Visibility.Visible
-                : Visibility.Collapsed;
+        UpdateReminderTimePickerDisplay();
     }
 
     private void DueDateInput_LostFocus(object sender, RoutedEventArgs e)
