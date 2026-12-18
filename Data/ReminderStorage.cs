@@ -50,7 +50,8 @@ public sealed class ReminderStorage
         IEnumerable<ReminderList> lists,
         string themeId,
         string calendarSystem = "gregorian",
-        string languageId = "en")
+        string languageId = "en",
+        string alarmSoundId = "chime")
     {
         var data = new StorageData
         {
@@ -58,7 +59,8 @@ public sealed class ReminderStorage
             Lists = lists.ToList(),
             ThemeId = themeId,
             CalendarSystem = calendarSystem,
-            LanguageId = languageId
+            LanguageId = languageId,
+            AlarmSoundId = alarmSoundId
         };
 
         var json = JsonSerializer.Serialize(data, _options);
@@ -77,4 +79,6 @@ public sealed class StorageData
     public string CalendarSystem { get; set; } = "gregorian";
 
     public string LanguageId { get; set; } = "en";
+
+    public string AlarmSoundId { get; set; } = "chime";
 }
