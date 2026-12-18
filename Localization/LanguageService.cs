@@ -52,6 +52,8 @@ public static class LanguageService
             ["Enter a number between 0 and 10080."] = "عددی بین ۰ تا ۱۰۰۸۰ وارد کنید.",
             ["Invalid Notification Lead"] = "زمان اعلان نامعتبر",
             ["Noto reminder"] = "یادآور Noto",
+            ["Use 24-hour time, for example 09:30"] = "زمان را به قالب ۲۴ ساعته وارد کنید؛ مثلاً ۰۹:۳۰",
+            ["Minutes before the reminder"] = "چند دقیقه پیش از زمان یادآور",
             ["Your reminder is due now."] = "زمان یادآور فرا رسیده است.",
             ["Today"] = "امروز",
             ["Tomorrow"] = "فردا",
