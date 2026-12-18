@@ -258,6 +258,7 @@ public partial class MainWindow : Window
         UpdateSidebarLayout();
         UpdateReminderEntryLayout();
         UpdateCalendarNavigationLayout();
+        UpdateLanguagePickerLayout();
         RefreshDueDatePicker();
 
         var selectedList = _selectedListId.HasValue
@@ -275,6 +276,34 @@ public partial class MainWindow : Window
     private void UpdateSettingsLayout()
     {
         SettingsContentPanel.FlowDirection = FlowDirection.LeftToRight;
+    }
+
+    private void UpdateLanguagePickerLayout()
+    {
+        if (LanguagePickerPanel is null)
+        {
+            return;
+        }
+
+        LanguagePickerPanel.FlowDirection = FlowDirection.LeftToRight;
+
+        foreach (var element in FindVisualChildren<FrameworkElement>(LanguagePickerPanel))
+        {
+            element.FlowDirection = FlowDirection.LeftToRight;
+        }
+
+        foreach (var textBlock in FindVisualChildren<TextBlock>(LanguagePickerPanel))
+        {
+            textBlock.TextAlignment = textBlock.HorizontalAlignment == HorizontalAlignment.Center
+                ? TextAlignment.Center
+                : TextAlignment.Left;
+        }
+
+        foreach (var button in FindVisualChildren<Button>(LanguagePickerPanel))
+        {
+            button.FlowDirection = FlowDirection.LeftToRight;
+            button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        }
     }
 
     private void UpdatePageTitleLayout()
@@ -328,9 +357,15 @@ public partial class MainWindow : Window
     {
         ReminderScheduleOptionsGrid.FlowDirection = FlowDirection.LeftToRight;
         ReminderTimeInput.FlowDirection = FlowDirection.LeftToRight;
-        ReminderTimeInput.TextAlignment = TextAlignment.Center;
+        ReminderTimeInput.TextAlignment = TextAlignment.Left;
         ReminderLeadTimeInput.FlowDirection = FlowDirection.LeftToRight;
-        ReminderLeadTimeInput.TextAlignment = TextAlignment.Center;
+        ReminderLeadTimeInput.TextAlignment = TextAlignment.Left;
+        ReminderTitlePlaceholderText.FlowDirection = IsPersianLanguage
+            ? FlowDirection.RightToLeft
+            : FlowDirection.LeftToRight;
+        ReminderTitlePlaceholderText.TextAlignment = IsPersianLanguage
+            ? TextAlignment.Right
+            : TextAlignment.Left;
 
         if (IsPersianLanguage)
         {
@@ -347,6 +382,7 @@ public partial class MainWindow : Window
 
             ReminderInput.FlowDirection = FlowDirection.RightToLeft;
             ReminderInput.TextAlignment = TextAlignment.Right;
+            ReminderTitlePlaceholderText.HorizontalAlignment = HorizontalAlignment.Stretch;
             DueDateInput.FlowDirection = FlowDirection.LeftToRight;
             DueDateInput.TextAlignment = TextAlignment.Left;
             DueDatePlaceholderText.FlowDirection = FlowDirection.RightToLeft;
@@ -369,6 +405,7 @@ public partial class MainWindow : Window
 
         ReminderInput.FlowDirection = FlowDirection.LeftToRight;
         ReminderInput.TextAlignment = TextAlignment.Left;
+        ReminderTitlePlaceholderText.HorizontalAlignment = HorizontalAlignment.Stretch;
         DueDateInput.FlowDirection = FlowDirection.LeftToRight;
         DueDateInput.TextAlignment = TextAlignment.Left;
         DueDatePlaceholderText.FlowDirection = FlowDirection.LeftToRight;
@@ -1037,6 +1074,25 @@ public partial class MainWindow : Window
             string.IsNullOrWhiteSpace(DueDateInput.Text)
                 ? Visibility.Visible
                 : Visibility.Collapsed;
+    }
+
+    private void ReminderInput_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        ReminderTitlePlaceholderText.Visibility =
+            string.IsNullOrWhiteSpace(ReminderInput.Text)
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+    }
+
+    private void ReminderInput_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key != System.Windows.Input.Key.Enter)
+        {
+            return;
+        }
+
+        AddReminder_Click(sender, new RoutedEventArgs());
+        e.Handled = true;
     }
 
     private void ReminderTimeInput_TextChanged(object sender, TextChangedEventArgs e)
@@ -1745,6 +1801,7 @@ public partial class MainWindow : Window
         ThemePickerPanel.Visibility = Visibility.Collapsed;
         CalendarPickerPanel.Visibility = Visibility.Collapsed;
         LanguagePickerPanel.Visibility = Visibility.Visible;
+        UpdateLanguagePickerLayout();
         RefreshLanguageCardSelection();
     }
 
