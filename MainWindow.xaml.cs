@@ -9,6 +9,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
+using System.Windows.Threading;
 using SimpleReminders.Data;
 using SimpleReminders.Models;
 using SimpleReminders.Localization;
@@ -60,6 +61,11 @@ public partial class MainWindow : Window
     private Reminder? _pendingCompletionReminder;
     private DateTime _calendarMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
     private DateTime _selectedCalendarDate = DateTime.Today;
+    private DateTime _dueDatePickerMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private readonly DispatcherTimer _notificationTimer = new()
+    {
+        Interval = TimeSpan.FromSeconds(15)
+    };
 
     private static readonly IReadOnlyDictionary<string, ThemePalette> ThemePalettes =
         new Dictionary<string, ThemePalette>(StringComparer.OrdinalIgnoreCase)
@@ -120,6 +126,10 @@ public partial class MainWindow : Window
         ShowRemindersView();
         RefreshView();
         RefreshCalendar();
+        RefreshDueDatePicker();
+
+        _notificationTimer.Tick += NotificationTimer_Tick;
+        _notificationTimer.Start();
     }
     private void LoadData()
     {
@@ -170,6 +180,15 @@ public partial class MainWindow : Window
 
     private void Reminder_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if ((e.PropertyName == nameof(Reminder.DueDate) ||
+             e.PropertyName == nameof(Reminder.DueTime) ||
+             e.PropertyName == nameof(Reminder.NotificationMinutesBefore)) &&
+            sender is Reminder changedReminder &&
+            changedReminder.NotificationSentAt.HasValue)
+        {
+            changedReminder.NotificationSentAt = null;
+        }
+
         _storage.Save(Reminders, CustomLists, _selectedThemeId, _selectedCalendarSystemId, _selectedLanguageId);
 
         if (e.PropertyName == nameof(Reminder.IsCompleted) ||
@@ -238,6 +257,7 @@ public partial class MainWindow : Window
         UpdateSidebarLayout();
         UpdateReminderEntryLayout();
         UpdateCalendarNavigationLayout();
+        RefreshDueDatePicker();
 
         var selectedList = _selectedListId.HasValue
             ? CustomLists.FirstOrDefault(list => list.Id == _selectedListId.Value)
@@ -305,6 +325,12 @@ public partial class MainWindow : Window
 
     private void UpdateReminderEntryLayout()
     {
+        ReminderScheduleOptionsGrid.FlowDirection = FlowDirection.LeftToRight;
+        ReminderTimeInput.FlowDirection = FlowDirection.LeftToRight;
+        ReminderTimeInput.TextAlignment = TextAlignment.Center;
+        ReminderLeadTimeInput.FlowDirection = FlowDirection.LeftToRight;
+        ReminderLeadTimeInput.TextAlignment = TextAlignment.Center;
+
         if (IsPersianLanguage)
         {
             ReminderEntryGrid.ColumnDefinitions[0].Width = GridLength.Auto;
@@ -384,6 +410,120 @@ public partial class MainWindow : Window
         ApplyLanguage(_selectedLanguageId);
         RefreshView();
         RefreshCalendar();
+        RefreshDueDatePicker();
+    }
+
+    private void NotificationTimer_Tick(object? sender, EventArgs e)
+    {
+        var now = DateTime.Now;
+
+        foreach (var reminder in Reminders.ToList())
+        {
+            if (reminder.IsCompleted ||
+                !reminder.DueDate.HasValue ||
+                !reminder.DueTime.HasValue ||
+                !reminder.NotificationMinutesBefore.HasValue ||
+                reminder.NotificationSentAt.HasValue)
+            {
+                continue;
+            }
+
+            var leadMinutes = reminder.NotificationMinutesBefore.Value;
+            if (leadMinutes < 0 || leadMinutes > 10080)
+            {
+                continue;
+            }
+
+            var dueAt = reminder.DueDate.Value.Date.Add(reminder.DueTime.Value);
+            var notificationAt = dueAt.AddMinutes(-leadMinutes);
+
+            if (now < notificationAt || now > dueAt)
+            {
+                continue;
+            }
+
+            reminder.NotificationSentAt = now;
+            ShowDesktopNotification(reminder, leadMinutes);
+        }
+    }
+
+    private void ShowDesktopNotification(Reminder reminder, int minutesBefore)
+    {
+        var message = minutesBefore == 0
+            ? T("Your reminder is due now.")
+            : IsPersianLanguage
+                ? $"{FormatNumber(minutesBefore)} دقیقه تا زمان یادآور باقی مانده است."
+                : $"Your reminder is due in {minutesBefore} minute{(minutesBefore == 1 ? "" : "s")}.";
+
+        var content = new StackPanel();
+        content.Children.Add(new TextBlock
+        {
+            Text = T("Noto reminder"),
+            FontSize = 12,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = (Brush)FindResource("AccentBrush")
+        });
+        content.Children.Add(new TextBlock
+        {
+            Text = reminder.Title,
+            Margin = new Thickness(0, 5, 0, 3),
+            FontSize = 15,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = (Brush)FindResource("PrimaryTextBrush"),
+            TextWrapping = TextWrapping.Wrap
+        });
+        content.Children.Add(new TextBlock
+        {
+            Text = message,
+            FontSize = 11,
+            Foreground = (Brush)FindResource("MutedTextBrush"),
+            TextWrapping = TextWrapping.Wrap
+        });
+
+        var notificationWindow = new Window
+        {
+            Title = "Noto reminder",
+            Width = 350,
+            SizeToContent = SizeToContent.Height,
+            MinHeight = 112,
+            MaxHeight = 180,
+            WindowStyle = WindowStyle.None,
+            ResizeMode = ResizeMode.NoResize,
+            AllowsTransparency = true,
+            Background = Brushes.Transparent,
+            ShowInTaskbar = false,
+            ShowActivated = false,
+            Topmost = true,
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Content = new Border
+            {
+                Background = (Brush)FindResource("SurfaceBrush"),
+                BorderBrush = (Brush)FindResource("AccentBrush"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(14),
+                Padding = new Thickness(17),
+                Child = content
+            }
+        };
+
+        var workArea = SystemParameters.WorkArea;
+        notificationWindow.Left = workArea.Right - notificationWindow.Width - 18;
+        notificationWindow.Top = workArea.Top + 18;
+        notificationWindow.Show();
+
+        var dismissTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(7)
+        };
+        dismissTimer.Tick += (_, _) =>
+        {
+            dismissTimer.Stop();
+            if (notificationWindow.IsVisible)
+            {
+                notificationWindow.Close();
+            }
+        };
+        dismissTimer.Start();
     }
 
     private void LanguageOption_Click(object sender, RoutedEventArgs e)
@@ -808,10 +948,71 @@ public partial class MainWindow : Window
             }
         }
 
+        TimeSpan? dueTime = null;
+        var normalizedTime = NormalizeDateInput(ReminderTimeInput.Text);
+
+        if (!string.IsNullOrWhiteSpace(normalizedTime))
+        {
+            if (!TimeSpan.TryParseExact(
+                    normalizedTime,
+                    new[] { @"h\:mm", @"hh\:mm" },
+                    CultureInfo.InvariantCulture,
+                    TimeSpanStyles.None,
+                    out var parsedTime) ||
+                parsedTime < TimeSpan.Zero ||
+                parsedTime >= TimeSpan.FromDays(1))
+            {
+                ShowLocalizedMessageBox(
+                    T("Enter a valid time between 00:00 and 23:59."),
+                    T("Invalid Time"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                ReminderTimeInput.Focus();
+                return;
+            }
+
+            if (!dueDate.HasValue)
+            {
+                ShowLocalizedMessageBox(
+                    T("Choose a date before setting a time."),
+                    T("Invalid Time"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                DueDateInput.Focus();
+                return;
+            }
+
+            dueTime = parsedTime;
+        }
+
+        var notificationLeadMinutes = 10;
+        if (dueTime.HasValue)
+        {
+            var leadText = NormalizeDateInput(ReminderLeadTimeInput.Text);
+            if (!string.IsNullOrWhiteSpace(leadText) &&
+                (!int.TryParse(leadText, NumberStyles.None, CultureInfo.InvariantCulture, out notificationLeadMinutes) ||
+                 notificationLeadMinutes < 0 ||
+                 notificationLeadMinutes > 10080))
+            {
+                ShowLocalizedMessageBox(
+                    T("Enter a number between 0 and 10080."),
+                    T("Invalid Notification Lead"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                ReminderLeadTimeInput.Focus();
+                return;
+            }
+        }
+
         var reminder = new Reminder
         {
             Title = title,
             DueDate = dueDate,
+            DueTime = dueTime,
+            NotificationMinutesBefore = dueTime.HasValue ? notificationLeadMinutes : null,
             ListId = _selectedListId?.ToString()
         };
 
@@ -819,8 +1020,9 @@ public partial class MainWindow : Window
         SaveAll();
 
         ReminderInput.Clear();
-        DueDateCalendar.SelectedDate = null;
         DueDateInput.Clear();
+        ReminderTimeInput.Clear();
+        ReminderLeadTimeInput.Text = "10";
         DueDatePopup.IsOpen = false;
         ReminderInput.Focus();
 
@@ -831,6 +1033,14 @@ public partial class MainWindow : Window
     {
         DueDatePlaceholderText.Visibility =
             string.IsNullOrWhiteSpace(DueDateInput.Text)
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+    }
+
+    private void ReminderTimeInput_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        ReminderTimePlaceholderText.Visibility =
+            string.IsNullOrWhiteSpace(ReminderTimeInput.Text)
                 ? Visibility.Visible
                 : Visibility.Collapsed;
     }
@@ -856,47 +1066,150 @@ public partial class MainWindow : Window
     {
         if (TryParseDueDate(DueDateInput.Text, out var parsedDate) && parsedDate.HasValue)
         {
-            DueDateCalendar.SelectedDate = parsedDate.Value;
-            DueDateCalendar.DisplayDate = parsedDate.Value;
+            _dueDatePickerMonth = GetCalendarMonthStart(parsedDate.Value);
         }
         else
         {
-            DueDateCalendar.SelectedDate = null;
-            DueDateCalendar.DisplayDate = DateTime.Today;
+            _dueDatePickerMonth = GetCalendarMonthStart(DateTime.Today);
         }
 
+        RefreshDueDatePicker();
         DueDatePopup.IsOpen = true;
     }
 
-    private void DueDateCalendar_SelectedDatesChanged(object? sender, SelectionChangedEventArgs e)
+    private void PreviousDueDateMonth_Click(object sender, RoutedEventArgs e)
     {
-        if (DueDateCalendar.SelectedDate is not DateTime selectedDate)
+        _dueDatePickerMonth = AddCalendarMonths(_dueDatePickerMonth, -1);
+        RefreshDueDatePicker();
+    }
+
+    private void NextDueDateMonth_Click(object sender, RoutedEventArgs e)
+    {
+        _dueDatePickerMonth = AddCalendarMonths(_dueDatePickerMonth, 1);
+        RefreshDueDatePicker();
+    }
+
+    private void RefreshDueDatePicker()
+    {
+        if (DueDatePickerMonthText is null ||
+            DueDatePickerWeekdaysGrid is null ||
+            DueDatePickerDaysGrid is null)
         {
             return;
         }
 
-        DueDateInput.Text = FormatDateForInput(selectedDate);
+        var monthStart = GetCalendarMonthStart(_dueDatePickerMonth);
+        _dueDatePickerMonth = monthStart;
+        DueDatePickerMonthText.Text = FormatCalendarMonth(monthStart);
+
+        DueDatePickerWeekdaysGrid.Children.Clear();
+        DueDatePickerDaysGrid.Children.Clear();
+
+        string[] weekdayHeaders = IsPersianCalendarSelected
+            ? IsPersianLanguage
+                ? PersianWeekdayHeaders
+                : new[] { "SAT", "SUN", "MON", "TUE", "WED", "THU", "FRI" }
+            : IsPersianLanguage
+                ? PersianWeekdayHeadersSundayFirst
+                : EnglishWeekdayHeaders;
+
+        foreach (var header in weekdayHeaders)
+        {
+            DueDatePickerWeekdaysGrid.Children.Add(new TextBlock
+            {
+                Text = header,
+                FontSize = 9,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = (Brush)FindResource("MutedTextBrush"),
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                VerticalAlignment = VerticalAlignment.Center,
+                TextAlignment = TextAlignment.Center,
+                Margin = new Thickness(0, 0, 0, 5)
+            });
+        }
+
+        DateTime? selectedDate = null;
+        if (TryParseDueDate(DueDateInput.Text, out var parsedDate))
+        {
+            selectedDate = parsedDate?.Date;
+        }
+
+        var firstDayOffset = IsPersianCalendarSelected
+            ? ((int)monthStart.DayOfWeek + 1) % 7
+            : (int)monthStart.DayOfWeek;
+        var firstVisibleDay = monthStart.AddDays(-firstDayOffset);
+
+        var accentBrush = (Brush)FindResource("AccentBrush");
+        var accentSoftBrush = (Brush)FindResource("AccentSoftBrush");
+        var textBrush = (Brush)FindResource("TextBrush");
+        var mutedTextBrush = (Brush)FindResource("MutedTextBrush");
+        var borderBrush = (Brush)FindResource("BorderBrush");
+        var dayButtonStyle = (Style)FindResource("CalendarDayButtonStyle");
+
+        for (var index = 0; index < 42; index++)
+        {
+            var day = firstVisibleDay.AddDays(index);
+            var isCurrentMonth = IsInDisplayedCalendarMonth(day, monthStart);
+            var isToday = day.Date == DateTime.Today;
+            var isSelected = selectedDate.HasValue && day.Date == selectedDate.Value;
+
+            var dayButton = new Button
+            {
+                Content = FormatCalendarDayNumber(day),
+                Tag = day,
+                Style = dayButtonStyle,
+                Width = 36,
+                Height = 34,
+                Margin = new Thickness(1),
+                Padding = new Thickness(0),
+                FontSize = 11,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                HorizontalContentAlignment = HorizontalAlignment.Center,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Background = isSelected
+                    ? accentBrush
+                    : isToday
+                        ? accentSoftBrush
+                        : Brushes.Transparent,
+                Foreground = isSelected
+                    ? Brushes.White
+                    : isCurrentMonth
+                        ? textBrush
+                        : mutedTextBrush,
+                BorderBrush = isSelected || isToday ? accentBrush : borderBrush,
+                BorderThickness = isSelected ? new Thickness(0) : new Thickness(1),
+                Cursor = System.Windows.Input.Cursors.Hand,
+                Focusable = false,
+                ToolTip = FormatCalendarTooltip(day)
+            };
+
+            dayButton.Click += (_, _) => SelectDueDate(day);
+            DueDatePickerDaysGrid.Children.Add(dayButton);
+        }
+    }
+
+    private void SelectDueDate(DateTime date)
+    {
+        DueDateInput.Text = FormatDateForInput(date);
         DueDateInput.CaretIndex = DueDateInput.Text.Length;
+        _dueDatePickerMonth = GetCalendarMonthStart(date);
         DueDatePopup.IsOpen = false;
     }
 
     private void DueDateToday_Click(object sender, RoutedEventArgs e)
     {
-        DueDateCalendar.SelectedDate = DateTime.Today;
-        DueDateCalendar.DisplayDate = DateTime.Today;
+        SelectDueDate(DateTime.Today);
     }
 
     private void DueDateTomorrow_Click(object sender, RoutedEventArgs e)
     {
-        var tomorrow = DateTime.Today.AddDays(1);
-        DueDateCalendar.SelectedDate = tomorrow;
-        DueDateCalendar.DisplayDate = tomorrow;
+        SelectDueDate(DateTime.Today.AddDays(1));
     }
 
     private void ClearDueDate_Click(object sender, RoutedEventArgs e)
     {
-        DueDateCalendar.SelectedDate = null;
         DueDateInput.Clear();
+        ReminderTimeInput.Clear();
         DueDatePopup.IsOpen = false;
     }
 
@@ -1480,6 +1793,7 @@ public partial class MainWindow : Window
         RefreshCalendarCardSelection();
         UpdateCurrentCalendarLabel();
         RefreshCalendar();
+        RefreshDueDatePicker();
         SaveAll();
     }
 
