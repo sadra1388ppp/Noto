@@ -93,7 +93,7 @@ public sealed class AlarmSoundLibrary : IDisposable
     public void Stop()
     {
         StopPlayers(_notificationPlayers);
-        StopPlayers(_alarmPlayers);
+        StopAlarm();
     }
 
     private static void StopPlayers(IDictionary<string, SoundPlayer> players)
