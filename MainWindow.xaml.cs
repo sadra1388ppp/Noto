@@ -360,6 +360,16 @@ public partial class MainWindow : Window
         ReminderTimeInput.TextAlignment = TextAlignment.Left;
         ReminderLeadTimeInput.FlowDirection = FlowDirection.LeftToRight;
         ReminderLeadTimeInput.TextAlignment = TextAlignment.Left;
+
+        foreach (var textBlock in FindVisualChildren<TextBlock>(ReminderScheduleOptionsGrid))
+        {
+            textBlock.FlowDirection = FlowDirection.LeftToRight;
+            if (textBlock.TextAlignment != TextAlignment.Center)
+            {
+                textBlock.TextAlignment = TextAlignment.Left;
+            }
+        }
+
         ReminderTitlePlaceholderText.FlowDirection = IsPersianLanguage
             ? FlowDirection.RightToLeft
             : FlowDirection.LeftToRight;
