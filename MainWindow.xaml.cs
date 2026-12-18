@@ -385,7 +385,7 @@ public partial class MainWindow : Window
 
             Grid.SetColumn(AddReminderButton, 0);
             Grid.SetColumn(DueDateEntryPanel, 1);
-            Grid.SetColumn(ReminderInput, 2);
+            Grid.SetColumn(ReminderInputPanel, 2);
 
             ReminderSectionHeadingText.TextAlignment = TextAlignment.Left;
             ReminderSectionHeadingText.HorizontalAlignment = HorizontalAlignment.Left;
@@ -406,7 +406,7 @@ public partial class MainWindow : Window
         ReminderEntryGrid.ColumnDefinitions[1].Width = new GridLength(190);
         ReminderEntryGrid.ColumnDefinitions[2].Width = GridLength.Auto;
 
-        Grid.SetColumn(ReminderInput, 0);
+        Grid.SetColumn(ReminderInputPanel, 0);
         Grid.SetColumn(DueDateEntryPanel, 1);
         Grid.SetColumn(AddReminderButton, 2);
 
