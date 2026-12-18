@@ -2774,7 +2774,7 @@
                                                Margin="0,3,0,0"/>
                                     <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="7"
                                             Padding="7,3" HorizontalAlignment="Left" Margin="0,7,0,0">
-                                        <TextBlock x:Name="CurrentAlarmSoundText" Text="Classic Chime"
+                                        <TextBlock x:Name="CurrentAlarmSoundText" Text="Aurora"
                                                    FontSize="10" FontWeight="Bold"
                                                    Foreground="{DynamicResource AccentBrush}"/>
                                     </Border>
@@ -3059,61 +3059,73 @@
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
-                                <Button x:Name="AlarmSoundChimeCard" Grid.Row="0" Grid.Column="0"
-                                        Margin="0,0,7,7" Tag="chime" Click="AlarmSoundOption_Click"
+                                <Button x:Name="AlarmSoundAuroraCard" Grid.Row="0" Grid.Column="0"
+                                        Margin="0,0,7,7" Tag="aurora" Click="AlarmSoundOption_Click"
                                         Style="{StaticResource ThemeOptionButtonStyle}">
                                     <StackPanel>
-                                        <TextBlock Text="Classic Chime" FontSize="14" FontWeight="SemiBold"
+                                        <TextBlock Text="Aurora" FontSize="14" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                        <TextBlock Text="A bright, gentle notification tone" FontSize="11"
+                                        <TextBlock Text="A rising, layered bell chime" FontSize="11"
                                                    Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"/>
                                         <TextBlock Text="▶  Preview &amp; select" FontSize="10"
                                                    Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
                                     </StackPanel>
                                 </Button>
-                                <Button x:Name="AlarmSoundSoftCard" Grid.Row="0" Grid.Column="1"
-                                        Margin="4,0,0,7" Tag="soft" Click="AlarmSoundOption_Click"
+                                <Button x:Name="AlarmSoundPulseCard" Grid.Row="0" Grid.Column="1"
+                                        Margin="4,0,0,7" Tag="pulse" Click="AlarmSoundOption_Click"
                                         Style="{StaticResource ThemeOptionButtonStyle}">
                                     <StackPanel>
-                                        <TextBlock Text="Soft Beep" FontSize="14" FontWeight="SemiBold"
+                                        <TextBlock Text="Pulse" FontSize="14" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                        <TextBlock Text="A short, subtle sound" FontSize="11"
+                                        <TextBlock Text="A calm, rhythmic double beat" FontSize="11"
                                                    Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"/>
                                         <TextBlock Text="▶  Preview &amp; select" FontSize="10"
                                                    Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
                                     </StackPanel>
                                 </Button>
-                                <Button x:Name="AlarmSoundAlertCard" Grid.Row="1" Grid.Column="0"
-                                        Margin="0,0,7,7" Tag="alert" Click="AlarmSoundOption_Click"
+                                <Button x:Name="AlarmSoundDigitalCard" Grid.Row="1" Grid.Column="0"
+                                        Margin="0,0,7,7" Tag="digital" Click="AlarmSoundOption_Click"
                                         Style="{StaticResource ThemeOptionButtonStyle}">
                                     <StackPanel>
-                                        <TextBlock Text="Clear Alert" FontSize="14" FontWeight="SemiBold"
+                                        <TextBlock Text="Digital" FontSize="14" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                        <TextBlock Text="A clear, attention-getting tone" FontSize="11"
+                                        <TextBlock Text="A crisp electronic arpeggio" FontSize="11"
                                                    Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"/>
                                         <TextBlock Text="▶  Preview &amp; select" FontSize="10"
                                                    Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
                                     </StackPanel>
                                 </Button>
-                                <Button x:Name="AlarmSoundUrgentCard" Grid.Row="1" Grid.Column="1"
-                                        Margin="4,0,0,7" Tag="urgent" Click="AlarmSoundOption_Click"
+                                <Button x:Name="AlarmSoundBloomCard" Grid.Row="1" Grid.Column="1"
+                                        Margin="4,0,0,7" Tag="bloom" Click="AlarmSoundOption_Click"
                                         Style="{StaticResource ThemeOptionButtonStyle}">
                                     <StackPanel>
-                                        <TextBlock Text="Urgent" FontSize="14" FontWeight="SemiBold"
+                                        <TextBlock Text="Bloom" FontSize="14" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                        <TextBlock Text="A stronger warning tone" FontSize="11"
+                                        <TextBlock Text="A warm, soft layered tone" FontSize="11"
                                                    Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"/>
                                         <TextBlock Text="▶  Preview &amp; select" FontSize="10"
                                                    Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
                                     </StackPanel>
                                 </Button>
-                                <Button x:Name="AlarmSoundQuestionCard" Grid.Row="2" Grid.Column="0"
-                                        Margin="0,0,7,7" Tag="question" Click="AlarmSoundOption_Click"
+                                <Button x:Name="AlarmSoundOrbitCard" Grid.Row="2" Grid.Column="0"
+                                        Margin="0,0,7,7" Tag="orbit" Click="AlarmSoundOption_Click"
                                         Style="{StaticResource ThemeOptionButtonStyle}">
                                     <StackPanel>
-                                        <TextBlock Text="Question" FontSize="14" FontWeight="SemiBold"
+                                        <TextBlock Text="Orbit" FontSize="14" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                        <TextBlock Text="A distinctive two-part sound" FontSize="11"
+                                        <TextBlock Text="A smooth, falling bell sequence" FontSize="11"
+                                                   Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"/>
+                                        <TextBlock Text="▶  Preview &amp; select" FontSize="10"
+                                                   Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="AlarmSoundSignalCard" Grid.Row="2" Grid.Column="1"
+                                        Margin="4,0,0,7" Tag="signal" Click="AlarmSoundOption_Click"
+                                        Style="{StaticResource ThemeOptionButtonStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Signal" FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock Text="A focused two-tone alert" FontSize="11"
                                                    Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"/>
                                         <TextBlock Text="▶  Preview &amp; select" FontSize="10"
                                                    Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
