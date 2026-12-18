@@ -2511,7 +2511,15 @@ public partial class MainWindow : Window
         RefreshAlarmSoundSelection();
         UpdateCurrentAlarmSoundLabel();
         SaveAll();
-        PlaySelectedAlarmSound();
+
+        if (_ringingAlarmIds.Count > 0)
+        {
+            PlaySelectedAlarmSound();
+        }
+        else
+        {
+            _alarmSoundLibrary.PlayAlarm(soundId);
+        }
     }
 
     private void RefreshAlarmSoundSelection()
