@@ -64,7 +64,7 @@ public partial class MainWindow : Window
     private DateTime _dueDatePickerMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
     private readonly DispatcherTimer _notificationTimer = new()
     {
-        Interval = TimeSpan.FromSeconds(15)
+        Interval = TimeSpan.FromSeconds(1)
     };
 
     private static readonly IReadOnlyDictionary<string, ThemePalette> ThemePalettes =
@@ -130,6 +130,7 @@ public partial class MainWindow : Window
 
         _notificationTimer.Tick += NotificationTimer_Tick;
         _notificationTimer.Start();
+        Closed += (_, _) => _notificationTimer.Stop();
     }
     private void LoadData()
     {
@@ -484,6 +485,7 @@ public partial class MainWindow : Window
         {
             Title = "Noto reminder",
             Width = 350,
+            FlowDirection = IsPersianLanguage ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
             SizeToContent = SizeToContent.Height,
             MinHeight = 112,
             MaxHeight = 180,
