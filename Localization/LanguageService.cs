@@ -60,6 +60,7 @@ public static class LanguageService
             ["Select time"] = "انتخاب ساعت",
             ["SELECT TIME"] = "انتخاب ساعت",
             ["Use a 24-hour clock"] = "از قالب ۲۴ ساعته استفاده کنید",
+            ["24-hour format"] = "قالب ۲۴ ساعته",
             ["Hour"] = "ساعت",
             ["Minute"] = "دقیقه",
             ["Now"] = "اکنون",
