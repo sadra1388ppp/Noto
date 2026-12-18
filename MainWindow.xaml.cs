@@ -11,6 +11,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Threading;
 using SimpleReminders.Data;
+using SimpleReminders.Services;
 using SimpleReminders.Models;
 using SimpleReminders.Localization;
 
@@ -26,8 +27,9 @@ public partial class MainWindow : Window
     private string _selectedThemeId = DefaultThemeId;
     private string _selectedCalendarSystemId = DefaultCalendarSystemId;
     private string _selectedLanguageId = DefaultLanguageId;
-    private string _selectedAlarmSoundId = "chime";
-    private static readonly string[] AlarmSoundIds = ["chime", "soft", "alert", "urgent", "question"];
+    private string _selectedAlarmSoundId = "aurora";
+    private static readonly string[] AlarmSoundIds = ["aurora", "pulse", "digital", "bloom", "orbit", "signal"];
+    private readonly AlarmSoundLibrary _alarmSoundLibrary = new();
     private static readonly PersianCalendar PersianCalendarInstance = new();
     private static readonly string[] PersianMonthNames =
     [
@@ -70,7 +72,7 @@ public partial class MainWindow : Window
     };
     private readonly DispatcherTimer _alarmSoundTimer = new()
     {
-        Interval = TimeSpan.FromMilliseconds(1150)
+        Interval = TimeSpan.FromMilliseconds(1900)
     };
     private readonly HashSet<Guid> _ringingAlarmIds = [];
     private Window? _alarmWindow;
@@ -149,6 +151,8 @@ public partial class MainWindow : Window
             _isShuttingDown = true;
             _notificationTimer.Stop();
             _alarmSoundTimer.Stop();
+            _alarmSoundLibrary.Stop();
+            _alarmSoundLibrary.Dispose();
             CloseAlarmWindowProgrammatically();
         };
     }
@@ -179,7 +183,7 @@ public partial class MainWindow : Window
 
         _selectedAlarmSoundId = AlarmSoundIds.Contains(data.AlarmSoundId, StringComparer.OrdinalIgnoreCase)
             ? data.AlarmSoundId
-            : "chime";
+            : "aurora";
 
         foreach (var reminder in data.Reminders)
         {
@@ -636,21 +640,12 @@ public partial class MainWindow : Window
             return;
         }
 
-        PlaySelectedAlarmSound();
+        _alarmSoundLibrary.Play(_selectedAlarmSoundId);
     }
 
     private void PlaySelectedAlarmSound()
     {
-        var sound = _selectedAlarmSoundId switch
-        {
-            "soft" => System.Media.SystemSounds.Beep,
-            "alert" => System.Media.SystemSounds.Exclamation,
-            "urgent" => System.Media.SystemSounds.Hand,
-            "question" => System.Media.SystemSounds.Question,
-            _ => System.Media.SystemSounds.Asterisk
-        };
-
-        sound.Play();
+        _alarmSoundLibrary.Play(_selectedAlarmSoundId);
     }
 
     private void RefreshAlarmWindow()
@@ -665,6 +660,7 @@ public partial class MainWindow : Window
         {
             _ringingAlarmIds.Clear();
             _alarmSoundTimer.Stop();
+            _alarmSoundLibrary.Stop();
             CloseAlarmWindowProgrammatically();
             return;
         }
@@ -839,6 +835,7 @@ public partial class MainWindow : Window
 
             _ringingAlarmIds.Clear();
             _alarmSoundTimer.Stop();
+            _alarmSoundLibrary.Stop();
             _alarmWindow = null;
             _alarmItemsPanel = null;
         };
@@ -2485,11 +2482,12 @@ public partial class MainWindow : Window
 
     private void RefreshAlarmSoundSelection()
     {
-        SetAlarmSoundCardState(AlarmSoundChimeCard, "chime");
-        SetAlarmSoundCardState(AlarmSoundSoftCard, "soft");
-        SetAlarmSoundCardState(AlarmSoundAlertCard, "alert");
-        SetAlarmSoundCardState(AlarmSoundUrgentCard, "urgent");
-        SetAlarmSoundCardState(AlarmSoundQuestionCard, "question");
+        SetAlarmSoundCardState(AlarmSoundAuroraCard, "aurora");
+        SetAlarmSoundCardState(AlarmSoundPulseCard, "pulse");
+        SetAlarmSoundCardState(AlarmSoundDigitalCard, "digital");
+        SetAlarmSoundCardState(AlarmSoundBloomCard, "bloom");
+        SetAlarmSoundCardState(AlarmSoundOrbitCard, "orbit");
+        SetAlarmSoundCardState(AlarmSoundSignalCard, "signal");
     }
 
     private void SetAlarmSoundCardState(Button button, string soundId)
@@ -2504,11 +2502,12 @@ public partial class MainWindow : Window
     {
         var name = _selectedAlarmSoundId switch
         {
-            "soft" => "Soft Beep",
-            "alert" => "Clear Alert",
-            "urgent" => "Urgent",
-            "question" => "Question",
-            _ => "Classic Chime"
+            "pulse" => "Pulse",
+            "digital" => "Digital",
+            "bloom" => "Bloom",
+            "orbit" => "Orbit",
+            "signal" => "Signal",
+            _ => "Aurora"
         };
         CurrentAlarmSoundText.Text = T(name);
     }
