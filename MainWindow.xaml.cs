@@ -370,6 +370,7 @@ public partial class MainWindow : Window
     {
         ReminderEntryGrid.FlowDirection = FlowDirection.LeftToRight;
         DueDateEntryPanel.FlowDirection = FlowDirection.LeftToRight;
+        DueDatePopup.FlowDirection = FlowDirection.LeftToRight;
         ReminderScheduleOptionsGrid.FlowDirection = FlowDirection.LeftToRight;
         DueDateInput.FlowDirection = FlowDirection.LeftToRight;
         DueDateInput.TextAlignment = TextAlignment.Left;
@@ -393,6 +394,23 @@ public partial class MainWindow : Window
             if (textBlock.TextAlignment != TextAlignment.Center)
             {
                 textBlock.TextAlignment = TextAlignment.Left;
+            }
+        }
+
+        if (DueDatePopup.Child is FrameworkElement datePickerRoot)
+        {
+            datePickerRoot.FlowDirection = FlowDirection.LeftToRight;
+            foreach (var element in FindVisualChildren<FrameworkElement>(datePickerRoot))
+            {
+                element.FlowDirection = FlowDirection.LeftToRight;
+            }
+
+            foreach (var textBlock in FindVisualChildren<TextBlock>(datePickerRoot))
+            {
+                if (textBlock.TextAlignment != TextAlignment.Center)
+                {
+                    textBlock.TextAlignment = TextAlignment.Left;
+                }
             }
         }
 
