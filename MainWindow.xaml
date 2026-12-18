@@ -1287,7 +1287,6 @@
                         <TextBlock Text="NEW REMINDER"
                                    FontSize="9"
                                    FontWeight="Bold"
-                                   CharacterSpacing="1.2"
                                    Foreground="{DynamicResource AccentBrush}"/>
                         <TextBlock Text="Add a task and choose when to be reminded."
                                    FontSize="11"
@@ -1493,7 +1492,6 @@
                             <TextBlock Text="SCHEDULE"
                                        FontSize="9"
                                        FontWeight="Bold"
-                                       CharacterSpacing="1"
                                        Foreground="{DynamicResource AccentBrush}"/>
                             <TextBlock Text="Optional time and advance alert"
                                        FontSize="10.5"
