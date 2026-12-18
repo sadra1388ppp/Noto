@@ -2746,6 +2746,44 @@
                                            VerticalAlignment="Center" HorizontalAlignment="Center"/>
                             </Grid>
                         </Button>
+
+                        <Button x:Name="AlarmSettingsEntryButton"
+                                Click="OpenAlarmSettings_Click"
+                                Style="{StaticResource SettingsEntryButtonStyle}"
+                                Margin="0,6,0,0"
+                                ToolTip="Open alarm settings">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="54"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="18"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="44" Height="44"
+                                        Background="{DynamicResource AccentSoftBrush}"
+                                        CornerRadius="12" VerticalAlignment="Center">
+                                    <TextBlock Text="♫" FontSize="22" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock Text="Alarm" FontSize="15" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                    <TextBlock Text="Choose your reminder alarm sound."
+                                               FontSize="12" Foreground="{DynamicResource MutedTextBrush}"
+                                               Margin="0,3,0,0"/>
+                                    <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="7"
+                                            Padding="7,3" HorizontalAlignment="Left" Margin="0,7,0,0">
+                                        <TextBlock x:Name="CurrentAlarmSoundText" Text="Classic Chime"
+                                                   FontSize="10" FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentBrush}"/>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Grid.Column="3" Text="›" FontSize="25"
+                                           Foreground="{DynamicResource MutedTextBrush}"
+                                           VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                            </Grid>
+                        </Button>
                     </StackPanel>
 
                     <!-- Theme picker -->
@@ -2983,6 +3021,108 @@
                                    Text="Your choice is saved automatically."
                                    FontSize="11"
                                    Foreground="{DynamicResource MutedTextBrush}"
+                                   Margin="2,12,0,0"/>
+                    </Grid>
+
+                    <!-- Alarm picker -->
+                    <Grid x:Name="AlarmPickerPanel" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Content="‹  Settings" Click="BackToSettings_Click"
+                                    Style="{StaticResource SidebarCommandButtonStyle}"
+                                    Padding="9,6" Margin="0,0,12,0"/>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Alarm" FontSize="20" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                <TextBlock Text="Choose a sound and tap it to preview."
+                                           FontSize="12" Foreground="{DynamicResource MutedTextBrush}"
+                                           Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Button x:Name="AlarmSoundChimeCard" Grid.Row="0" Grid.Column="0"
+                                        Margin="0,0,7,7" Tag="chime" Click="AlarmSoundOption_Click"
+                                        Style="{StaticResource ThemeOptionButtonStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Classic Chime" FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock Text="A bright, gentle notification tone" FontSize="11"
+                                                   Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"/>
+                                        <TextBlock Text="▶  Preview &amp; select" FontSize="10"
+                                                   Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="AlarmSoundSoftCard" Grid.Row="0" Grid.Column="1"
+                                        Margin="4,0,0,7" Tag="soft" Click="AlarmSoundOption_Click"
+                                        Style="{StaticResource ThemeOptionButtonStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Soft Beep" FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock Text="A short, subtle sound" FontSize="11"
+                                                   Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"/>
+                                        <TextBlock Text="▶  Preview &amp; select" FontSize="10"
+                                                   Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="AlarmSoundAlertCard" Grid.Row="1" Grid.Column="0"
+                                        Margin="0,0,7,7" Tag="alert" Click="AlarmSoundOption_Click"
+                                        Style="{StaticResource ThemeOptionButtonStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Clear Alert" FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock Text="A clear, attention-getting tone" FontSize="11"
+                                                   Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"/>
+                                        <TextBlock Text="▶  Preview &amp; select" FontSize="10"
+                                                   Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="AlarmSoundUrgentCard" Grid.Row="1" Grid.Column="1"
+                                        Margin="4,0,0,7" Tag="urgent" Click="AlarmSoundOption_Click"
+                                        Style="{StaticResource ThemeOptionButtonStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Urgent" FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock Text="A stronger warning tone" FontSize="11"
+                                                   Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"/>
+                                        <TextBlock Text="▶  Preview &amp; select" FontSize="10"
+                                                   Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="AlarmSoundQuestionCard" Grid.Row="2" Grid.Column="0"
+                                        Margin="0,0,7,7" Tag="question" Click="AlarmSoundOption_Click"
+                                        Style="{StaticResource ThemeOptionButtonStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Question" FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock Text="A distinctive two-part sound" FontSize="11"
+                                                   Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"/>
+                                        <TextBlock Text="▶  Preview &amp; select" FontSize="10"
+                                                   Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </ScrollViewer>
+                        <TextBlock Grid.Row="2" Text="Your choice is saved automatically."
+                                   FontSize="11" Foreground="{DynamicResource MutedTextBrush}"
                                    Margin="2,12,0,0"/>
                     </Grid>
 
