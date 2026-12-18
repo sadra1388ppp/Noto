@@ -8,6 +8,9 @@ public sealed class Reminder : INotifyPropertyChanged
     private string _title = string.Empty;
     private string _notes = string.Empty;
     private DateTime? _dueDate;
+    private TimeSpan? _dueTime;
+    private int? _notificationMinutesBefore;
+    private DateTime? _notificationSentAt;
     private bool _isCompleted;
 
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -28,6 +31,24 @@ public sealed class Reminder : INotifyPropertyChanged
     {
         get => _dueDate;
         set => SetField(ref _dueDate, value);
+    }
+
+    public TimeSpan? DueTime
+    {
+        get => _dueTime;
+        set => SetField(ref _dueTime, value);
+    }
+
+    public int? NotificationMinutesBefore
+    {
+        get => _notificationMinutesBefore;
+        set => SetField(ref _notificationMinutesBefore, value);
+    }
+
+    public DateTime? NotificationSentAt
+    {
+        get => _notificationSentAt;
+        set => SetField(ref _notificationSentAt, value);
     }
 
     public bool IsCompleted
