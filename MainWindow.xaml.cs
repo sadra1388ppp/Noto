@@ -26,6 +26,8 @@ public partial class MainWindow : Window
     private string _selectedThemeId = DefaultThemeId;
     private string _selectedCalendarSystemId = DefaultCalendarSystemId;
     private string _selectedLanguageId = DefaultLanguageId;
+    private string _selectedAlarmSoundId = "chime";
+    private static readonly string[] AlarmSoundIds = ["chime", "soft", "alert", "urgent", "question"];
     private static readonly PersianCalendar PersianCalendarInstance = new();
     private static readonly string[] PersianMonthNames =
     [
@@ -175,6 +177,10 @@ public partial class MainWindow : Window
             ? DefaultLanguageId
             : storedLanguageId!;
 
+        _selectedAlarmSoundId = AlarmSoundIds.Contains(data.AlarmSoundId, StringComparer.OrdinalIgnoreCase)
+            ? data.AlarmSoundId
+            : "chime";
+
         foreach (var reminder in data.Reminders)
         {
             AddReminderToCollection(reminder);
@@ -185,7 +191,8 @@ public partial class MainWindow : Window
             CustomLists.Add(list);
         }
 
-        if (shouldUseNewDefault || shouldUseDefaultCalendar || shouldUseDefaultLanguage)
+        if (shouldUseNewDefault || shouldUseDefaultCalendar || shouldUseDefaultLanguage ||
+            !AlarmSoundIds.Contains(data.AlarmSoundId, StringComparer.OrdinalIgnoreCase))
         {
             SaveAll();
         }
@@ -240,7 +247,7 @@ public partial class MainWindow : Window
             }
         }
 
-        _storage.Save(Reminders, CustomLists, _selectedThemeId, _selectedCalendarSystemId, _selectedLanguageId);
+        _storage.Save(Reminders, CustomLists, _selectedThemeId, _selectedCalendarSystemId, _selectedLanguageId, _selectedAlarmSoundId);
 
         if (e.PropertyName == nameof(Reminder.IsCompleted) ||
             e.PropertyName == nameof(Reminder.DueDate) ||
@@ -628,7 +635,21 @@ public partial class MainWindow : Window
             return;
         }
 
-        System.Media.SystemSounds.Exclamation.Play();
+        PlaySelectedAlarmSound();
+    }
+
+    private void PlaySelectedAlarmSound()
+    {
+        var sound = _selectedAlarmSoundId switch
+        {
+            "soft" => System.Media.SystemSounds.Beep,
+            "alert" => System.Media.SystemSounds.Exclamation,
+            "urgent" => System.Media.SystemSounds.Hand,
+            "question" => System.Media.SystemSounds.Question,
+            _ => System.Media.SystemSounds.Asterisk
+        };
+
+        sound.Play();
     }
 
     private void RefreshAlarmWindow()
@@ -649,7 +670,7 @@ public partial class MainWindow : Window
 
         if (!_alarmSoundTimer.IsEnabled)
         {
-            System.Media.SystemSounds.Exclamation.Play();
+            PlaySelectedAlarmSound();
             _alarmSoundTimer.Start();
         }
 
@@ -2410,6 +2431,7 @@ public partial class MainWindow : Window
         SettingsHomePanel.Visibility = Visibility.Collapsed;
         CalendarPickerPanel.Visibility = Visibility.Collapsed;
         LanguagePickerPanel.Visibility = Visibility.Collapsed;
+        AlarmPickerPanel.Visibility = Visibility.Collapsed;
         ThemePickerPanel.Visibility = Visibility.Visible;
         RefreshThemeCardSelection();
     }
@@ -2419,6 +2441,7 @@ public partial class MainWindow : Window
         SettingsHomePanel.Visibility = Visibility.Collapsed;
         ThemePickerPanel.Visibility = Visibility.Collapsed;
         LanguagePickerPanel.Visibility = Visibility.Collapsed;
+        AlarmPickerPanel.Visibility = Visibility.Collapsed;
         CalendarPickerPanel.Visibility = Visibility.Visible;
         RefreshCalendarCardSelection();
     }
@@ -2428,9 +2451,65 @@ public partial class MainWindow : Window
         SettingsHomePanel.Visibility = Visibility.Collapsed;
         ThemePickerPanel.Visibility = Visibility.Collapsed;
         CalendarPickerPanel.Visibility = Visibility.Collapsed;
+        AlarmPickerPanel.Visibility = Visibility.Collapsed;
         LanguagePickerPanel.Visibility = Visibility.Visible;
         UpdateLanguagePickerLayout();
         RefreshLanguageCardSelection();
+    }
+
+    private void OpenAlarmSettings_Click(object sender, RoutedEventArgs e)
+    {
+        SettingsHomePanel.Visibility = Visibility.Collapsed;
+        ThemePickerPanel.Visibility = Visibility.Collapsed;
+        CalendarPickerPanel.Visibility = Visibility.Collapsed;
+        LanguagePickerPanel.Visibility = Visibility.Collapsed;
+        AlarmPickerPanel.Visibility = Visibility.Visible;
+        RefreshAlarmSoundSelection();
+    }
+
+    private void AlarmSoundOption_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || button.Tag is not string soundId ||
+            !AlarmSoundIds.Contains(soundId, StringComparer.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _selectedAlarmSoundId = soundId;
+        RefreshAlarmSoundSelection();
+        UpdateCurrentAlarmSoundLabel();
+        SaveAll();
+        PlaySelectedAlarmSound();
+    }
+
+    private void RefreshAlarmSoundSelection()
+    {
+        SetAlarmSoundCardState(AlarmSoundChimeCard, "chime");
+        SetAlarmSoundCardState(AlarmSoundSoftCard, "soft");
+        SetAlarmSoundCardState(AlarmSoundAlertCard, "alert");
+        SetAlarmSoundCardState(AlarmSoundUrgentCard, "urgent");
+        SetAlarmSoundCardState(AlarmSoundQuestionCard, "question");
+    }
+
+    private void SetAlarmSoundCardState(Button button, string soundId)
+    {
+        var selected = _selectedAlarmSoundId.Equals(soundId, StringComparison.OrdinalIgnoreCase);
+        button.BorderBrush = (Brush)FindResource(selected ? "AccentBrush" : "BorderBrush");
+        button.BorderThickness = new Thickness(selected ? 2 : 1);
+        button.Background = (Brush)FindResource(selected ? "AccentSoftBrush" : "SurfaceSoftBrush");
+    }
+
+    private void UpdateCurrentAlarmSoundLabel()
+    {
+        var name = _selectedAlarmSoundId switch
+        {
+            "soft" => "Soft Beep",
+            "alert" => "Clear Alert",
+            "urgent" => "Urgent",
+            "question" => "Question",
+            _ => "Classic Chime"
+        };
+        CurrentAlarmSoundText.Text = T(name);
     }
 
     private void BackToSettings_Click(object sender, RoutedEventArgs e)
@@ -2444,8 +2523,10 @@ public partial class MainWindow : Window
         ThemePickerPanel.Visibility = Visibility.Collapsed;
         CalendarPickerPanel.Visibility = Visibility.Collapsed;
         LanguagePickerPanel.Visibility = Visibility.Collapsed;
+        AlarmPickerPanel.Visibility = Visibility.Collapsed;
         UpdateCurrentThemeLabel();
         UpdateCurrentCalendarLabel();
+        UpdateCurrentAlarmSoundLabel();
     }
 
     private void UpdateCurrentThemeLabel()
