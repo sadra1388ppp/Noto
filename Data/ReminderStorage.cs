@@ -51,7 +51,8 @@ public sealed class ReminderStorage
         string themeId,
         string calendarSystem = "gregorian",
         string languageId = "en",
-        string alarmSoundId = "chime")
+        string notificationSoundId = "aurora",
+        string alarmSoundId = "grand")
     {
         var data = new StorageData
         {
@@ -60,6 +61,7 @@ public sealed class ReminderStorage
             ThemeId = themeId,
             CalendarSystem = calendarSystem,
             LanguageId = languageId,
+            NotificationSoundId = notificationSoundId,
             AlarmSoundId = alarmSoundId
         };
 
@@ -80,5 +82,8 @@ public sealed class StorageData
 
     public string LanguageId { get; set; } = "en";
 
-    public string AlarmSoundId { get; set; } = "chime";
+    // Nullable so older Noto settings can migrate their former alarm choice to notifications.
+    public string? NotificationSoundId { get; set; }
+
+    public string AlarmSoundId { get; set; } = "grand";
 }
