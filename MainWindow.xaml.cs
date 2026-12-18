@@ -637,6 +637,7 @@ public partial class MainWindow : Window
         if (_ringingAlarmIds.Count == 0)
         {
             _alarmSoundTimer.Stop();
+            _alarmSoundLibrary.Stop();
             return;
         }
 
@@ -2800,7 +2801,7 @@ public partial class MainWindow : Window
     }
     private void SaveAll()
     {
-        _storage.Save(Reminders, CustomLists, _selectedThemeId, _selectedCalendarSystemId, _selectedLanguageId);
+        _storage.Save(Reminders, CustomLists, _selectedThemeId, _selectedCalendarSystemId, _selectedLanguageId, _selectedAlarmSoundId);
     }
 
     private sealed record ThemePalette(
