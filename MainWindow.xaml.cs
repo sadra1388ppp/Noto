@@ -1149,6 +1149,12 @@ public partial class MainWindow : Window
 
     private void ReminderTimePickerButton_Click(object sender, RoutedEventArgs e)
     {
+        if (ReminderTimePopup.IsOpen)
+        {
+            ReminderTimePopup.IsOpen = false;
+            return;
+        }
+
         var initialTime = DateTime.Now.TimeOfDay;
         if (TimeSpan.TryParseExact(
                 ReminderTimeInput.Text,
