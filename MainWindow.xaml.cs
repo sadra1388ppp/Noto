@@ -105,6 +105,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         InitializeReminderTimePicker();
+        DataObject.AddPastingHandler(ReminderLeadTimeInput, ReminderLeadTimeInput_Pasting);
 
         _reminderView = CollectionViewSource.GetDefaultView(Reminders);
         _reminderView.Filter = FilterReminder;
@@ -380,7 +381,8 @@ public partial class MainWindow : Window
         ReminderTimeInput.FlowDirection = FlowDirection.LeftToRight;
         ReminderTimeInput.TextAlignment = TextAlignment.Left;
         ReminderTimePickerButton.FlowDirection = FlowDirection.LeftToRight;
-        ReminderLeadTimePicker.FlowDirection = FlowDirection.LeftToRight;
+        ReminderLeadTimeInput.FlowDirection = FlowDirection.LeftToRight;
+        ReminderLeadTimeInput.TextAlignment = TextAlignment.Center;
         ReminderTimePopup.FlowDirection = FlowDirection.LeftToRight;
 
         foreach (var element in FindVisualChildren<FrameworkElement>(ReminderScheduleOptionsGrid))
@@ -423,6 +425,7 @@ public partial class MainWindow : Window
             }
         }
 
+        UpdateNotificationLeadPresetSelection();
         UpdateReminderTimePickerDisplay();
 
         ReminderTitlePlaceholderText.FlowDirection = IsPersianLanguage
@@ -1092,14 +1095,27 @@ public partial class MainWindow : Window
         }
 
         var notificationLeadMinutes = 10;
-        if (dueTime.HasValue &&
-            !int.TryParse(
-                ReminderLeadTimePicker.SelectedValue?.ToString(),
-                NumberStyles.None,
-                CultureInfo.InvariantCulture,
-                out notificationLeadMinutes))
+        if (dueTime.HasValue)
         {
-            notificationLeadMinutes = 10;
+            var leadText = NormalizeDateInput(ReminderLeadTimeInput.Text);
+            if (!string.IsNullOrWhiteSpace(leadText) &&
+                (!int.TryParse(leadText, NumberStyles.None, CultureInfo.InvariantCulture, out notificationLeadMinutes) ||
+                 notificationLeadMinutes < 0 ||
+                 notificationLeadMinutes > 10080))
+            {
+                ShowLocalizedMessageBox(
+                    T("Enter a number between 0 and 10080."),
+                    T("Invalid Notification Lead"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                ReminderLeadTimeInput.Focus();
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(leadText))
+            {
+                notificationLeadMinutes = 10;
+            }
         }
 
         var reminder = new Reminder
@@ -1117,7 +1133,7 @@ public partial class MainWindow : Window
         ReminderInput.Clear();
         DueDateInput.Clear();
         ReminderTimeInput.Clear();
-        ReminderLeadTimePicker.SelectedValue = "10";
+        ReminderLeadTimeInput.Text = "10";
         DueDatePopup.IsOpen = false;
         ReminderInput.Focus();
 
@@ -1151,6 +1167,75 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
+    private void ReminderLeadTimeInput_PreviewTextInput(object sender, System.Windows.Input.TextCompositionEventArgs e)
+    {
+        e.Handled = !e.Text.All(char.IsDigit);
+    }
+
+    private void ReminderLeadTimeInput_Pasting(object sender, DataObjectPastingEventArgs e)
+    {
+        var pastedText = e.DataObject.GetData(DataFormats.UnicodeText) as string
+                         ?? e.DataObject.GetData(DataFormats.Text) as string;
+        if (string.IsNullOrWhiteSpace(pastedText) || pastedText.Any(character => !char.IsDigit(character)))
+        {
+            e.CancelCommand();
+        }
+    }
+
+    private void ReminderLeadTimeInput_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        UpdateNotificationLeadPresetSelection();
+    }
+
+    private void ReminderLeadPreset_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button button &&
+            int.TryParse(button.Tag?.ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var minutes))
+        {
+            ReminderLeadTimeInput.Text = minutes.ToString(CultureInfo.InvariantCulture);
+        }
+    }
+
+    private void ReminderLeadTimeStep_Click(object sender, RoutedEventArgs e)
+    {
+        var currentText = NormalizeDateInput(ReminderLeadTimeInput.Text);
+        var currentValue = int.TryParse(currentText, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed)
+            ? parsed
+            : 10;
+        var step = sender is Button button &&
+                   int.TryParse(button.Tag?.ToString(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var direction)
+            ? direction
+            : 0;
+        ReminderLeadTimeInput.Text = Math.Clamp(currentValue + step, 0, 10080)
+            .ToString(CultureInfo.InvariantCulture);
+    }
+
+    private void UpdateNotificationLeadPresetSelection()
+    {
+        if (NotificationLeadPresetsPanel is null || ReminderLeadTimeInput is null)
+        {
+            return;
+        }
+
+        var currentText = NormalizeDateInput(ReminderLeadTimeInput.Text);
+        var hasValue = int.TryParse(currentText, NumberStyles.None, CultureInfo.InvariantCulture, out var currentValue);
+        foreach (var button in FindVisualChildren<Button>(NotificationLeadPresetsPanel))
+        {
+            var isSelected = hasValue &&
+                             int.TryParse(button.Tag?.ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var presetValue) &&
+                             presetValue == currentValue;
+            button.Background = isSelected
+                ? (Brush)FindResource("AccentSoftBrush")
+                : (Brush)FindResource("SurfaceSoftBrush");
+            button.BorderBrush = isSelected
+                ? (Brush)FindResource("AccentBrush")
+                : (Brush)FindResource("BorderBrush");
+            button.Foreground = isSelected
+                ? (Brush)FindResource("AccentBrush")
+                : (Brush)FindResource("SecondaryTextBrush");
+        }
+    }
+
     private void InitializeReminderTimePicker()
     {
         ReminderHourPicker.ItemsSource = Enumerable.Range(0, 24)
@@ -1160,7 +1245,7 @@ public partial class MainWindow : Window
             .Select(minute => minute.ToString("00", CultureInfo.InvariantCulture))
             .ToArray();
 
-        ReminderLeadTimePicker.SelectedValue = "10";
+        ReminderLeadTimeInput.Text = "10";
         SetReminderTimePickerSelection(DateTime.Now.TimeOfDay);
         UpdateReminderTimePickerDisplay();
     }
