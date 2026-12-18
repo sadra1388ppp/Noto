@@ -1546,24 +1546,194 @@
                                                        FontWeight="Bold"
                                                        Foreground="{DynamicResource MutedTextBrush}"/>
                                             <Grid Grid.Row="1" Margin="0,3,0,0">
-                                                <TextBlock x:Name="ReminderTimePlaceholderText"
-                                                           Text="HH:MM"
-                                                           FontSize="14"
-                                                           Foreground="{DynamicResource SubtleTextBrush}"
-                                                           VerticalAlignment="Center"
-                                                           IsHitTestVisible="False"/>
+                                                <Button x:Name="ReminderTimePickerButton"
+                                                        Height="34"
+                                                        Padding="0"
+                                                        Background="Transparent"
+                                                        BorderThickness="0"
+                                                        HorizontalContentAlignment="Stretch"
+                                                        VerticalContentAlignment="Center"
+                                                        Cursor="Hand"
+                                                        FlowDirection="LeftToRight"
+                                                        Click="ReminderTimePickerButton_Click">
+                                                    <Grid FlowDirection="LeftToRight">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0"
+                                                                   Text="◷"
+                                                                   FontSize="17"
+                                                                   Foreground="{DynamicResource AccentBrush}"
+                                                                   VerticalAlignment="Center"
+                                                                   Margin="1,0,9,0"/>
+                                                        <TextBlock x:Name="ReminderTimeDisplayText"
+                                                                   Grid.Column="1"
+                                                                   Text="Select time"
+                                                                   FontSize="15"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource SubtleTextBrush}"
+                                                                   VerticalAlignment="Center"
+                                                                   TextAlignment="Left"
+                                                                   FlowDirection="LeftToRight"/>
+                                                        <TextBlock Grid.Column="2"
+                                                                   Text="⌄"
+                                                                   FontSize="16"
+                                                                   Foreground="{DynamicResource MutedTextBrush}"
+                                                                   VerticalAlignment="Center"
+                                                                   Margin="8,0,2,0"/>
+                                                    </Grid>
+                                                </Button>
+
                                                 <TextBox x:Name="ReminderTimeInput"
+                                                         Visibility="Collapsed"
                                                          MaxLength="5"
-                                                         Background="Transparent"
-                                                         BorderThickness="0"
-                                                         FontSize="14"
-                                                         FontWeight="SemiBold"
-                                                         Foreground="{DynamicResource BodyTextBrush}"
-                                                         VerticalContentAlignment="Center"
                                                          TextAlignment="Left"
                                                          FlowDirection="LeftToRight"
-                                                         ToolTip="Use 24-hour time, for example 09:30"
                                                          TextChanged="ReminderTimeInput_TextChanged"/>
+
+                                                <Popup x:Name="ReminderTimePopup"
+                                                       PlacementTarget="{Binding ElementName=ReminderTimePickerButton}"
+                                                       Placement="Bottom"
+                                                       StaysOpen="False"
+                                                       AllowsTransparency="True"
+                                                       PopupAnimation="Fade"
+                                                       FlowDirection="LeftToRight">
+                                                    <Border Width="310"
+                                                            Padding="16"
+                                                            Background="{DynamicResource SurfaceBrush}"
+                                                            BorderBrush="{DynamicResource BorderBrush}"
+                                                            BorderThickness="1"
+                                                            CornerRadius="16"
+                                                            FlowDirection="LeftToRight">
+                                                        <Border.Effect>
+                                                            <DropShadowEffect BlurRadius="22"
+                                                                              ShadowDepth="4"
+                                                                              Opacity="0.18"/>
+                                                        </Border.Effect>
+                                                        <Grid>
+                                                            <Grid.RowDefinitions>
+                                                                <RowDefinition Height="Auto"/>
+                                                                <RowDefinition Height="Auto"/>
+                                                                <RowDefinition Height="Auto"/>
+                                                                <RowDefinition Height="Auto"/>
+                                                            </Grid.RowDefinitions>
+
+                                                            <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                                                                <TextBlock Text="SELECT TIME"
+                                                                           FontSize="10"
+                                                                           FontWeight="Bold"
+                                                                           Foreground="{DynamicResource AccentBrush}"/>
+                                                                <TextBlock Text="Use a 24-hour clock"
+                                                                           FontSize="11"
+                                                                           Foreground="{DynamicResource MutedTextBrush}"
+                                                                           Margin="0,3,0,0"/>
+                                                            </StackPanel>
+
+                                                            <Border Grid.Row="1"
+                                                                    Background="{DynamicResource AccentSoftBrush}"
+                                                                    CornerRadius="12"
+                                                                    Padding="12"
+                                                                    Margin="0,0,0,14">
+                                                                <StackPanel>
+                                                                    <TextBlock x:Name="TimePickerPreviewText"
+                                                                               Text="09:30"
+                                                                               FontSize="30"
+                                                                               FontWeight="SemiBold"
+                                                                               Foreground="{DynamicResource AccentBrush}"
+                                                                               HorizontalAlignment="Center"
+                                                                               TextAlignment="Center"
+                                                                               FlowDirection="LeftToRight"/>
+                                                                    <TextBlock Text="24-hour format"
+                                                                               FontSize="9"
+                                                                               Foreground="{DynamicResource MutedTextBrush}"
+                                                                               HorizontalAlignment="Center"
+                                                                               Margin="0,2,0,0"/>
+                                                                </StackPanel>
+                                                            </Border>
+
+                                                            <Grid Grid.Row="2" Margin="0,0,0,14">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <StackPanel Grid.Column="0">
+                                                                    <TextBlock Text="Hour"
+                                                                               FontSize="10"
+                                                                               FontWeight="SemiBold"
+                                                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                                                               Margin="0,0,0,6"/>
+                                                                    <ComboBox x:Name="ReminderHourPicker"
+                                                                              Height="40"
+                                                                              FontSize="16"
+                                                                              HorizontalContentAlignment="Center"
+                                                                              FlowDirection="LeftToRight"
+                                                                              SelectionChanged="ReminderTimePart_SelectionChanged"/>
+                                                                </StackPanel>
+                                                                <TextBlock Grid.Column="1"
+                                                                           Text=":"
+                                                                           FontSize="22"
+                                                                           FontWeight="SemiBold"
+                                                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                                                           VerticalAlignment="Bottom"
+                                                                           Margin="10,0,10,7"/>
+                                                                <StackPanel Grid.Column="2">
+                                                                    <TextBlock Text="Minute"
+                                                                               FontSize="10"
+                                                                               FontWeight="SemiBold"
+                                                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                                                               Margin="0,0,0,6"/>
+                                                                    <ComboBox x:Name="ReminderMinutePicker"
+                                                                              Height="40"
+                                                                              FontSize="16"
+                                                                              HorizontalContentAlignment="Center"
+                                                                              FlowDirection="LeftToRight"
+                                                                              SelectionChanged="ReminderTimePart_SelectionChanged"/>
+                                                                </StackPanel>
+                                                            </Grid>
+
+                                                            <Grid Grid.Row="3">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <Button Grid.Column="0"
+                                                                        Content="Now"
+                                                                        MinWidth="58"
+                                                                        Height="34"
+                                                                        Padding="10,0"
+                                                                        Background="{DynamicResource SurfaceSoftBrush}"
+                                                                        Foreground="{DynamicResource TextBrush}"
+                                                                        BorderBrush="{DynamicResource BorderBrush}"
+                                                                        BorderThickness="1"
+                                                                        Click="ReminderTimePickerNow_Click"/>
+                                                                <StackPanel Grid.Column="1"
+                                                                            Orientation="Horizontal"
+                                                                            HorizontalAlignment="Right">
+                                                                    <Button Content="Clear"
+                                                                            MinWidth="62"
+                                                                            Height="34"
+                                                                            Margin="0,0,7,0"
+                                                                            Background="Transparent"
+                                                                            Foreground="{DynamicResource SecondaryTextBrush}"
+                                                                            BorderThickness="0"
+                                                                            Click="ReminderTimePickerClear_Click"/>
+                                                                    <Button Content="Done"
+                                                                            MinWidth="76"
+                                                                            Height="34"
+                                                                            Padding="12,0"
+                                                                            Background="{DynamicResource AccentBrush}"
+                                                                            Foreground="White"
+                                                                            BorderBrush="{DynamicResource AccentBrush}"
+                                                                            BorderThickness="1"
+                                                                            Click="ReminderTimePickerDone_Click"/>
+                                                                </StackPanel>
+                                                            </Grid>
+                                                        </Grid>
+                                                    </Border>
+                                                </Popup>
                                             </Grid>
                                         </Grid>
                                     </Border>
@@ -1586,29 +1756,25 @@
                                                        FontSize="8.5"
                                                        FontWeight="Bold"
                                                        Foreground="{DynamicResource MutedTextBrush}"/>
-                                            <StackPanel Grid.Row="1"
-                                                        Orientation="Horizontal"
-                                                        Margin="0,3,0,0">
-                                                <TextBox x:Name="ReminderLeadTimeInput"
-                                                         Width="48"
-                                                         Text="10"
-                                                         MaxLength="5"
-                                                         Background="Transparent"
-                                                         BorderThickness="0"
-                                                         FontSize="14"
-                                                         FontWeight="SemiBold"
-                                                         Foreground="{DynamicResource BodyTextBrush}"
-                                                         VerticalContentAlignment="Center"
-                                                         TextAlignment="Left"
-                                                         FlowDirection="LeftToRight"
-                                                         ToolTip="Minutes before the reminder"/>
-                                                <TextBlock x:Name="ReminderMinutesLabel"
-                                                           Text="minutes before"
-                                                           FontSize="10.5"
-                                                           Foreground="{DynamicResource MutedTextBrush}"
-                                                           VerticalAlignment="Center"
-                                                           Margin="7,0,0,0"/>
-                                            </StackPanel>
+                                            <ComboBox x:Name="ReminderLeadTimePicker"
+                                                      Grid.Row="1"
+                                                      Height="36"
+                                                      Margin="0,4,0,0"
+                                                      FontSize="11.5"
+                                                      Padding="8,3"
+                                                      FlowDirection="LeftToRight"
+                                                      HorizontalContentAlignment="Left"
+                                                      SelectedValuePath="Tag"
+                                                      SelectedIndex="3">
+                                                <ComboBoxItem Content="At reminder time" Tag="0"/>
+                                                <ComboBoxItem Content="1 minute before" Tag="1"/>
+                                                <ComboBoxItem Content="5 minutes before" Tag="5"/>
+                                                <ComboBoxItem Content="10 minutes before" Tag="10"/>
+                                                <ComboBoxItem Content="15 minutes before" Tag="15"/>
+                                                <ComboBoxItem Content="30 minutes before" Tag="30"/>
+                                                <ComboBoxItem Content="1 hour before" Tag="60"/>
+                                                <ComboBoxItem Content="1 day before" Tag="1440"/>
+                                            </ComboBox>
                                         </Grid>
                                     </Border>
                                 </Grid>
