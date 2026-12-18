@@ -1631,15 +1631,15 @@ public partial class MainWindow : Window
             var isSelected = hasValue &&
                              int.TryParse(button.Tag?.ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var presetValue) &&
                              presetValue == currentValue;
-            button.Background = isSelected
-                ? (Brush)FindResource("AccentSoftBrush")
-                : (Brush)FindResource("SurfaceSoftBrush");
-            button.BorderBrush = isSelected
-                ? (Brush)FindResource("AccentBrush")
-                : (Brush)FindResource("BorderBrush");
-            button.Foreground = isSelected
-                ? (Brush)FindResource("AccentBrush")
-                : (Brush)FindResource("SecondaryTextBrush");
+            button.SetResourceReference(
+                Control.BackgroundProperty,
+                isSelected ? "AccentSoftBrush" : "SurfaceSoftBrush");
+            button.SetResourceReference(
+                Control.BorderBrushProperty,
+                isSelected ? "AccentBrush" : "BorderBrush");
+            button.SetResourceReference(
+                Control.ForegroundProperty,
+                isSelected ? "AccentBrush" : "SecondaryTextBrush");
         }
     }
 
