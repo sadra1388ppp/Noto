@@ -960,30 +960,46 @@ public partial class MainWindow : Window
                 ? $"{FormatNumber(minutesBefore)} دقیقه تا زمان یادآور باقی مانده است."
                 : $"Your reminder is due in {minutesBefore} minute{(minutesBefore == 1 ? "" : "s")}.";
 
-        var content = new StackPanel();
-        content.Children.Add(new TextBlock
+        var heading = new TextBlock
         {
             Text = T("Noto reminder"),
             FontSize = 12,
-            FontWeight = FontWeights.SemiBold,
-            Foreground = (Brush)FindResource("AccentBrush")
-        });
-        content.Children.Add(new TextBlock
+            FontWeight = FontWeights.SemiBold
+        };
+        heading.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
+
+        var title = new TextBlock
         {
             Text = reminder.Title,
             Margin = new Thickness(0, 5, 0, 3),
             FontSize = 15,
             FontWeight = FontWeights.SemiBold,
-            Foreground = (Brush)FindResource("PrimaryTextBrush"),
             TextWrapping = TextWrapping.Wrap
-        });
-        content.Children.Add(new TextBlock
+        };
+        title.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryTextBrush");
+
+        var description = new TextBlock
         {
             Text = message,
             FontSize = 11,
-            Foreground = (Brush)FindResource("MutedTextBrush"),
             TextWrapping = TextWrapping.Wrap
-        });
+        };
+        description.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
+
+        var content = new StackPanel();
+        content.Children.Add(heading);
+        content.Children.Add(title);
+        content.Children.Add(description);
+
+        var notificationBorder = new Border
+        {
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(14),
+            Padding = new Thickness(17),
+            Child = content
+        };
+        notificationBorder.SetResourceReference(Border.BackgroundProperty, "SurfaceBrush");
+        notificationBorder.SetResourceReference(Border.BorderBrushProperty, "AccentBrush");
 
         var notificationWindow = new Window
         {
@@ -1001,15 +1017,7 @@ public partial class MainWindow : Window
             ShowActivated = false,
             Topmost = true,
             WindowStartupLocation = WindowStartupLocation.Manual,
-            Content = new Border
-            {
-                Background = (Brush)FindResource("SurfaceBrush"),
-                BorderBrush = (Brush)FindResource("AccentBrush"),
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(14),
-                Padding = new Thickness(17),
-                Child = content
-            }
+            Content = notificationBorder
         };
 
         var workArea = SystemParameters.WorkArea;
@@ -2685,7 +2693,19 @@ public partial class MainWindow : Window
 
     private void SetThemeBrush(string key, string hex)
     {
-        Resources[key] = new SolidColorBrush(ParseThemeColor(hex));
+        var brush = new SolidColorBrush(ParseThemeColor(hex));
+        if (brush.CanFreeze)
+        {
+            brush.Freeze();
+        }
+
+        Resources[key] = brush;
+
+        // Separate notification windows resolve their theme from application resources.
+        if (Application.Current is { } application)
+        {
+            application.Resources[key] = brush;
+        }
     }
 
     private void ApplyTheme(string themeId)
