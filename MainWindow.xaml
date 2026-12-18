@@ -2559,7 +2559,13 @@
 
                 <Grid>
                     <!-- Settings home -->
-                    <StackPanel x:Name="SettingsHomePanel">
+                    <ScrollViewer x:Name="SettingsHomeScrollViewer"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  CanContentScroll="False"
+                                  PanningMode="VerticalOnly"
+                                  Focusable="True">
+                        <StackPanel x:Name="SettingsHomePanel">
                         <Button x:Name="ThemeSettingsEntryButton"
                                 Click="OpenThemes_Click"
                                 Style="{StaticResource SettingsEntryButtonStyle}"
@@ -2818,7 +2824,8 @@
                                            VerticalAlignment="Center" HorizontalAlignment="Center"/>
                             </Grid>
                         </Button>
-                    </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
 
                     <!-- Theme picker -->
                     <Grid x:Name="ThemePickerPanel" Visibility="Collapsed">
