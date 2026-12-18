@@ -333,6 +333,7 @@ public partial class MainWindow : Window
         UpdateCurrentThemeLabel();
         UpdateCurrentCalendarLabel();
         UpdateCurrentLanguageLabel();
+        UpdateCurrentAlarmSoundLabel();
         RefreshLanguageCardSelection();
     }
 
