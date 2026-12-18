@@ -1273,6 +1273,10 @@
 
                 <Grid x:Name="ReminderEntryGrid"
                       FlowDirection="LeftToRight">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="190"/>
@@ -1280,6 +1284,7 @@
                     </Grid.ColumnDefinitions>
 
                     <TextBox x:Name="ReminderInput"
+                             Grid.Row="0"
                              Grid.Column="0"
                              Height="46"
                              BorderThickness="0"
@@ -1290,22 +1295,20 @@
                              ToolTip="Reminder title"/>
 
                     <Grid x:Name="DueDateEntryPanel"
+                          Grid.Row="0"
                           Grid.Column="1"
                           Margin="10,0,10,0">
-
                         <Border Height="46"
                                 Background="{DynamicResource ContentSoftBrush}"
                                 BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="11"
                                 Padding="12,0">
-
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="42"/>
                                 </Grid.ColumnDefinitions>
-
                                 <Grid Grid.Column="0">
                                     <TextBlock x:Name="DueDatePlaceholderText"
                                                Text="Choose date"
@@ -1313,7 +1316,6 @@
                                                Foreground="{DynamicResource MutedTextBrush}"
                                                VerticalAlignment="Center"
                                                IsHitTestVisible="False"/>
-
                                     <TextBox x:Name="DueDateInput"
                                              Background="Transparent"
                                              BorderThickness="0"
@@ -1326,12 +1328,10 @@
                                              LostFocus="DueDateInput_LostFocus"
                                              KeyDown="DueDateInput_KeyDown"/>
                                 </Grid>
-
                                 <Button Grid.Column="1"
                                         Style="{StaticResource DueDateIconButtonStyle}"
                                         Click="DueDateButton_Click"
-                                        ToolTip="Choose a date from the calendar">
-                                </Button>
+                                        ToolTip="Choose a date from the calendar"/>
                             </Grid>
                         </Border>
 
@@ -1343,69 +1343,91 @@
                                StaysOpen="False"
                                AllowsTransparency="True"
                                PopupAnimation="Fade">
-
-                            <Border Width="320"
+                            <Border Width="336"
                                     Background="{DynamicResource SurfaceBrush}"
                                     BorderBrush="{DynamicResource BorderBrush}"
                                     BorderThickness="1"
-                                    CornerRadius="16"
+                                    CornerRadius="17"
                                     Padding="16">
-
-
                                 <StackPanel>
-                                    <Grid Margin="2,0,2,12">
-                                        <StackPanel>
-                                            <TextBlock Text="Choose a due date"
-                                                       FontSize="16"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                    <TextBlock Text="Choose a due date"
+                                               FontSize="15"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                    <TextBlock Text="Choose a date in the selected calendar."
+                                               FontSize="10.5"
+                                               Foreground="{DynamicResource SubtleTextBrush}"
+                                               Margin="0,3,0,12"/>
 
-                                            <TextBlock Text="Pick a date or type one directly above."
-                                                       FontSize="11"
-                                                       Foreground="{DynamicResource SubtleTextBrush}"
-                                                       Margin="0,3,0,0"/>
-                                        </StackPanel>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="36"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="36"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button Grid.Column="0"
+                                                Content="‹"
+                                                Width="32"
+                                                Height="30"
+                                                FontSize="20"
+                                                Style="{StaticResource CalendarNavButtonStyle}"
+                                                Click="PreviousDueDateMonth_Click"/>
+                                        <TextBlock x:Name="DueDatePickerMonthText"
+                                                   Grid.Column="1"
+                                                   FontSize="14"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   TextAlignment="Center"/>
+                                        <Button Grid.Column="2"
+                                                Content="›"
+                                                Width="32"
+                                                Height="30"
+                                                FontSize="20"
+                                                Style="{StaticResource CalendarNavButtonStyle}"
+                                                Click="NextDueDateMonth_Click"/>
+                                    </Grid>
 
+                                    <UniformGrid x:Name="DueDatePickerWeekdaysGrid"
+                                                 Columns="7"
+                                                 Margin="0,0,0,5"/>
+                                    <UniformGrid x:Name="DueDatePickerDaysGrid"
+                                                 Rows="6"
+                                                 Columns="7"/>
+
+                                    <Grid Margin="0,11,0,0">
                                         <Button Content="Today"
                                                 Width="58"
-                                                Height="30"
-                                                HorizontalAlignment="Right"
+                                                Height="31"
+                                                HorizontalAlignment="Left"
                                                 Background="{DynamicResource AccentSoftBrush}"
                                                 Foreground="{DynamicResource AccentBrush}"
                                                 BorderThickness="0"
                                                 FontSize="11"
                                                 FontWeight="SemiBold"
                                                 Click="DueDateToday_Click"/>
-                                    </Grid>
-
-                                    <Calendar x:Name="DueDateCalendar"
-                                              BorderThickness="0"
-                                              Background="{DynamicResource SurfaceBrush}"
-                                              Foreground="{DynamicResource BodyTextBrush}"
-                                              SelectedDatesChanged="DueDateCalendar_SelectedDatesChanged"/>
-
-                                    <Grid Margin="0,12,0,0">
-                                        <Button Content="Tomorrow"
-                                                Width="78"
-                                                Height="32"
-                                                HorizontalAlignment="Left"
-                                                Background="Transparent"
-                                                Foreground="{DynamicResource MutedTextBrush}"
-                                                BorderThickness="0"
-                                                FontSize="11"
-                                                FontWeight="SemiBold"
-                                                Click="DueDateTomorrow_Click"/>
-
-                                        <Button Content="Clear"
-                                                Width="52"
-                                                Height="32"
-                                                HorizontalAlignment="Right"
-                                                Background="Transparent"
-                                                Foreground="{DynamicResource MutedTextBrush}"
-                                                BorderThickness="0"
-                                                FontSize="11"
-                                                FontWeight="SemiBold"
-                                                Click="ClearDueDate_Click"/>
+                                        <StackPanel Orientation="Horizontal"
+                                                    HorizontalAlignment="Right">
+                                            <Button Content="Tomorrow"
+                                                    Width="78"
+                                                    Height="31"
+                                                    Background="Transparent"
+                                                    Foreground="{DynamicResource MutedTextBrush}"
+                                                    BorderThickness="0"
+                                                    FontSize="11"
+                                                    FontWeight="SemiBold"
+                                                    Click="DueDateTomorrow_Click"/>
+                                            <Button Content="Clear"
+                                                    Width="52"
+                                                    Height="31"
+                                                    Background="Transparent"
+                                                    Foreground="{DynamicResource MutedTextBrush}"
+                                                    BorderThickness="0"
+                                                    FontSize="11"
+                                                    FontWeight="SemiBold"
+                                                    Click="ClearDueDate_Click"/>
+                                        </StackPanel>
                                     </Grid>
                                 </StackPanel>
                             </Border>
@@ -1413,6 +1435,7 @@
                     </Grid>
 
                     <Button x:Name="AddReminderButton"
+                            Grid.Row="0"
                             Grid.Column="2"
                             Content="Add Reminder"
                             Width="125"
@@ -1420,6 +1443,92 @@
                             Style="{StaticResource PrimaryButtonStyle}"
                             Click="AddReminder_Click"/>
 
+                    <Grid x:Name="ReminderScheduleOptionsGrid"
+                          Grid.Row="1"
+                          Grid.ColumnSpan="3"
+                          Margin="2,10,2,0"
+                          Height="38"
+                          FlowDirection="LeftToRight">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="104"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="74"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock x:Name="ReminderTimeLabel"
+                                   Grid.Column="0"
+                                   Text="Time"
+                                   FontSize="11.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,10,0"/>
+                        <Border Grid.Column="1"
+                                Height="36"
+                                Background="{DynamicResource ContentSoftBrush}"
+                                BorderBrush="{DynamicResource InputBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="9"
+                                Padding="8,0">
+                            <Grid>
+                                <TextBlock x:Name="ReminderTimePlaceholderText"
+                                           Text="HH:mm"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource SubtleTextBrush}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           IsHitTestVisible="False"/>
+                                <TextBox x:Name="ReminderTimeInput"
+                                         MaxLength="5"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         FontSize="12"
+                                         Foreground="{DynamicResource BodyTextBrush}"
+                                         VerticalContentAlignment="Center"
+                                         TextAlignment="Center"
+                                         FlowDirection="LeftToRight"
+                                         ToolTip="Use 24-hour time, for example 09:30"
+                                         TextChanged="ReminderTimeInput_TextChanged"/>
+                            </Grid>
+                        </Border>
+
+                        <TextBlock x:Name="ReminderNotificationLabel"
+                                   Grid.Column="2"
+                                   Text="Notify before"
+                                   FontSize="11.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="18,0,10,0"/>
+                        <Border Grid.Column="3"
+                                Height="36"
+                                Background="{DynamicResource ContentSoftBrush}"
+                                BorderBrush="{DynamicResource InputBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="9"
+                                Padding="8,0">
+                            <TextBox x:Name="ReminderLeadTimeInput"
+                                     Text="10"
+                                     MaxLength="5"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     FontSize="12"
+                                     Foreground="{DynamicResource BodyTextBrush}"
+                                     VerticalContentAlignment="Center"
+                                     TextAlignment="Center"
+                                     FlowDirection="LeftToRight"
+                                     ToolTip="Minutes before the reminder"/>
+                        </Border>
+                        <TextBlock x:Name="ReminderMinutesLabel"
+                                   Grid.Column="4"
+                                   Text="minutes"
+                                   FontSize="10.5"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="8,0,0,0"/>
+                    </Grid>
                 </Grid>
 
             </Border>
@@ -1480,10 +1589,16 @@
                                                       Style="{StaticResource ReminderCheckBoxStyle}"
                                                       PreviewMouseLeftButtonDown="ReminderCheckBox_PreviewMouseLeftButtonDown"/>
 
-                                            <TextBlock Text="{Binding DueDate, StringFormat='{}{0:d}'}"
-                                                       FontSize="12"
-                                                       Foreground="{DynamicResource SubtleTextBrush}"
-                                                       Margin="32,5,0,0"/>
+                                            <StackPanel Orientation="Horizontal"
+                                                        Margin="32,5,0,0">
+                                                <TextBlock Text="{Binding DueDate, StringFormat='{}{0:d}'}"
+                                                           FontSize="12"
+                                                           Foreground="{DynamicResource SubtleTextBrush}"/>
+                                                <TextBlock Text="{Binding DueTime, StringFormat='{}{0:hh\\:mm}'}"
+                                                           FontSize="12"
+                                                           Foreground="{DynamicResource AccentBrush}"
+                                                           Margin="10,0,0,0"/>
+                                            </StackPanel>
 
                                         </StackPanel>
 
