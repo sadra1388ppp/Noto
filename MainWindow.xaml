@@ -1294,7 +1294,8 @@
                                    Margin="0,3,0,0"/>
                     </StackPanel>
 
-                    <Border Grid.Row="1"
+                    <Border x:Name="ReminderInputPanel"
+                            Grid.Row="1"
                             Grid.Column="0"
                             Height="48"
                             Background="{DynamicResource ContentSoftBrush}"
