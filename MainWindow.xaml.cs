@@ -358,6 +358,8 @@ public partial class MainWindow : Window
 
     private void UpdateReminderEntryLayout()
     {
+        ReminderEntryGrid.FlowDirection = FlowDirection.LeftToRight;
+        DueDateEntryPanel.FlowDirection = FlowDirection.LeftToRight;
         ReminderScheduleOptionsGrid.FlowDirection = FlowDirection.LeftToRight;
         ReminderTimeInput.FlowDirection = FlowDirection.LeftToRight;
         ReminderTimeInput.TextAlignment = TextAlignment.Left;
