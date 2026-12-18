@@ -302,7 +302,10 @@ public partial class MainWindow : Window
         foreach (var button in FindVisualChildren<Button>(LanguagePickerPanel))
         {
             button.FlowDirection = FlowDirection.LeftToRight;
-            button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+            button.HorizontalContentAlignment =
+                button == LanguageCardEnglish || button == LanguageCardPersian
+                    ? HorizontalAlignment.Stretch
+                    : HorizontalAlignment.Left;
         }
     }
 
