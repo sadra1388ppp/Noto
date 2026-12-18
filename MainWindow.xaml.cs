@@ -72,10 +72,6 @@ public partial class MainWindow : Window
     {
         Interval = TimeSpan.FromSeconds(1)
     };
-    private readonly DispatcherTimer _alarmSoundTimer = new()
-    {
-        Interval = TimeSpan.FromMilliseconds(7600)
-    };
     private readonly HashSet<Guid> _ringingAlarmIds = [];
     private Window? _alarmWindow;
     private StackPanel? _alarmItemsPanel;
@@ -147,12 +143,10 @@ public partial class MainWindow : Window
 
         _notificationTimer.Tick += NotificationTimer_Tick;
         _notificationTimer.Start();
-        _alarmSoundTimer.Tick += AlarmSoundTimer_Tick;
         Closed += (_, _) =>
         {
             _isShuttingDown = true;
             _notificationTimer.Stop();
-            _alarmSoundTimer.Stop();
             _alarmSoundLibrary.Stop();
             _alarmSoundLibrary.Dispose();
             CloseAlarmWindowProgrammatically();
@@ -644,21 +638,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private void AlarmSoundTimer_Tick(object? sender, EventArgs e)
-    {
-        if (_ringingAlarmIds.Count == 0)
-        {
-            _alarmSoundTimer.Stop();
-            _alarmSoundLibrary.StopAlarm();
-            return;
-        }
-
-        _alarmSoundLibrary.PlayAlarm(_selectedAlarmSoundId);
-    }
-
     private void PlaySelectedAlarmSound()
     {
-        _alarmSoundLibrary.PlayAlarm(_selectedAlarmSoundId);
+        _alarmSoundLibrary.PlayAlarmLooping(_selectedAlarmSoundId);
     }
 
     private void RefreshAlarmWindow()
@@ -672,16 +654,14 @@ public partial class MainWindow : Window
         if (activeAlarms.Count == 0)
         {
             _ringingAlarmIds.Clear();
-            _alarmSoundTimer.Stop();
             _alarmSoundLibrary.StopAlarm();
             CloseAlarmWindowProgrammatically();
             return;
         }
 
-        if (!_alarmSoundTimer.IsEnabled)
+        if (!_alarmSoundLibrary.IsAlarmLooping)
         {
             PlaySelectedAlarmSound();
-            _alarmSoundTimer.Start();
         }
 
         if (_alarmWindow is null)
@@ -847,7 +827,6 @@ public partial class MainWindow : Window
             }
 
             _ringingAlarmIds.Clear();
-            _alarmSoundTimer.Stop();
             _alarmSoundLibrary.StopAlarm();
             _alarmWindow = null;
             _alarmItemsPanel = null;
