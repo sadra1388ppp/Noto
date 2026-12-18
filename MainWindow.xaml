@@ -2747,6 +2747,42 @@
                             </Grid>
                         </Button>
 
+                        <Button x:Name="NotificationSettingsEntryButton"
+                                Click="OpenNotificationSettings_Click"
+                                Style="{StaticResource SettingsEntryButtonStyle}"
+                                Margin="0,6,0,0"
+                                ToolTip="Open notification settings">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="54"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="18"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="44" Height="44" Background="{DynamicResource AccentSoftBrush}"
+                                        CornerRadius="12" VerticalAlignment="Center">
+                                    <TextBlock Text="♫" FontSize="21" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock Text="Notification" FontSize="15" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                    <TextBlock Text="Choose the sound used for notifications."
+                                               FontSize="12" Foreground="{DynamicResource MutedTextBrush}"
+                                               Margin="0,3,0,0"/>
+                                    <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="7"
+                                            Padding="7,3" HorizontalAlignment="Left" Margin="0,7,0,0">
+                                        <TextBlock x:Name="CurrentNotificationSoundText" Text="Aurora"
+                                                   FontSize="10" FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentBrush}"/>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Grid.Column="2" Text="›" FontSize="25"
+                                           Foreground="{DynamicResource MutedTextBrush}"
+                                           VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                            </Grid>
+                        </Button>
+
                         <Button x:Name="AlarmSettingsEntryButton"
                                 Click="OpenAlarmSettings_Click"
                                 Style="{StaticResource SettingsEntryButtonStyle}"
@@ -2756,30 +2792,28 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="54"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="18"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="44" Height="44"
-                                        Background="{DynamicResource AccentSoftBrush}"
+                                <Border Width="44" Height="44" Background="{DynamicResource AccentSoftBrush}"
                                         CornerRadius="12" VerticalAlignment="Center">
-                                    <TextBlock Text="♫" FontSize="22" FontWeight="SemiBold"
+                                    <TextBlock Text="⏰" FontSize="20"
                                                Foreground="{DynamicResource AccentBrush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
                                     <TextBlock Text="Alarm" FontSize="15" FontWeight="SemiBold"
                                                Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                    <TextBlock Text="Choose your reminder alarm sound."
+                                    <TextBlock Text="Choose a longer sound for due-time alarms."
                                                FontSize="12" Foreground="{DynamicResource MutedTextBrush}"
                                                Margin="0,3,0,0"/>
                                     <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="7"
                                             Padding="7,3" HorizontalAlignment="Left" Margin="0,7,0,0">
-                                        <TextBlock x:Name="CurrentAlarmSoundText" Text="Aurora"
+                                        <TextBlock x:Name="CurrentAlarmSoundText" Text="Grand Bell"
                                                    FontSize="10" FontWeight="Bold"
                                                    Foreground="{DynamicResource AccentBrush}"/>
                                     </Border>
                                 </StackPanel>
-                                <TextBlock Grid.Column="3" Text="›" FontSize="25"
+                                <TextBlock Grid.Column="2" Text="›" FontSize="25"
                                            Foreground="{DynamicResource MutedTextBrush}"
                                            VerticalAlignment="Center" HorizontalAlignment="Center"/>
                             </Grid>
@@ -3024,8 +3058,7 @@
                                    Margin="2,12,0,0"/>
                     </Grid>
 
-                    <!-- Alarm picker -->
-                    <Grid x:Name="AlarmPickerPanel" Visibility="Collapsed">
+                    <Grid x:Name="NotificationPickerPanel" Visibility="Collapsed">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
@@ -3040,11 +3073,10 @@
                                     Style="{StaticResource SidebarCommandButtonStyle}"
                                     Padding="9,6" Margin="0,0,12,0"/>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock Text="Alarm" FontSize="20" FontWeight="SemiBold"
+                                <TextBlock Text="Notification" FontSize="20" FontWeight="SemiBold"
                                            Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                <TextBlock Text="Choose a sound and tap it to preview."
-                                           FontSize="12" Foreground="{DynamicResource MutedTextBrush}"
-                                           Margin="0,3,0,0"/>
+                                <TextBlock Text="Choose the short sound played when a reminder notification appears." FontSize="12"
+                                           Foreground="{DynamicResource MutedTextBrush}" Margin="0,3,0,0"/>
                             </StackPanel>
                         </Grid>
                         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
@@ -3059,8 +3091,9 @@
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
-                                <Button x:Name="AlarmSoundAuroraCard" Grid.Row="0" Grid.Column="0"
-                                        Margin="0,0,7,7" Tag="aurora" Click="AlarmSoundOption_Click"
+                                <Button x:Name="NotificationSoundAuroraCard" Grid.Row="0" Grid.Column="0"
+                                        Margin="0,0,7,7"
+                                        Tag="aurora" Click="NotificationSoundOption_Click"
                                         Style="{StaticResource ThemeOptionButtonStyle}">
                                     <StackPanel>
                                         <TextBlock Text="Aurora" FontSize="14" FontWeight="SemiBold"
@@ -3071,8 +3104,9 @@
                                                    Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
                                     </StackPanel>
                                 </Button>
-                                <Button x:Name="AlarmSoundPulseCard" Grid.Row="0" Grid.Column="1"
-                                        Margin="4,0,0,7" Tag="pulse" Click="AlarmSoundOption_Click"
+                                <Button x:Name="NotificationSoundPulseCard" Grid.Row="0" Grid.Column="1"
+                                        Margin="4,0,0,7"
+                                        Tag="pulse" Click="NotificationSoundOption_Click"
                                         Style="{StaticResource ThemeOptionButtonStyle}">
                                     <StackPanel>
                                         <TextBlock Text="Pulse" FontSize="14" FontWeight="SemiBold"
@@ -3083,8 +3117,9 @@
                                                    Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
                                     </StackPanel>
                                 </Button>
-                                <Button x:Name="AlarmSoundDigitalCard" Grid.Row="1" Grid.Column="0"
-                                        Margin="0,0,7,7" Tag="digital" Click="AlarmSoundOption_Click"
+                                <Button x:Name="NotificationSoundDigitalCard" Grid.Row="1" Grid.Column="0"
+                                        Margin="0,0,7,7"
+                                        Tag="digital" Click="NotificationSoundOption_Click"
                                         Style="{StaticResource ThemeOptionButtonStyle}">
                                     <StackPanel>
                                         <TextBlock Text="Digital" FontSize="14" FontWeight="SemiBold"
@@ -3095,8 +3130,9 @@
                                                    Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
                                     </StackPanel>
                                 </Button>
-                                <Button x:Name="AlarmSoundBloomCard" Grid.Row="1" Grid.Column="1"
-                                        Margin="4,0,0,7" Tag="bloom" Click="AlarmSoundOption_Click"
+                                <Button x:Name="NotificationSoundBloomCard" Grid.Row="1" Grid.Column="1"
+                                        Margin="4,0,0,7"
+                                        Tag="bloom" Click="NotificationSoundOption_Click"
                                         Style="{StaticResource ThemeOptionButtonStyle}">
                                     <StackPanel>
                                         <TextBlock Text="Bloom" FontSize="14" FontWeight="SemiBold"
@@ -3107,8 +3143,9 @@
                                                    Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
                                     </StackPanel>
                                 </Button>
-                                <Button x:Name="AlarmSoundOrbitCard" Grid.Row="2" Grid.Column="0"
-                                        Margin="0,0,7,7" Tag="orbit" Click="AlarmSoundOption_Click"
+                                <Button x:Name="NotificationSoundOrbitCard" Grid.Row="2" Grid.Column="0"
+                                        Margin="0,0,7,7"
+                                        Tag="orbit" Click="NotificationSoundOption_Click"
                                         Style="{StaticResource ThemeOptionButtonStyle}">
                                     <StackPanel>
                                         <TextBlock Text="Orbit" FontSize="14" FontWeight="SemiBold"
@@ -3119,8 +3156,9 @@
                                                    Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
                                     </StackPanel>
                                 </Button>
-                                <Button x:Name="AlarmSoundSignalCard" Grid.Row="2" Grid.Column="1"
-                                        Margin="4,0,0,7" Tag="signal" Click="AlarmSoundOption_Click"
+                                <Button x:Name="NotificationSoundSignalCard" Grid.Row="2" Grid.Column="1"
+                                        Margin="4,0,0,7"
+                                        Tag="signal" Click="NotificationSoundOption_Click"
                                         Style="{StaticResource ThemeOptionButtonStyle}">
                                     <StackPanel>
                                         <TextBlock Text="Signal" FontSize="14" FontWeight="SemiBold"
@@ -3138,7 +3176,125 @@
                                    Margin="2,12,0,0"/>
                     </Grid>
 
-                    <!-- Calendar picker -->
+                    <Grid x:Name="AlarmPickerPanel" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Content="‹  Settings" Click="BackToSettings_Click"
+                                    Style="{StaticResource SidebarCommandButtonStyle}"
+                                    Padding="9,6" Margin="0,0,12,0"/>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Alarm" FontSize="20" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                <TextBlock Text="Choose a longer melody for due-time alarms. Each preview plays its full tone." FontSize="12"
+                                           Foreground="{DynamicResource MutedTextBrush}" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Button x:Name="AlarmSoundGrandCard" Grid.Row="0" Grid.Column="0"
+                                        Margin="0,0,7,7"
+                                        Tag="grand" Click="AlarmSoundOption_Click"
+                                        Style="{StaticResource ThemeOptionButtonStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Grand Bell" FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock Text="A rich, layered ceremonial chime" FontSize="11"
+                                                   Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"/>
+                                        <TextBlock Text="▶  Preview &amp; select" FontSize="10"
+                                                   Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="AlarmSoundClassicCard" Grid.Row="0" Grid.Column="1"
+                                        Margin="4,0,0,7"
+                                        Tag="classic" Click="AlarmSoundOption_Click"
+                                        Style="{StaticResource ThemeOptionButtonStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Classic" FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock Text="A measured, clock-style melody" FontSize="11"
+                                                   Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"/>
+                                        <TextBlock Text="▶  Preview &amp; select" FontSize="10"
+                                                   Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="AlarmSoundSereneCard" Grid.Row="1" Grid.Column="0"
+                                        Margin="0,0,7,7"
+                                        Tag="serene" Click="AlarmSoundOption_Click"
+                                        Style="{StaticResource ThemeOptionButtonStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Serenity" FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock Text="A warm, slow harmonic progression" FontSize="11"
+                                                   Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"/>
+                                        <TextBlock Text="▶  Preview &amp; select" FontSize="10"
+                                                   Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="AlarmSoundCrescendoCard" Grid.Row="1" Grid.Column="1"
+                                        Margin="4,0,0,7"
+                                        Tag="crescendo" Click="AlarmSoundOption_Click"
+                                        Style="{StaticResource ThemeOptionButtonStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Crescendo" FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock Text="A rising sequence with a confident finish" FontSize="11"
+                                                   Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"/>
+                                        <TextBlock Text="▶  Preview &amp; select" FontSize="10"
+                                                   Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="AlarmSoundCelesteCard" Grid.Row="2" Grid.Column="0"
+                                        Margin="0,0,7,7"
+                                        Tag="celeste" Click="AlarmSoundOption_Click"
+                                        Style="{StaticResource ThemeOptionButtonStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Celeste" FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock Text="A bright, spacious bell melody" FontSize="11"
+                                                   Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"/>
+                                        <TextBlock Text="▶  Preview &amp; select" FontSize="10"
+                                                   Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="AlarmSoundDeepCard" Grid.Row="2" Grid.Column="1"
+                                        Margin="4,0,0,7"
+                                        Tag="deep" Click="AlarmSoundOption_Click"
+                                        Style="{StaticResource ThemeOptionButtonStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Deep Resonance" FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock Text="A low, resonant multi-note call" FontSize="11"
+                                                   Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"/>
+                                        <TextBlock Text="▶  Preview &amp; select" FontSize="10"
+                                                   Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </ScrollViewer>
+                        <TextBlock Grid.Row="2" Text="Your choice is saved automatically."
+                                   FontSize="11" Foreground="{DynamicResource MutedTextBrush}"
+                                   Margin="2,12,0,0"/>
+                    </Grid>
+
+                                        <!-- Calendar picker -->
                     <Grid x:Name="CalendarPickerPanel" Visibility="Collapsed">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
