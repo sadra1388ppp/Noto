@@ -66,6 +66,15 @@ public partial class MainWindow : Window
     {
         Interval = TimeSpan.FromSeconds(1)
     };
+    private readonly DispatcherTimer _alarmSoundTimer = new()
+    {
+        Interval = TimeSpan.FromMilliseconds(1150)
+    };
+    private readonly HashSet<Guid> _ringingAlarmIds = [];
+    private Window? _alarmWindow;
+    private StackPanel? _alarmItemsPanel;
+    private bool _closingAlarmWindowProgrammatically;
+    private bool _isShuttingDown;
 
     private static readonly IReadOnlyDictionary<string, ThemePalette> ThemePalettes =
         new Dictionary<string, ThemePalette>(StringComparer.OrdinalIgnoreCase)
@@ -132,7 +141,14 @@ public partial class MainWindow : Window
 
         _notificationTimer.Tick += NotificationTimer_Tick;
         _notificationTimer.Start();
-        Closed += (_, _) => _notificationTimer.Stop();
+        _alarmSoundTimer.Tick += AlarmSoundTimer_Tick;
+        Closed += (_, _) =>
+        {
+            _isShuttingDown = true;
+            _notificationTimer.Stop();
+            _alarmSoundTimer.Stop();
+            CloseAlarmWindowProgrammatically();
+        };
     }
     private void LoadData()
     {
@@ -183,19 +199,52 @@ public partial class MainWindow : Window
 
     private void Reminder_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if ((e.PropertyName == nameof(Reminder.DueDate) ||
-             e.PropertyName == nameof(Reminder.DueTime) ||
-             e.PropertyName == nameof(Reminder.NotificationMinutesBefore)) &&
-            sender is Reminder changedReminder &&
-            changedReminder.NotificationSentAt.HasValue)
+        var refreshAlarmWindow = false;
+
+        if (sender is Reminder changedReminder)
         {
-            changedReminder.NotificationSentAt = null;
+            var scheduleChanged =
+                e.PropertyName == nameof(Reminder.DueDate) ||
+                e.PropertyName == nameof(Reminder.DueTime);
+
+            var notificationSettingsChanged =
+                scheduleChanged ||
+                e.PropertyName == nameof(Reminder.NotificationMinutesBefore);
+
+            if (notificationSettingsChanged && changedReminder.NotificationSentAt.HasValue)
+            {
+                changedReminder.NotificationSentAt = null;
+            }
+
+            if (scheduleChanged)
+            {
+                changedReminder.AlarmDismissed = false;
+                refreshAlarmWindow = _ringingAlarmIds.Remove(changedReminder.Id);
+            }
+            else if (e.PropertyName == nameof(Reminder.IsCompleted))
+            {
+                if (changedReminder.IsCompleted)
+                {
+                    changedReminder.AlarmDismissed = true;
+                    refreshAlarmWindow = _ringingAlarmIds.Remove(changedReminder.Id);
+                }
+                else
+                {
+                    changedReminder.AlarmDismissed = false;
+                }
+            }
+            else if (e.PropertyName == nameof(Reminder.Title) &&
+                     _ringingAlarmIds.Contains(changedReminder.Id))
+            {
+                refreshAlarmWindow = true;
+            }
         }
 
         _storage.Save(Reminders, CustomLists, _selectedThemeId, _selectedCalendarSystemId, _selectedLanguageId);
 
         if (e.PropertyName == nameof(Reminder.IsCompleted) ||
-            e.PropertyName == nameof(Reminder.DueDate))
+            e.PropertyName == nameof(Reminder.DueDate) ||
+            e.PropertyName == nameof(Reminder.DueTime))
         {
             _reminderView.Refresh();
             RefreshView();
@@ -204,6 +253,11 @@ public partial class MainWindow : Window
             {
                 RefreshCalendar();
             }
+        }
+
+        if (refreshAlarmWindow)
+        {
+            RefreshAlarmWindow();
         }
     }
     private bool FilterReminder(object item)
@@ -522,34 +576,366 @@ public partial class MainWindow : Window
     private void NotificationTimer_Tick(object? sender, EventArgs e)
     {
         var now = DateTime.Now;
+        var alarmStateChanged = false;
 
         foreach (var reminder in Reminders.ToList())
         {
-            if (reminder.IsCompleted ||
-                !reminder.DueDate.HasValue ||
-                !reminder.DueTime.HasValue ||
-                !reminder.NotificationMinutesBefore.HasValue ||
-                reminder.NotificationSentAt.HasValue)
+            if (reminder.IsCompleted || !reminder.DueDate.HasValue || !reminder.DueTime.HasValue)
+            {
+                alarmStateChanged |= _ringingAlarmIds.Remove(reminder.Id);
+                continue;
+            }
+
+            var dueAt = reminder.DueDate.Value.Date.Add(reminder.DueTime.Value);
+
+            // The due-time alarm is independent from the earlier notification.
+            if (now >= dueAt && !reminder.AlarmDismissed && _ringingAlarmIds.Add(reminder.Id))
+            {
+                alarmStateChanged = true;
+            }
+
+            // Advance notifications remain a one-time toast before the due time.
+            if (!reminder.NotificationMinutesBefore.HasValue || reminder.NotificationSentAt.HasValue)
             {
                 continue;
             }
 
             var leadMinutes = reminder.NotificationMinutesBefore.Value;
-            if (leadMinutes < 0 || leadMinutes > 10080)
+            if (leadMinutes <= 0 || leadMinutes > 10080)
             {
                 continue;
             }
 
-            var dueAt = reminder.DueDate.Value.Date.Add(reminder.DueTime.Value);
             var notificationAt = dueAt.AddMinutes(-leadMinutes);
-
-            if (now < notificationAt || now > dueAt)
+            if (now >= notificationAt && now < dueAt)
             {
-                continue;
+                reminder.NotificationSentAt = now;
+                ShowDesktopNotification(reminder, leadMinutes);
+            }
+        }
+
+        if (alarmStateChanged)
+        {
+            RefreshAlarmWindow();
+        }
+    }
+
+    private void AlarmSoundTimer_Tick(object? sender, EventArgs e)
+    {
+        if (_ringingAlarmIds.Count == 0)
+        {
+            _alarmSoundTimer.Stop();
+            return;
+        }
+
+        System.Media.SystemSounds.Exclamation.Play();
+    }
+
+    private void RefreshAlarmWindow()
+    {
+        var activeAlarms = Reminders
+            .Where(reminder => _ringingAlarmIds.Contains(reminder.Id) && !reminder.IsCompleted)
+            .OrderBy(reminder => reminder.DueDate)
+            .ThenBy(reminder => reminder.DueTime)
+            .ToList();
+
+        if (activeAlarms.Count == 0)
+        {
+            _ringingAlarmIds.Clear();
+            _alarmSoundTimer.Stop();
+            CloseAlarmWindowProgrammatically();
+            return;
+        }
+
+        if (!_alarmSoundTimer.IsEnabled)
+        {
+            System.Media.SystemSounds.Exclamation.Play();
+            _alarmSoundTimer.Start();
+        }
+
+        if (_alarmWindow is null)
+        {
+            CreateAlarmWindow();
+        }
+
+        if (_alarmItemsPanel is null || _alarmWindow is null)
+        {
+            return;
+        }
+
+        _alarmItemsPanel.Children.Clear();
+
+        foreach (var reminder in activeAlarms)
+        {
+            _alarmItemsPanel.Children.Add(CreateAlarmReminderCard(reminder));
+        }
+
+        if (!_alarmWindow.IsVisible)
+        {
+            _alarmWindow.Show();
+        }
+        else
+        {
+            _alarmWindow.Activate();
+        }
+    }
+
+    private void CreateAlarmWindow()
+    {
+        var direction = IsPersianLanguage ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        _alarmItemsPanel = new StackPanel
+        {
+            FlowDirection = direction
+        };
+
+        var header = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            FlowDirection = direction,
+            Margin = new Thickness(0, 0, 0, 8)
+        };
+        header.Children.Add(new Border
+        {
+            Width = 36,
+            Height = 36,
+            CornerRadius = new CornerRadius(10),
+            Background = (Brush)FindResource("AccentSoftBrush"),
+            Child = new TextBlock
+            {
+                Text = "◷",
+                FontSize = 21,
+                Foreground = (Brush)FindResource("AccentBrush"),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            }
+        });
+        var headerText = new StackPanel
+        {
+            Margin = new Thickness(11, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        headerText.Children.Add(new TextBlock
+        {
+            Text = T("REMINDER ALARM"),
+            FontSize = 10,
+            FontWeight = FontWeights.Bold,
+            Foreground = (Brush)FindResource("AccentBrush"),
+            FlowDirection = direction
+        });
+        headerText.Children.Add(new TextBlock
+        {
+            Text = T("Your reminder is due."),
+            FontSize = 17,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = (Brush)FindResource("PrimaryTextBrush"),
+            Margin = new Thickness(0, 2, 0, 0),
+            FlowDirection = direction
+        });
+        header.Children.Add(headerText);
+
+        var stopAllButton = new Button
+        {
+            Content = T("Stop all"),
+            Height = 40,
+            Margin = new Thickness(0, 16, 0, 0),
+            Background = (Brush)FindResource("AccentBrush"),
+            Foreground = Brushes.White,
+            BorderThickness = new Thickness(0),
+            FontSize = 13,
+            FontWeight = FontWeights.SemiBold,
+            Cursor = System.Windows.Input.Cursors.Hand,
+            FlowDirection = direction
+        };
+        stopAllButton.Click += StopAllAlarms_Click;
+
+        var content = new StackPanel
+        {
+            Margin = new Thickness(22),
+            FlowDirection = direction
+        };
+        content.Children.Add(header);
+        content.Children.Add(new Border
+        {
+            Height = 1,
+            Background = (Brush)FindResource("BorderBrush"),
+            Margin = new Thickness(0, 8, 0, 14)
+        });
+
+        var scrollViewer = new ScrollViewer
+        {
+            MaxHeight = 360,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            Content = _alarmItemsPanel
+        };
+        content.Children.Add(scrollViewer);
+        content.Children.Add(stopAllButton);
+
+        _alarmWindow = new Window
+        {
+            Title = T("REMINDER ALARM"),
+            Width = 460,
+            MinHeight = 190,
+            MaxHeight = 570,
+            SizeToContent = SizeToContent.Height,
+            WindowStyle = WindowStyle.None,
+            ResizeMode = ResizeMode.NoResize,
+            AllowsTransparency = true,
+            Background = Brushes.Transparent,
+            ShowInTaskbar = true,
+            ShowActivated = true,
+            Topmost = true,
+            WindowStartupLocation = WindowStartupLocation.CenterScreen,
+            FlowDirection = direction,
+            Content = new Border
+            {
+                Background = (Brush)FindResource("SurfaceBrush"),
+                BorderBrush = (Brush)FindResource("AccentBrush"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(18),
+                Child = content,
+                Effect = new System.Windows.Media.Effects.DropShadowEffect
+                {
+                    BlurRadius = 28,
+                    ShadowDepth = 7,
+                    Opacity = 0.22
+                }
+            }
+        };
+
+        _alarmWindow.Closing += (_, _) =>
+        {
+            if (_closingAlarmWindowProgrammatically || _isShuttingDown)
+            {
+                return;
             }
 
-            reminder.NotificationSentAt = now;
-            ShowDesktopNotification(reminder, leadMinutes);
+            foreach (var reminder in Reminders.Where(reminder => _ringingAlarmIds.Contains(reminder.Id)))
+            {
+                reminder.AlarmDismissed = true;
+            }
+
+            _ringingAlarmIds.Clear();
+            _alarmSoundTimer.Stop();
+            _alarmWindow = null;
+            _alarmItemsPanel = null;
+        };
+    }
+
+    private Border CreateAlarmReminderCard(Reminder reminder)
+    {
+        var direction = IsPersianLanguage ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        var row = new Grid
+        {
+            FlowDirection = direction
+        };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        var textPanel = new StackPanel
+        {
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 12, 0),
+            FlowDirection = direction
+        };
+        textPanel.Children.Add(new TextBlock
+        {
+            Text = reminder.Title,
+            FontSize = 14,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = (Brush)FindResource("PrimaryTextBrush"),
+            TextWrapping = TextWrapping.Wrap,
+            FlowDirection = direction
+        });
+
+        var dueTimeText = reminder.DueTime?.ToString(@"hh\:mm", CultureInfo.InvariantCulture) ?? string.Empty;
+        textPanel.Children.Add(new TextBlock
+        {
+            Text = $"{T("Due now")}  ·  {dueTimeText}",
+            FontSize = 10,
+            Foreground = (Brush)FindResource("MutedTextBrush"),
+            Margin = new Thickness(0, 4, 0, 0),
+            FlowDirection = FlowDirection.LeftToRight,
+            TextAlignment = TextAlignment.Left
+        });
+        Grid.SetColumn(textPanel, 0);
+        row.Children.Add(textPanel);
+
+        var stopButton = new Button
+        {
+            Content = T("Stop alarm"),
+            Tag = reminder,
+            MinWidth = 100,
+            Height = 38,
+            Padding = new Thickness(12, 0, 12, 0),
+            Background = (Brush)FindResource("AccentSoftBrush"),
+            Foreground = (Brush)FindResource("AccentBrush"),
+            BorderBrush = (Brush)FindResource("AccentBrush"),
+            BorderThickness = new Thickness(1),
+            FontSize = 11,
+            FontWeight = FontWeights.SemiBold,
+            Cursor = System.Windows.Input.Cursors.Hand,
+            VerticalAlignment = VerticalAlignment.Center,
+            FlowDirection = direction
+        };
+        stopButton.Click += StopReminderAlarm_Click;
+        Grid.SetColumn(stopButton, 1);
+        row.Children.Add(stopButton);
+
+        return new Border
+        {
+            Background = (Brush)FindResource("WindowBackgroundBrush"),
+            BorderBrush = (Brush)FindResource("BorderBrush"),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(12),
+            Padding = new Thickness(12),
+            Margin = new Thickness(0, 0, 0, 9),
+            Child = row
+        };
+    }
+
+    private void StopReminderAlarm_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || button.Tag is not Reminder reminder)
+        {
+            return;
+        }
+
+        reminder.AlarmDismissed = true;
+        _ringingAlarmIds.Remove(reminder.Id);
+        RefreshAlarmWindow();
+    }
+
+    private void StopAllAlarms_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var reminder in Reminders.Where(reminder => _ringingAlarmIds.Contains(reminder.Id)).ToList())
+        {
+            reminder.AlarmDismissed = true;
+        }
+
+        _ringingAlarmIds.Clear();
+        RefreshAlarmWindow();
+    }
+
+    private void CloseAlarmWindowProgrammatically()
+    {
+        var alarmWindow = _alarmWindow;
+        _alarmWindow = null;
+        _alarmItemsPanel = null;
+
+        if (alarmWindow is null || !alarmWindow.IsVisible)
+        {
+            return;
+        }
+
+        _closingAlarmWindowProgrammatically = true;
+        try
+        {
+            alarmWindow.Close();
+        }
+        finally
+        {
+            _closingAlarmWindowProgrammatically = false;
         }
     }
 
@@ -1935,6 +2321,8 @@ public partial class MainWindow : Window
 
         reminder.PropertyChanged -= Reminder_PropertyChanged;
         Reminders.Remove(reminder);
+        _ringingAlarmIds.Remove(reminder.Id);
+        RefreshAlarmWindow();
 
         SaveAll();
         RefreshView();
