@@ -1516,7 +1516,6 @@
                                            Text="TIME"
                                            FontSize="8.5"
                                            FontWeight="Bold"
-                                           CharacterSpacing="0.8"
                                            Foreground="{DynamicResource MutedTextBrush}"/>
                                 <Grid Grid.Row="1">
                                     <TextBlock x:Name="ReminderTimePlaceholderText"
@@ -1557,7 +1556,6 @@
                                            Text="NOTIFY BEFORE"
                                            FontSize="8.5"
                                            FontWeight="Bold"
-                                           CharacterSpacing="0.8"
                                            Foreground="{DynamicResource MutedTextBrush}"/>
                                 <StackPanel Grid.Row="1" Orientation="Horizontal">
                                     <TextBox x:Name="ReminderLeadTimeInput"
