@@ -11,6 +11,7 @@ public sealed class Reminder : INotifyPropertyChanged
     private TimeSpan? _dueTime;
     private int? _notificationMinutesBefore;
     private DateTime? _notificationSentAt;
+    private bool _alarmDismissed;
     private bool _isCompleted;
 
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -49,6 +50,12 @@ public sealed class Reminder : INotifyPropertyChanged
     {
         get => _notificationSentAt;
         set => SetField(ref _notificationSentAt, value);
+    }
+
+    public bool AlarmDismissed
+    {
+        get => _alarmDismissed;
+        set => SetField(ref _alarmDismissed, value);
     }
 
     public bool IsCompleted
