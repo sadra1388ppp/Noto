@@ -151,7 +151,7 @@ public static class LanguageService
             ["Choose the app language."] = "زبان برنامه را انتخاب کنید.",
             ["Alarm"] = "آلارم",
             ["Choose a longer sound for due-time alarms."] = "برای آلارم زمان سررسید، صدایی طولانی‌تر انتخاب کنید.",
-            ["Choose a longer melody for due-time alarms. Each preview plays its full tone."] = "برای آلارم زمان سررسید یک ملودی طولانی انتخاب کنید؛ پیش‌نمایش، صدای کامل را پخش می‌کند.",
+            ["Choose a one-minute alarm melody. It repeats until you stop the alarm."] = "ملودی یک‌دقیقه‌ای انتخاب کنید؛ آلارم تا زمان توقف شما تکرار می‌شود.",
             ["Notification"] = "اعلان",
             ["Choose the sound used for notifications."] = "صدایی را که هنگام نمایش اعلان پخش می‌شود انتخاب کنید.",
             ["Choose the short sound played when a reminder notification appears."] = "صدای کوتاهی را برای زمان نمایش اعلان یادآور انتخاب کنید.",
