@@ -247,41 +247,20 @@ public sealed class AlarmSoundLibrary : IDisposable
     private static SoundDefinition ExtendAlarmDefinition(
         SoundDefinition source,
         double totalDurationSeconds,
-        double repeatIntervalSeconds)
-    {
-        var tones = new List<Tone>();
-
-        for (var offset = 0.0; offset < totalDurationSeconds; offset += repeatIntervalSeconds)
-        {
-            foreach (var tone in source.Tones)
-            {
-                var start = offset + tone.StartSeconds;
-                if (start >= totalDurationSeconds)
-                {
-                    continue;
-                }
-
-                var duration = Math.Min(tone.DurationSeconds, totalDurationSeconds - start);
-                tones.Add(tone with
-                {
-                    StartSeconds = start,
-                    DurationSeconds = duration
-                });
-            }
-        }
-
-        return new SoundDefinition(source.Id, totalDurationSeconds, [.. tones]);
-    }
+        double repeatIntervalSeconds) =>
+        new(source.Id, totalDurationSeconds, source.Tones, repeatIntervalSeconds);
 
     private static void WriteWaveFile(string path, SoundDefinition definition)
     {
-        var sampleCount = (int)Math.Ceiling(definition.DurationSeconds * SampleRate);
-        var mix = new double[sampleCount];
+        var outputSampleCount = (int)Math.Ceiling(definition.DurationSeconds * SampleRate);
+        var renderDurationSeconds = definition.LoopIntervalSeconds ?? definition.DurationSeconds;
+        var renderSampleCount = (int)Math.Ceiling(renderDurationSeconds * SampleRate);
+        var mix = new double[renderSampleCount];
 
         foreach (var tone in definition.Tones)
         {
             var firstSample = Math.Max(0, (int)(tone.StartSeconds * SampleRate));
-            var lastSample = Math.Min(sampleCount, (int)((tone.StartSeconds + tone.DurationSeconds) * SampleRate));
+            var lastSample = Math.Min(renderSampleCount, (int)((tone.StartSeconds + tone.DurationSeconds) * SampleRate));
 
             for (var index = firstSample; index < lastSample; index++)
             {
@@ -314,7 +293,7 @@ public sealed class AlarmSoundLibrary : IDisposable
         }
 
         var volumeScale = peak > 0.0001 ? 0.72 / peak : 1.0;
-        var dataLength = sampleCount * sizeof(short);
+        var dataLength = outputSampleCount * sizeof(short);
 
         using var stream = File.Create(path);
         using var writer = new BinaryWriter(stream);
@@ -332,14 +311,21 @@ public sealed class AlarmSoundLibrary : IDisposable
         writer.Write(System.Text.Encoding.ASCII.GetBytes("data"));
         writer.Write(dataLength);
 
-        foreach (var value in mix)
+        for (var index = 0; index < outputSampleCount; index++)
         {
-            var normalized = Math.Clamp(value * volumeScale, -1.0, 1.0);
+            var sourceIndex = definition.LoopIntervalSeconds.HasValue
+                ? index % renderSampleCount
+                : index;
+            var normalized = Math.Clamp(mix[sourceIndex] * volumeScale, -1.0, 1.0);
             writer.Write((short)Math.Round(normalized * short.MaxValue));
         }
     }
 
-    private sealed record SoundDefinition(string Id, double DurationSeconds, Tone[] Tones);
+    private sealed record SoundDefinition(
+        string Id,
+        double DurationSeconds,
+        Tone[] Tones,
+        double? LoopIntervalSeconds = null);
 
     private readonly record struct Tone(
         double StartSeconds,
