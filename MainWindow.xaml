@@ -1369,7 +1369,7 @@
                                PlacementTarget="{Binding ElementName=DueDateInput}"
                                HorizontalOffset="-12"
                                VerticalOffset="10"
-                               StaysOpen="False"
+                               StaysOpen="True"
                                AllowsTransparency="True"
                                PopupAnimation="Fade">
                             <Border Width="344"
