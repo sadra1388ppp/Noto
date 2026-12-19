@@ -1373,10 +1373,15 @@
 
                 </StackPanel>
 
-                <StackPanel Grid.Row="2"
-                            Margin="0,24,0,0">
+                <Grid Grid.Row="2"
+                      Margin="0,24,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
 
                     <TextBlock x:Name="MyListsHeadingText"
+                               Grid.Row="0"
                                Text="MY LISTS"
                                FontSize="11"
                                FontWeight="SemiBold"
@@ -1385,8 +1390,11 @@
                                Margin="7,0,7,10"/>
 
                     <ListBox x:Name="CustomListsList"
+                             Grid.Row="1"
                              BorderThickness="0"
                              Background="Transparent"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                              ItemContainerStyle="{StaticResource SidebarItemStyle}"
                              SelectionChanged="CustomListsList_SelectionChanged">
 
@@ -1444,13 +1452,16 @@
                     </ListBox>
 
                     <TextBlock x:Name="NoListsText"
+                               Grid.Row="1"
                                Text="No custom lists"
                                FontSize="13"
                                Foreground="{DynamicResource MutedTextBrush}"
                                HorizontalAlignment="Stretch"
-                               Margin="12,6,12,0"/>
+                               VerticalAlignment="Top"
+                               Margin="12,6,12,0"
+                               IsHitTestVisible="False"/>
 
-                </StackPanel>
+                </Grid>
 
                 <Border Grid.Row="3"
                         x:Name="NewListPanel"
