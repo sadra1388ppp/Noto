@@ -1567,10 +1567,6 @@
                                    FontSize="9"
                                    FontWeight="Bold"
                                    Foreground="{DynamicResource AccentBrush}"/>
-                        <TextBlock Text="Add a task and choose when to be reminded."
-                                   FontSize="11"
-                                   Foreground="{DynamicResource MutedTextBrush}"
-                                   Margin="0,3,0,0"/>
                     </StackPanel>
 
                     <Border x:Name="ReminderInputPanel"
