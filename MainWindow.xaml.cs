@@ -361,7 +361,13 @@ public partial class MainWindow : Window
 
         LanguagePickerPanel.FlowDirection = FlowDirection.LeftToRight;
         LanguageSettingsTitleText.Text = T("Language");
+        LanguageSettingsTitleText.FlowDirection = FlowDirection.LeftToRight;
+        LanguageSettingsTitleText.TextAlignment = TextAlignment.Left;
+        LanguageSettingsTitleText.HorizontalAlignment = HorizontalAlignment.Left;
         LanguageSettingsDescriptionText.Text = T("Choose how Noto appears across the app.");
+        LanguageSettingsDescriptionText.FlowDirection = FlowDirection.LeftToRight;
+        LanguageSettingsDescriptionText.TextAlignment = TextAlignment.Left;
+        LanguageSettingsDescriptionText.HorizontalAlignment = HorizontalAlignment.Left;
         LanguageCardEnglish.FlowDirection = FlowDirection.LeftToRight;
         LanguageCardPersian.FlowDirection = FlowDirection.LeftToRight;
         LanguageEnglishNameText.Text = T("English");
