@@ -500,12 +500,18 @@ public partial class MainWindow : Window
         UpdateNotificationLeadPresetSelection();
         UpdateReminderTimePickerDisplay();
 
-        ReminderTitlePlaceholderText.FlowDirection = IsPersianLanguage
-            ? FlowDirection.RightToLeft
-            : FlowDirection.LeftToRight;
-        ReminderTitlePlaceholderText.TextAlignment = IsPersianLanguage
-            ? TextAlignment.Right
-            : TextAlignment.Left;
+        ReminderTitlePlaceholderText.FlowDirection = FlowDirection.LeftToRight;
+        ReminderTitlePlaceholderText.TextAlignment = TextAlignment.Left;
+        ReminderInput.FlowDirection = FlowDirection.LeftToRight;
+        ReminderInput.TextAlignment = TextAlignment.Left;
+        ReminderTimeLabel.FlowDirection = FlowDirection.LeftToRight;
+        ReminderTimeLabel.TextAlignment = TextAlignment.Left;
+        ReminderTimeDisplayText.FlowDirection = FlowDirection.LeftToRight;
+        ReminderTimeDisplayText.TextAlignment = TextAlignment.Left;
+        ReminderNotificationLabel.FlowDirection = FlowDirection.LeftToRight;
+        ReminderNotificationLabel.TextAlignment = TextAlignment.Left;
+        ReminderMinutesLabel.FlowDirection = FlowDirection.LeftToRight;
+        ReminderMinutesLabel.TextAlignment = TextAlignment.Left;
 
         if (IsPersianLanguage)
         {
@@ -520,8 +526,6 @@ public partial class MainWindow : Window
             ReminderSectionHeadingText.TextAlignment = TextAlignment.Left;
             ReminderSectionHeadingText.HorizontalAlignment = HorizontalAlignment.Left;
 
-            ReminderInput.FlowDirection = FlowDirection.RightToLeft;
-            ReminderInput.TextAlignment = TextAlignment.Right;
             ReminderTitlePlaceholderText.HorizontalAlignment = HorizontalAlignment.Stretch;
             DueDateInput.FlowDirection = FlowDirection.LeftToRight;
             DueDateInput.TextAlignment = TextAlignment.Left;
