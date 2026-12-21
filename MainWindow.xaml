@@ -1000,7 +1000,9 @@
         </Style>
 
         <Style x:Key="TimePickerComboBoxItemStyle" TargetType="ComboBoxItem">
-            <Setter Property="Foreground" Value="{DynamicResource BodyTextBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Padding" Value="12,8"/>
             <Setter Property="Margin" Value="2"/>
@@ -1074,7 +1076,7 @@
                                               VerticalAlignment="Center"/>
                             <TextBlock Text="⌄"
                                        FontSize="15"
-                                       Foreground="{DynamicResource MutedTextBrush}"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"
                                        HorizontalAlignment="Right"
                                        VerticalAlignment="Center"
                                        Margin="0,0,11,2"
@@ -1585,7 +1587,7 @@
                                        Foreground="{DynamicResource SubtleTextBrush}"
                                        FlowDirection="LeftToRight"
                                        TextAlignment="Left"
-                                       HorizontalAlignment="Left"
+                                       HorizontalAlignment="Stretch"
                                        VerticalAlignment="Center"
                                        IsHitTestVisible="False"/>
                             <TextBox x:Name="ReminderInput"
@@ -1621,6 +1623,9 @@
                                                Text="Choose date"
                                                FontSize="12"
                                                Foreground="{DynamicResource SubtleTextBrush}"
+                                               FlowDirection="LeftToRight"
+                                               TextAlignment="Left"
+                                               HorizontalAlignment="Stretch"
                                                VerticalAlignment="Center"
                                                IsHitTestVisible="False"/>
                                     <TextBox x:Name="DueDateInput"
@@ -1789,12 +1794,12 @@
                                                 VerticalAlignment="Center">
                                         <TextBlock x:Name="ReminderScheduleHeadingText"
                                                    Text="SCHEDULE"
-                                                   FontSize="9"
+                                                   FontSize="10"
                                                    FontWeight="Bold"
                                                    Foreground="{DynamicResource AccentBrush}"/>
                                         <TextBlock Text="Optional time and advance alert"
-                                                   FontSize="10.5"
-                                                   Foreground="{DynamicResource MutedTextBrush}"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource SecondaryTextBrush}"
                                                    Margin="0,3,0,0"/>
                                     </StackPanel>
                                 </StackPanel>
@@ -1823,9 +1828,9 @@
                                             </Grid.RowDefinitions>
                                             <TextBlock x:Name="ReminderTimeLabel"
                                                        Text="TIME"
-                                                       FontSize="8.5"
-                                                       FontWeight="Bold"
-                                                       Foreground="{DynamicResource MutedTextBrush}"/>
+                                                       FontSize="10"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource BodyTextBrush}"/>
                                             <Grid Grid.Row="1" Margin="0,3,0,0">
                                                 <Button x:Name="ReminderTimePickerButton"
                                                         Height="34"
@@ -1855,14 +1860,14 @@
                                                                    Text="Select time"
                                                                    FontSize="15"
                                                                    FontWeight="SemiBold"
-                                                                   Foreground="{DynamicResource SubtleTextBrush}"
+                                                                   Foreground="{DynamicResource PrimaryTextBrush}"
                                                                    VerticalAlignment="Center"
                                                                    TextAlignment="Left"
                                                                    FlowDirection="LeftToRight"/>
                                                         <TextBlock Grid.Column="2"
                                                                    Text="⌄"
                                                                    FontSize="16"
-                                                                   Foreground="{DynamicResource MutedTextBrush}"
+                                                                   Foreground="{DynamicResource SecondaryTextBrush}"
                                                                    VerticalAlignment="Center"
                                                                    Margin="8,0,2,0"/>
                                                     </Grid>
@@ -2051,8 +2056,8 @@
                                                 </Popup>
                                             </Grid>
                                             <TextBlock Grid.Row="2" Text="24-hour format"
-                                                       FontSize="9"
-                                                       Foreground="{DynamicResource MutedTextBrush}"
+                                                       FontSize="10"
+                                                       Foreground="{DynamicResource SecondaryTextBrush}"
                                                        Margin="2,6,0,0"
                                                        FlowDirection="LeftToRight"
                                                        TextAlignment="Left"/>
@@ -2077,9 +2082,9 @@
                                             </Grid.RowDefinitions>
                                             <TextBlock x:Name="ReminderNotificationLabel"
                                                        Text="NOTIFY BEFORE"
-                                                       FontSize="8.5"
-                                                       FontWeight="Bold"
-                                                       Foreground="{DynamicResource MutedTextBrush}"
+                                                       FontSize="10"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource BodyTextBrush}"
                                                        FlowDirection="LeftToRight"
                                                        TextAlignment="Left"/>
                                             <Grid Grid.Row="1" Margin="0,5,0,0" FlowDirection="LeftToRight">
@@ -2103,8 +2108,8 @@
                                                 <TextBlock x:Name="ReminderMinutesLabel"
                                                            Grid.Column="1"
                                                            Text="minutes before"
-                                                           FontSize="10"
-                                                           Foreground="{DynamicResource MutedTextBrush}"
+                                                           FontSize="11"
+                                                           Foreground="{DynamicResource BodyTextBrush}"
                                                            VerticalAlignment="Center"
                                                            Margin="8,0,0,0"
                                                            FlowDirection="LeftToRight"
@@ -2132,12 +2137,12 @@
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="*"/>
                                                 </Grid.ColumnDefinitions>
-                                                <Button Grid.Column="0" Content="5m" Tag="5" Margin="1,0" Height="25" Padding="2,0" FontSize="9" Style="{StaticResource ScheduleHoverButtonStyle}" Click="ReminderLeadPreset_Click"/>
-                                                <Button Grid.Column="1" Content="10m" Tag="10" Margin="1,0" Height="25" Padding="2,0" FontSize="9" Style="{StaticResource ScheduleHoverButtonStyle}" Click="ReminderLeadPreset_Click"/>
-                                                <Button Grid.Column="2" Content="15m" Tag="15" Margin="1,0" Height="25" Padding="2,0" FontSize="9" Style="{StaticResource ScheduleHoverButtonStyle}" Click="ReminderLeadPreset_Click"/>
-                                                <Button Grid.Column="3" Content="30m" Tag="30" Margin="1,0" Height="25" Padding="2,0" FontSize="9" Style="{StaticResource ScheduleHoverButtonStyle}" Click="ReminderLeadPreset_Click"/>
-                                                <Button Grid.Column="4" Content="1h" Tag="60" Margin="1,0" Height="25" Padding="2,0" FontSize="9" Style="{StaticResource ScheduleHoverButtonStyle}" Click="ReminderLeadPreset_Click"/>
-                                                <Button Grid.Column="5" Content="1d" Tag="1440" Margin="1,0" Height="25" Padding="2,0" FontSize="9" Style="{StaticResource ScheduleHoverButtonStyle}" Click="ReminderLeadPreset_Click"/>
+                                                <Button Grid.Column="0" Content="5m" Tag="5" Margin="1,0" Height="28" Padding="3,0" FontSize="10.5" Style="{StaticResource ScheduleHoverButtonStyle}" Click="ReminderLeadPreset_Click"/>
+                                                <Button Grid.Column="1" Content="10m" Tag="10" Margin="1,0" Height="28" Padding="3,0" FontSize="10.5" Style="{StaticResource ScheduleHoverButtonStyle}" Click="ReminderLeadPreset_Click"/>
+                                                <Button Grid.Column="2" Content="15m" Tag="15" Margin="1,0" Height="28" Padding="3,0" FontSize="10.5" Style="{StaticResource ScheduleHoverButtonStyle}" Click="ReminderLeadPreset_Click"/>
+                                                <Button Grid.Column="3" Content="30m" Tag="30" Margin="1,0" Height="28" Padding="3,0" FontSize="10.5" Style="{StaticResource ScheduleHoverButtonStyle}" Click="ReminderLeadPreset_Click"/>
+                                                <Button Grid.Column="4" Content="1h" Tag="60" Margin="1,0" Height="28" Padding="3,0" FontSize="10.5" Style="{StaticResource ScheduleHoverButtonStyle}" Click="ReminderLeadPreset_Click"/>
+                                                <Button Grid.Column="5" Content="1d" Tag="1440" Margin="1,0" Height="28" Padding="3,0" FontSize="10.5" Style="{StaticResource ScheduleHoverButtonStyle}" Click="ReminderLeadPreset_Click"/>
                                             </Grid>
                                         </Grid>
                                     </Border>
