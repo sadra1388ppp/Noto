@@ -479,8 +479,15 @@ public partial class MainWindow : Window
 
         ReminderEntryGrid.FlowDirection = FlowDirection.LeftToRight;
         ReminderInputPanel.FlowDirection = FlowDirection.LeftToRight;
-        ReminderTitlePlaceholderText.FlowDirection = FlowDirection.LeftToRight;
-        ReminderTitlePlaceholderText.TextAlignment = TextAlignment.Left;
+        ReminderTitlePlaceholderText.FlowDirection = IsPersianLanguage
+            ? FlowDirection.RightToLeft
+            : FlowDirection.LeftToRight;
+        ReminderTitlePlaceholderText.TextAlignment = IsPersianLanguage
+            ? TextAlignment.Right
+            : TextAlignment.Left;
+        ReminderTitlePlaceholderText.HorizontalAlignment = IsPersianLanguage
+            ? HorizontalAlignment.Right
+            : HorizontalAlignment.Left;
         ReminderInput.FlowDirection = FlowDirection.LeftToRight;
         ReminderInput.TextAlignment = TextAlignment.Left;
 
