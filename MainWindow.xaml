@@ -1924,8 +1924,8 @@
                                                                                FontWeight="SemiBold"
                                                                                Foreground="{DynamicResource PrimaryTextBrush}"/>
                                                                     <TextBlock Text="24-hour clock"
-                                                                               FontSize="10"
-                                                                               Foreground="{DynamicResource MutedTextBrush}"
+                                                                               FontSize="11"
+                                                                               Foreground="{DynamicResource SecondaryTextBrush}"
                                                                                Margin="0,2,0,0"/>
                                                                 </StackPanel>
                                                             </Grid>
@@ -1944,9 +1944,9 @@
                                                                                TextAlignment="Center"
                                                                                FlowDirection="LeftToRight"/>
                                                                     <TextBlock Text="SELECTED TIME"
-                                                                               FontSize="8"
-                                                                               FontWeight="Bold"
-                                                                               Foreground="{DynamicResource MutedTextBrush}"
+                                                                               FontSize="9.5"
+                                                                               FontWeight="SemiBold"
+                                                                               Foreground="{DynamicResource SecondaryTextBrush}"
                                                                                HorizontalAlignment="Center"
                                                                                Margin="0,2,0,0"/>
                                                                 </StackPanel>
@@ -1966,9 +1966,9 @@
                                                                         Padding="10">
                                                                     <StackPanel>
                                                                         <TextBlock Text="HOUR"
-                                                                                   FontSize="9"
-                                                                                   FontWeight="Bold"
-                                                                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                                                                   FontSize="10"
+                                                                                   FontWeight="SemiBold"
+                                                                                   Foreground="{DynamicResource BodyTextBrush}"
                                                                                    HorizontalAlignment="Center"
                                                                                    Margin="0,0,0,8"/>
                                                                         <ComboBox x:Name="ReminderHourPicker"
@@ -1983,7 +1983,7 @@
                                                                            Text=":"
                                                                            FontSize="25"
                                                                            FontWeight="SemiBold"
-                                                                           Foreground="{DynamicResource MutedTextBrush}"
+                                                                           Foreground="{DynamicResource SecondaryTextBrush}"
                                                                            HorizontalAlignment="Center"
                                                                            VerticalAlignment="Center"
                                                                            Margin="0,16,0,0"/>
@@ -1995,9 +1995,9 @@
                                                                         Padding="10">
                                                                     <StackPanel>
                                                                         <TextBlock Text="MINUTE"
-                                                                                   FontSize="9"
-                                                                                   FontWeight="Bold"
-                                                                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                                                                   FontSize="10"
+                                                                                   FontWeight="SemiBold"
+                                                                                   Foreground="{DynamicResource BodyTextBrush}"
                                                                                    HorizontalAlignment="Center"
                                                                                    Margin="0,0,0,8"/>
                                                                         <ComboBox x:Name="ReminderMinutePicker"
