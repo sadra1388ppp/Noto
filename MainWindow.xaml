@@ -2587,26 +2587,11 @@
                                 ToolTip="Open theme settings">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="54"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="18"/>
                                 </Grid.ColumnDefinitions>
 
-                                <Border Width="44"
-                                        Height="44"
-                                        Background="{DynamicResource AccentSoftBrush}"
-                                        CornerRadius="12"
-                                        VerticalAlignment="Center">
-                                    <TextBlock Text="Aa"
-                                               FontSize="18"
-                                               FontWeight="SemiBold"
-                                               Foreground="{DynamicResource AccentBrush}"
-                                               HorizontalAlignment="Center"
-                                               VerticalAlignment="Center"/>
-                                </Border>
-
-                                <StackPanel Grid.Column="1"
+                                <StackPanel Grid.Column="0"
                                             VerticalAlignment="Center"
                                             Margin="0,0,12,0">
                                     <TextBlock Text="Theme"
@@ -2637,25 +2622,7 @@
                                     </Border>
                                 </StackPanel>
 
-                                <StackPanel Grid.Column="2"
-                                            Orientation="Horizontal"
-                                            VerticalAlignment="Center"
-                                            Margin="8,0,14,0">
-                                    <Border Width="7" Height="25"
-                                            Background="{DynamicResource AccentBrush}"
-                                            CornerRadius="4"
-                                            Margin="2,0"/>
-                                    <Border Width="7" Height="25"
-                                            Background="{DynamicResource AccentSoftBrush}"
-                                            CornerRadius="4"
-                                            Margin="2,0"/>
-                                    <Border Width="7" Height="25"
-                                            Background="{DynamicResource BorderBrush}"
-                                            CornerRadius="4"
-                                            Margin="2,0"/>
-                                </StackPanel>
-
-                                <TextBlock Grid.Column="3"
+                                <TextBlock Grid.Column="1"
                                            Text="›"
                                            FontSize="25"
                                            Foreground="{DynamicResource MutedTextBrush}"
@@ -2671,21 +2638,10 @@
                                 ToolTip="Open calendar settings">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="54"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="18"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="44" Height="44"
-                                        Background="{DynamicResource AccentSoftBrush}"
-                                        CornerRadius="12"
-                                        VerticalAlignment="Center">
-                                    <TextBlock Text="31" FontSize="16" FontWeight="SemiBold"
-                                               Foreground="{DynamicResource AccentBrush}"
-                                               HorizontalAlignment="Center"
-                                               VerticalAlignment="Center"/>
-                                </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
                                     <TextBlock Text="Calendar" FontSize="15" FontWeight="SemiBold"
                                                Foreground="{DynamicResource PrimaryTextBrush}"/>
                                     <TextBlock Text="Choose between Gregorian and Persian dates."
@@ -2705,16 +2661,7 @@
                                         </StackPanel>
                                     </Border>
                                 </StackPanel>
-                                <StackPanel Grid.Column="2" Orientation="Horizontal"
-                                            VerticalAlignment="Center" Margin="8,0,14,0">
-                                    <Border Width="7" Height="25" Background="{DynamicResource AccentBrush}"
-                                            CornerRadius="4" Margin="2,0"/>
-                                    <Border Width="7" Height="25" Background="{DynamicResource AccentSoftBrush}"
-                                            CornerRadius="4" Margin="2,0"/>
-                                    <Border Width="7" Height="25" Background="{DynamicResource BorderBrush}"
-                                            CornerRadius="4" Margin="2,0"/>
-                                </StackPanel>
-                                <TextBlock Grid.Column="3" Text="›" FontSize="25"
+                                <TextBlock Grid.Column="1" Text="›" FontSize="25"
                                            Foreground="{DynamicResource MutedTextBrush}"
                                            VerticalAlignment="Center" HorizontalAlignment="Center"/>
                             </Grid>
@@ -2727,19 +2674,10 @@
                                 ToolTip="Open language settings">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="54"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="18"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="44" Height="44"
-                                        Background="{DynamicResource AccentSoftBrush}"
-                                        CornerRadius="12" VerticalAlignment="Center">
-                                    <TextBlock Text="Aa" FontSize="18" FontWeight="SemiBold"
-                                               Foreground="{DynamicResource AccentBrush}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
                                     <TextBlock Text="Language" FontSize="15" FontWeight="SemiBold"
                                                Foreground="{DynamicResource PrimaryTextBrush}"/>
                                     <TextBlock Text="Choose the app language." FontSize="12"
@@ -2756,13 +2694,7 @@
                                         </StackPanel>
                                     </Border>
                                 </StackPanel>
-                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
-                                            Margin="8,0,14,0">
-                                    <Border Width="7" Height="25" Background="{DynamicResource AccentBrush}" CornerRadius="4" Margin="2,0"/>
-                                    <Border Width="7" Height="25" Background="{DynamicResource AccentSoftBrush}" CornerRadius="4" Margin="2,0"/>
-                                    <Border Width="7" Height="25" Background="{DynamicResource BorderBrush}" CornerRadius="4" Margin="2,0"/>
-                                </StackPanel>
-                                <TextBlock Grid.Column="3" Text="›" FontSize="25"
+                                <TextBlock Grid.Column="1" Text="›" FontSize="25"
                                            Foreground="{DynamicResource MutedTextBrush}"
                                            VerticalAlignment="Center" HorizontalAlignment="Center"/>
                             </Grid>
