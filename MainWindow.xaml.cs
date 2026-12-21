@@ -441,77 +441,77 @@ public partial class MainWindow : Window
 
     private void UpdateReminderEntryLayout()
     {
-        ReminderEntryGrid.FlowDirection = FlowDirection.LeftToRight;
-        DueDateEntryPanel.FlowDirection = FlowDirection.LeftToRight;
-        DueDatePopup.FlowDirection = FlowDirection.LeftToRight;
-        ReminderScheduleOptionsGrid.FlowDirection = FlowDirection.LeftToRight;
-        DueDateInput.FlowDirection = FlowDirection.LeftToRight;
-        DueDateInput.TextAlignment = TextAlignment.Left;
-        DueDatePlaceholderText.FlowDirection = FlowDirection.LeftToRight;
-        DueDatePlaceholderText.TextAlignment = TextAlignment.Left;
-        DueDatePlaceholderText.HorizontalAlignment = HorizontalAlignment.Left;
-        ReminderTimeInput.FlowDirection = FlowDirection.LeftToRight;
-        ReminderTimeInput.TextAlignment = TextAlignment.Left;
-        ReminderTimePickerButton.FlowDirection = FlowDirection.LeftToRight;
-        ReminderLeadTimeInput.FlowDirection = FlowDirection.LeftToRight;
-        ReminderLeadTimeInput.TextAlignment = TextAlignment.Center;
-        ReminderTimePopup.FlowDirection = FlowDirection.LeftToRight;
-
-        foreach (var element in FindVisualChildren<FrameworkElement>(ReminderScheduleOptionsGrid))
+        void ApplyLeftToRightContent(DependencyObject root)
         {
-            element.FlowDirection = FlowDirection.LeftToRight;
-        }
-
-        foreach (var textBlock in FindVisualChildren<TextBlock>(ReminderScheduleOptionsGrid))
-        {
-            textBlock.FlowDirection = FlowDirection.LeftToRight;
-            if (textBlock.TextAlignment != TextAlignment.Center)
+            if (root is FrameworkElement rootElement)
             {
-                textBlock.TextAlignment = TextAlignment.Left;
+                rootElement.FlowDirection = FlowDirection.LeftToRight;
             }
-        }
 
-        if (DueDatePopup.Child is FrameworkElement datePickerRoot)
-        {
-            datePickerRoot.FlowDirection = FlowDirection.LeftToRight;
-            foreach (var element in FindVisualChildren<FrameworkElement>(datePickerRoot))
+            foreach (var element in FindVisualChildren<FrameworkElement>(root))
             {
                 element.FlowDirection = FlowDirection.LeftToRight;
             }
 
-            foreach (var textBlock in FindVisualChildren<TextBlock>(datePickerRoot))
+            foreach (var textBlock in FindVisualChildren<TextBlock>(root))
             {
+                textBlock.FlowDirection = FlowDirection.LeftToRight;
                 if (textBlock.TextAlignment != TextAlignment.Center)
                 {
                     textBlock.TextAlignment = TextAlignment.Left;
                 }
             }
-        }
 
-        if (ReminderTimePopup.Child is FrameworkElement timePickerRoot)
-        {
-            timePickerRoot.FlowDirection = FlowDirection.LeftToRight;
-            foreach (var element in FindVisualChildren<FrameworkElement>(timePickerRoot))
+            foreach (var textBox in FindVisualChildren<TextBox>(root))
             {
-                element.FlowDirection = FlowDirection.LeftToRight;
+                textBox.FlowDirection = FlowDirection.LeftToRight;
+                textBox.TextAlignment = ReferenceEquals(textBox, ReminderLeadTimeInput)
+                    ? TextAlignment.Center
+                    : TextAlignment.Left;
             }
         }
 
-        UpdateNotificationLeadPresetSelection();
-        UpdateReminderTimePickerDisplay();
+        // Keep the reminder composer and every text/date/time control LTR,
+        // even when the application language is Persian.
+        ApplyLeftToRightContent(ReminderEntryGrid);
+        ApplyLeftToRightContent(DueDatePopup.Child ?? DueDatePopup);
+        ApplyLeftToRightContent(ReminderTimePopup.Child ?? ReminderTimePopup);
 
+        ReminderEntryGrid.FlowDirection = FlowDirection.LeftToRight;
+        ReminderInputPanel.FlowDirection = FlowDirection.LeftToRight;
         ReminderTitlePlaceholderText.FlowDirection = FlowDirection.LeftToRight;
         ReminderTitlePlaceholderText.TextAlignment = TextAlignment.Left;
         ReminderInput.FlowDirection = FlowDirection.LeftToRight;
         ReminderInput.TextAlignment = TextAlignment.Left;
+
+        DueDateEntryPanel.FlowDirection = FlowDirection.LeftToRight;
+        DueDateInput.FlowDirection = FlowDirection.LeftToRight;
+        DueDateInput.TextAlignment = TextAlignment.Left;
+        DueDatePlaceholderText.FlowDirection = FlowDirection.LeftToRight;
+        DueDatePlaceholderText.TextAlignment = TextAlignment.Left;
+        DueDatePlaceholderText.HorizontalAlignment = HorizontalAlignment.Left;
+        DueDatePopup.FlowDirection = FlowDirection.LeftToRight;
+
+        ReminderScheduleOptionsGrid.FlowDirection = FlowDirection.LeftToRight;
         ReminderTimeLabel.FlowDirection = FlowDirection.LeftToRight;
         ReminderTimeLabel.TextAlignment = TextAlignment.Left;
         ReminderTimeDisplayText.FlowDirection = FlowDirection.LeftToRight;
         ReminderTimeDisplayText.TextAlignment = TextAlignment.Left;
+        ReminderTimeInput.FlowDirection = FlowDirection.LeftToRight;
+        ReminderTimeInput.TextAlignment = TextAlignment.Left;
+        ReminderTimePickerButton.FlowDirection = FlowDirection.LeftToRight;
+        ReminderTimePickerButton.HorizontalContentAlignment = HorizontalAlignment.Left;
+        ReminderTimePopup.FlowDirection = FlowDirection.LeftToRight;
+
+        ReminderLeadTimeInput.FlowDirection = FlowDirection.LeftToRight;
+        ReminderLeadTimeInput.TextAlignment = TextAlignment.Center;
         ReminderNotificationLabel.FlowDirection = FlowDirection.LeftToRight;
         ReminderNotificationLabel.TextAlignment = TextAlignment.Left;
         ReminderMinutesLabel.FlowDirection = FlowDirection.LeftToRight;
         ReminderMinutesLabel.TextAlignment = TextAlignment.Left;
+
+        UpdateNotificationLeadPresetSelection();
+        UpdateReminderTimePickerDisplay();
 
         if (IsPersianLanguage)
         {
@@ -525,13 +525,7 @@ public partial class MainWindow : Window
 
             ReminderSectionHeadingText.TextAlignment = TextAlignment.Left;
             ReminderSectionHeadingText.HorizontalAlignment = HorizontalAlignment.Left;
-
             ReminderTitlePlaceholderText.HorizontalAlignment = HorizontalAlignment.Stretch;
-            DueDateInput.FlowDirection = FlowDirection.LeftToRight;
-            DueDateInput.TextAlignment = TextAlignment.Left;
-            DueDatePlaceholderText.FlowDirection = FlowDirection.LeftToRight;
-            DueDatePlaceholderText.TextAlignment = TextAlignment.Left;
-            DueDatePlaceholderText.HorizontalAlignment = HorizontalAlignment.Left;
             AddReminderButton.HorizontalContentAlignment = HorizontalAlignment.Center;
             return;
         }
@@ -546,14 +540,7 @@ public partial class MainWindow : Window
 
         ReminderSectionHeadingText.ClearValue(TextBlock.TextAlignmentProperty);
         ReminderSectionHeadingText.ClearValue(FrameworkElement.HorizontalAlignmentProperty);
-
-        ReminderInput.FlowDirection = FlowDirection.LeftToRight;
-        ReminderInput.TextAlignment = TextAlignment.Left;
         ReminderTitlePlaceholderText.HorizontalAlignment = HorizontalAlignment.Stretch;
-        DueDateInput.FlowDirection = FlowDirection.LeftToRight;
-        DueDateInput.TextAlignment = TextAlignment.Left;
-        DueDatePlaceholderText.FlowDirection = FlowDirection.LeftToRight;
-        DueDatePlaceholderText.TextAlignment = TextAlignment.Left;
         DueDatePlaceholderText.ClearValue(FrameworkElement.HorizontalAlignmentProperty);
         AddReminderButton.ClearValue(Control.HorizontalContentAlignmentProperty);
     }
