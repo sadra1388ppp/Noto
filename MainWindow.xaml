@@ -1583,6 +1583,9 @@
                                        Text="What do you need to remember?"
                                        FontSize="13"
                                        Foreground="{DynamicResource SubtleTextBrush}"
+                                       FlowDirection="LeftToRight"
+                                       TextAlignment="Left"
+                                       HorizontalAlignment="Left"
                                        VerticalAlignment="Center"
                                        IsHitTestVisible="False"/>
                             <TextBox x:Name="ReminderInput"
