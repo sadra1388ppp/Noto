@@ -479,15 +479,9 @@ public partial class MainWindow : Window
 
         ReminderEntryGrid.FlowDirection = FlowDirection.LeftToRight;
         ReminderInputPanel.FlowDirection = FlowDirection.LeftToRight;
-        ReminderTitlePlaceholderText.FlowDirection = IsPersianLanguage
-            ? FlowDirection.RightToLeft
-            : FlowDirection.LeftToRight;
-        ReminderTitlePlaceholderText.TextAlignment = IsPersianLanguage
-            ? TextAlignment.Right
-            : TextAlignment.Left;
-        ReminderTitlePlaceholderText.HorizontalAlignment = IsPersianLanguage
-            ? HorizontalAlignment.Right
-            : HorizontalAlignment.Left;
+        ReminderTitlePlaceholderText.FlowDirection = FlowDirection.LeftToRight;
+        ReminderTitlePlaceholderText.TextAlignment = TextAlignment.Left;
+        ReminderTitlePlaceholderText.HorizontalAlignment = HorizontalAlignment.Stretch;
         ReminderInput.FlowDirection = FlowDirection.LeftToRight;
         ReminderInput.TextAlignment = TextAlignment.Left;
 
@@ -496,7 +490,7 @@ public partial class MainWindow : Window
         DueDateInput.TextAlignment = TextAlignment.Left;
         DueDatePlaceholderText.FlowDirection = FlowDirection.LeftToRight;
         DueDatePlaceholderText.TextAlignment = TextAlignment.Left;
-        DueDatePlaceholderText.HorizontalAlignment = HorizontalAlignment.Left;
+        DueDatePlaceholderText.HorizontalAlignment = HorizontalAlignment.Stretch;
         DueDatePopup.FlowDirection = FlowDirection.LeftToRight;
 
         ReminderScheduleOptionsGrid.FlowDirection = FlowDirection.LeftToRight;
